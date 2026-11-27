@@ -9,8 +9,8 @@ from pathlib import Path
 # Get the folder where this Python script is located
 BASE_DIR = Path(__file__).resolve().parent
 
-input_file = BASE_DIR / "5year.arff"
-output_file = BASE_DIR / "polish_5year.csv"
+input_file = BASE_DIR / "1year.arff"
+output_file = BASE_DIR / "polish_1year.csv"
 
 
 # =========================
