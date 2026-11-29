@@ -2,48 +2,52 @@
 
 A DEPI R5 - ML Track final project for helping startup founders in Egypt understand their business, compare possible decisions, and find market information that relates to their situation.
 
-A founder should be able to ask a question like "What if I cut monthly expenses by 20%?" and see how that changes the startup's estimated risk. They should also be able to ask why the risk is high, or whether their growth rate makes sense for their sector.
+A founder can ask how cutting monthly expenses by 20% would change cash balances, why a risk model flags their financial statements, or what the latest market evidence says about their sector.
 
-The project is at the planning stage. The [project documentation (PDF)](docs/project-documentation.pdf) sets out the five-week scope, team responsibilities, data limitations, requirements, and related work. It also explains which prediction features depend on having suitable data.
+The diagram below shows the target architecture. The [project documentation (PDF)](docs/project-documentation.pdf) covers the original five-week scope, team responsibilities, data limitations, requirements, and related work.
 
 The first dataset analysis is in the [Spain Technology Ventures EDA notebook](notebooks/01_spain_technology_ventures_eda.ipynb). It covers 175 companies, missing values, class imbalance, and exploratory model comparisons using 150 known outcomes. The [scripts and setup instructions](scripts/README.md) reproduce the analysis. These results describe a historical Spanish sample; they do not establish prediction accuracy for Egyptian startups.
 
 ## How it works
 
-The system takes a startup profile and a question. The AI Orchestrator / Intent Router decides which tools are needed and the order in which they should run.
-
-Some questions only need market research. Others need a prediction based on the startup's numbers. Questions that need both use the prediction models and the RAG system together, in an order that fits the question.
+The router selects the tools a question needs and chooses their order. Financial statements go through import and validation before their amounts can be used in a simulation or turned into model features.
 
 | Question | Route |
 | --- | --- |
 | How is the Egyptian FinTech market doing? | RAG |
-| What happens if I reduce expenses by 25%? | Simulation |
-| Analyze my startup and explain its risk. | Prediction and explainability |
-| Compare my startup's risk with its sector. | Prediction, then RAG |
-| How could a currency devaluation affect my company? | RAG, then simulation |
-| Assess my startup and summarize funding conditions in its sector. | Prediction and RAG in parallel |
-
-The orchestrator can choose RAG only, simulation only, RAG then simulation, simulation then RAG, or both in parallel when neither depends on the other's output. It coordinates these calls directly. The result fusion component brings the outputs together, and the LLM explains them to the founder.
+| What happens to my monthly cash balance if I reduce expenses by 25%? | Cash-flow simulation |
+| What do my financial ratios suggest about distress risk? | Prediction with SHAP |
+| How would a change in the exchange rate affect my cash balance? | RAG for exchange-rate context, then simulation with a stated assumption |
+| When does cash fall below my safety threshold, and what funding options could cover the gap? | Simulation, then RAG |
+| Assess financial distress and summarize funding conditions in my sector. | Prediction and RAG in parallel |
 
 ```mermaid
 flowchart TD
-    A["Startup Profile + Query (User Input)"] --> B[AI Orchestrator / Intent Router]
-    B --> C[RAG]
-    B --> D[Prediction and Simulation]
-    D --> G[Explainability / SHAP]
-    C --> H[Result Fusion + LLM Response]
-    G --> H
-    H --> I[Dashboard + Chat]
+    INPUT["Startup Profile + Query<br/>(User Input)"] --> ROUTER["AI Orchestrator / Intent Router"]
+    FILES["Financial Statements (Excel / CSV)"] --> IMPORT["Import, Validate and Normalize"]
+
+    ROUTER --> RAG["RAG<br/>Market Evidence"]
+    ROUTER --> SIM["Cash-flow Simulation"]
+    ROUTER --> ML["Financial Distress<br/>Model + SHAP"]
+    IMPORT -.-> SIM
+    IMPORT -.-> ML
 
     subgraph SUPPORT[Supporting Data / Context]
-        F["Egyptian Economic Context<br/>Inflation, FX and interest rates<br/>Sector statistics and funding"]
+        KB["Knowledge Base<br/>+ Public Web Fallback"]
+        ECON["Egyptian Economic Context"]
     end
-    F -.->|Market evidence| C
-    F -.->|Economic features and scenario inputs| D
+    KB -.-> RAG
+    ECON -.-> RAG
+    ECON -.->|Scenario assumptions| SIM
+
+    RAG --> RESULT["Result Fusion + LLM Response"]
+    SIM --> RESULT
+    ML --> RESULT
+    RESULT --> UI["Dashboard + Chat"]
     style SUPPORT fill:transparent,stroke:#94a3b8,stroke-dasharray:5 5
 ```
 
-The arrows show the component connections; the orchestrator controls the sequence for each request. Every workflow that produces a prediction includes an explanation, including requests that also use RAG. Egyptian economic context is a supporting data layer available to both engines when needed. Its dotted arrows represent data inputs, not additional routes.
+Solid arrows show request and result paths. Dotted arrows show data inputs. The router can combine paths when a question needs more than one tool. SHAP explains model scores. The simulation shows its assumptions and the cash-flow changes they produce.
 
 ## Startup data
 
@@ -59,17 +63,17 @@ Egyptian market conditions also matter. Inflation, exchange rates, interest rate
 
 ## Main components
 
-**Prediction models** estimate failure risk, financial risk, and market risk. Each prediction needs a defined time period, such as the probability of failure within 24 months. Logistic Regression is a possible baseline, with XGBoost, LightGBM, and CatBoost as other candidates.
+**Financial distress prediction** starts with a Logistic Regression baseline on ratios from the UCI Polish Companies Bankruptcy dataset. Model tiers use different sets of available ratios and need separate evaluation. Applying the model to Egyptian startups requires local validation.
 
 **Survival analysis** estimates how likely a startup is to remain operational after one, two, three, or five years. It also accounts for companies that are still active when the dataset is collected. Random Survival Forest and Survival Gradient Boosting are possible approaches.
 
 **Growth modeling** looks at revenue growth, customer growth, funding prospects, and expansion potential. We treat growth separately from survival because a startup can stay in business without growing much.
 
-**Simulation** lets the founder change inputs and compare the new prediction with the original one. A scenario might reduce expenses, increase revenue, or change currency exposure. Related values, such as burn rate and runway, need to stay consistent.
+**Cash-flow simulation** compares baseline and scenario cash balances month by month. It applies scenarios such as delayed collections, changes in spending, and exchange-rate shocks using the amounts and assumptions supplied for the run.
 
-**Explainability** shows which factors contributed most to a prediction. SHAP is a candidate for explaining the models. These explanations describe the model's behavior; they do not prove that a factor caused the outcome.
+**Explainability** uses SHAP to show how each feature contributed to a model score. These contributions describe the model's behavior.
 
-**RAG** retrieves information from startup reports, sector research, funding reports, Central Bank publications, government statistics, and other relevant sources. Answers should include their sources and dates so founders can check the evidence.
+**RAG** retrieves evidence from the knowledge base and can search public sources when local evidence is insufficient. Responses cite the evidence used. Financial statements are processed through the financial input path.
 
 **The AI orchestrator, result fusion layer, and LLM interface** connect these components. The orchestrator selects and orders the calls, including any information passed between RAG and simulation. Result fusion brings the outputs together. The models produce the numerical estimates, retrieval supplies external evidence, and the LLM turns the results into an understandable response.
 
