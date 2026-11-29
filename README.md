@@ -75,6 +75,8 @@ Egyptian market conditions also matter. Inflation, exchange rates, interest rate
 
 **RAG** retrieves evidence from the knowledge base and can search public sources when local evidence is insufficient. Responses cite the evidence used. Financial statements are processed through the financial input path.
 
+The [local RAG chatbot](src/rag_chat/README.md) includes local Ollama generation, hybrid retrieval, public web fallback and calculations from user-supplied figures. The [knowledge base](knowledge_base/README.md) documents its sources and refresh commands.
+
 **The AI orchestrator, result fusion layer, and LLM interface** connect these components. The orchestrator selects and orders the calls, including any information passed between RAG and simulation. Result fusion brings the outputs together. The models produce the numerical estimates, retrieval supplies external evidence, and the LLM turns the results into an understandable response.
 
 **The dashboard** will show risk, survival probabilities, growth potential, the main contributing factors, scenario comparisons, and supporting market reports.
@@ -106,7 +108,7 @@ Work on the branch for your component, then open a pull request into `develop`. 
 git switch feature/rag-system
 ```
 
-All branches start from the same README. There is no application code yet.
+The local chatbot setup and tests are on the RAG branch.
 
 ## Next steps
 

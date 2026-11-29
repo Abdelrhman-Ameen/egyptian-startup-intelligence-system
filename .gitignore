@@ -1,3 +1,13 @@
 .venv-eda/
 __pycache__/
 .ipynb_checkpoints/
+
+/.local/
+
+.pytest_cache/
+
+*.sqlite*
+
+*.npz
+
+*.onnx
