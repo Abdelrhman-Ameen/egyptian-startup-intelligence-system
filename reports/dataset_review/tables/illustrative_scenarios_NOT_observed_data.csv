@@ -1,0 +1,6 @@
+scenario,opening_cash_egp,monthly_cash_receipts_egp,monthly_cash_payments_egp,net_burn_egp_per_month,simple_runway_months,assumptions
+Baseline,1000000,200000,300000,100000,10.0,Illustrative EGP amounts. Monthly cash receipts/payments fixed. No financing or one-off costs.
+Reduce all monthly payments by 20%,1000000,200000,240000,40000,25.0,Receipts unchanged. No severance or implementation cost.
+"Receive 500,000 equity cash now",1500000,200000,300000,100000,15.0,Cash arrives immediately. Monthly cash flows unchanged. Financing is not revenue.
+"Add monthly hiring cost of 50,000",1000000,200000,350000,150000,6.666666666666667,No assumed sales uplift. No one-off hiring cost.
+EGP-per-USD increases 30%; 40% of payments in USD,1000000,200000,336000,136000,7.352941176470588,"Foreign currency quantities fixed, no FX revenue/hedge. Local payments unchanged."

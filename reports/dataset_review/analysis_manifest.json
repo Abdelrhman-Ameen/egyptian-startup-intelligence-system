@@ -1,0 +1,17 @@
+{
+  "analysis_date": "2026-10-23",
+  "source_snapshot": "2026-10-08, plus verified Spain 2026-10-23",
+  "dataset_families": 10,
+  "profiled_tables": 15,
+  "original_sources_unchanged": true,
+  "scripts": {
+    "audit_all_datasets.py": "2cbb562a4b0257799ff0916254500e38f376ed03b00f12270b09c73728f390ce",
+    "benchmark_dataset_candidates.py": "fb29746a1782c2794870559d8239c7b7c11546c58425630714614ffbd86d46bc",
+    "audit_dataset_controls.py": "2efd2e1a521fb93910f81b0e9da12ea7c66036ad70da7dc58732c789377bac2b",
+    "audit_funding_timeline.py": "2e2f815a988fdebb1fc5a2ee80cdaa39604c9b5d09c79b944be5f84cab79bfb6",
+    "build_dataset_review.py": "21e37438b9f35ac14727987dbf9e9890559bf337295739b26b503e2d3353413f"
+  },
+  "notebook_code_cells": 13,
+  "notebook_errors": 0,
+  "model_scope": "Exploratory evaluation; no deployed or externally calibrated model."
+}

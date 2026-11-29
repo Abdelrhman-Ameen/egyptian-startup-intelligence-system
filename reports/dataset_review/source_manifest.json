@@ -1,0 +1,137 @@
+[
+  {
+    "path": "research\\2026-10-08\\raw\\ideaproof_startup_failures.json",
+    "bytes": 739878,
+    "sha256": "32d394372f5267fc7986f58a7c2dd4c55bc7ed376f13f030430d02c8a70a05f9"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\kaggle_2013_metadata.json",
+    "bytes": 4243,
+    "sha256": "65302cdd5e1cdc4e92fad02c7d8b92a8371768cc6d45fb12dbc1c7b12cf5600b"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\kaggle_crunchbase_2013.zip",
+    "bytes": 120653880,
+    "sha256": "4562d187479726c02cfb5e096dec29d8d3a1fcc9d88d9243c5a0e7a9a6081b15"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\kaggle_crunchbase_investments.zip",
+    "bytes": 2801475,
+    "sha256": "228cb7184bf69597256292d227697c8a09cadf67734b891c9ac8479ce8cb76cb"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\kaggle_crunchbase_outcomes.zip",
+    "bytes": 2957824,
+    "sha256": "22aeb826c5bc8dcfe219b746ca4b3b69a355c1f6aa117b2e17aed6cb44775c14"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\kaggle_investments_metadata.json",
+    "bytes": 3897,
+    "sha256": "4425ff009645d264ab574e195f502b542158780e9ae5c7826cdb6895926b6c92"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\kaggle_outcomes_metadata.json",
+    "bytes": 4714,
+    "sha256": "a1b840e2c1e8317c39e3350e3fd1fa5a49de7afc71205a381098bb919f7d9a2a"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\kaggle_startup_success.zip",
+    "bytes": 65664,
+    "sha256": "d837cab1a8bf9cd606b01332ad7b487abb80c1982ed1f01eefd88624dc4957ba"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\kaggle_success_metadata.json",
+    "bytes": 3668,
+    "sha256": "efcf8efa52b0844a5fd8fbc663d39b76f5c3c1800f4b970638fe21095b344141"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\technology_entrepreneurs.sav",
+    "bytes": 32540,
+    "sha256": "09e7a576ace403d5e5237e42f304e654486e34f69122870407aea65b1a104372"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\uci_poland_bankruptcy.zip",
+    "bytes": 8834471,
+    "sha256": "17377929aa0b204bbf957e56462cf827c19fe4e2ce89f27dfbc77f9ea2bb16c9"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\uci_taiwan_bankruptcy.zip",
+    "bytes": 4808883,
+    "sha256": "c346f5ad2618cb198e7ed8306cf2f31fe3bb2ec60acdbbe1736788d50f269aac"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_country_classification.json",
+    "bytes": 113954,
+    "sha256": "ba006d57b1fb243ff5a6d13a9fd1283e0a758ab6750cc4159eebbd454a98b462"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_egypt_wdi.json",
+    "bytes": 185683,
+    "sha256": "af471bc92caabcc74db5654bea039734582dc052483190cdbd44dc7c3a4a150c"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_regional_macro_part_1.json",
+    "bytes": 484324,
+    "sha256": "e7de95eae98c2ed2773a190c39c95fda7cd4baf858a35459b55d8c14c4d853b3"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_regional_macro_part_10.json",
+    "bytes": 96675,
+    "sha256": "a69c6b89ff41bb97c86a95af4c3e10d04b49c7b2534a5b9c1cddd44715a4f101"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_regional_macro_part_2.json",
+    "bytes": 484297,
+    "sha256": "6ad2eeda282ec934b6f65a4668145b2518912a86b3d71e5c75efbc25458f1707"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_regional_macro_part_3.json",
+    "bytes": 482744,
+    "sha256": "668952d863582605093769cd8331489deec075a5ebe5acb7829c768ca255edde"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_regional_macro_part_4.json",
+    "bytes": 482559,
+    "sha256": "82f847b6c5cc504eb800c40e9d7f0626d08cc997f9a0385766aabf06b1e23c5f"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_regional_macro_part_5.json",
+    "bytes": 479322,
+    "sha256": "43bf69f5170676238f6601bf60099659b462dc8156205bbde1b9e22d7bdbf5b2"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_regional_macro_part_6.json",
+    "bytes": 482542,
+    "sha256": "9f81b76f35888998b955266ad320aef8ac0a8f4fdb987db77d3114dc21949627"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_regional_macro_part_7.json",
+    "bytes": 485035,
+    "sha256": "18a9487be1975de12743c834327c3db2aad9bcddd5966ce4f3b16338ecfca470"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_regional_macro_part_8.json",
+    "bytes": 487128,
+    "sha256": "df2eca68c973bedd4918dd49056297f9441ee0a5bb858f89f16a1af09e534a84"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\worldbank_regional_macro_part_9.json",
+    "bytes": 483606,
+    "sha256": "81022a4030784cefc2462a0f70aae60dacedb906994f14cda6d5beb2ef8463e7"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\yc_companies.json",
+    "bytes": 10560961,
+    "sha256": "e582b55be9401919328013382617d7b6d77d9298ea430c7fc910ca8ceb2e6b05"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\yc_metadata.json",
+    "bytes": 67223,
+    "sha256": "642c8932c482eb579e35851d4e4e1d796414d1a892876ac7a1ed81cc9a2069d8"
+  },
+  {
+    "path": "research\\2026-10-08\\raw\\zenodo_technology_entrepreneurs_metadata.json",
+    "bytes": 6417,
+    "sha256": "57c9e0fa957902056c0b1abff50354d74c791a4162cbec2aed67db6de911dd85"
+  }
+]

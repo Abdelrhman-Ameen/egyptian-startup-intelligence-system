@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-06",
+  "scope": "Rendering correction only. Benchmark tables and prediction files are unchanged.",
+  "old_chart_sha256": "48860652b7c458c701684320246dda6fa755100830ee93dafe0efe11c507351c",
+  "new_chart_sha256": "35c35b0b80ebdb267854ce3b62868b0b6a8da1d7659c984f54723d8dc0b6ae4e",
+  "verified_horizon5_missingness_auc": 0.87576193035465,
+  "notebook_images_replaced": 1
+}

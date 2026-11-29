@@ -1,0 +1,270 @@
+{
+  "pdf": "D:\\Uni_Courses\\Depi Final Project\\output\\pdf\\simulation_readiness_deep_dive_ar.pdf",
+  "sha256": "e64bfb78d2655a11978f1880bc30b4841265b31b042d5b6384418be7be990d4b",
+  "pages": 35,
+  "embedded_images": 8,
+  "links": 72,
+  "page_checks": [
+    {
+      "page": 1,
+      "characters": 1701,
+      "images": 0,
+      "links": 5,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 2,
+      "characters": 2379,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 3,
+      "characters": 773,
+      "images": 0,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 4,
+      "characters": 1919,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 5,
+      "characters": 2070,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 6,
+      "characters": 1121,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 7,
+      "characters": 453,
+      "images": 1,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 8,
+      "characters": 148,
+      "images": 1,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 9,
+      "characters": 153,
+      "images": 1,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 10,
+      "characters": 136,
+      "images": 1,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 11,
+      "characters": 1708,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 12,
+      "characters": 1632,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 13,
+      "characters": 1056,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 14,
+      "characters": 1494,
+      "images": 0,
+      "links": 6,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 15,
+      "characters": 774,
+      "images": 0,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 16,
+      "characters": 1608,
+      "images": 0,
+      "links": 6,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 17,
+      "characters": 375,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 18,
+      "characters": 155,
+      "images": 1,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 19,
+      "characters": 1359,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 20,
+      "characters": 396,
+      "images": 1,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 21,
+      "characters": 995,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 22,
+      "characters": 842,
+      "images": 0,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 23,
+      "characters": 876,
+      "images": 0,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 24,
+      "characters": 824,
+      "images": 0,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 25,
+      "characters": 865,
+      "images": 0,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 26,
+      "characters": 1846,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 27,
+      "characters": 835,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 28,
+      "characters": 160,
+      "images": 1,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 29,
+      "characters": 141,
+      "images": 1,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 30,
+      "characters": 2305,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 31,
+      "characters": 516,
+      "images": 0,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 32,
+      "characters": 1128,
+      "images": 0,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 33,
+      "characters": 576,
+      "images": 0,
+      "links": 0,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 34,
+      "characters": 1208,
+      "images": 0,
+      "links": 3,
+      "out_of_bounds_characters": 0
+    },
+    {
+      "page": 35,
+      "characters": 1523,
+      "images": 0,
+      "links": 10,
+      "out_of_bounds_characters": 0
+    }
+  ],
+  "conversion": {
+    "source": "D:\\Uni_Courses\\Depi Final Project\\reports\\phase2_review\\simulation_readiness_deep_dive_ar.html",
+    "target": "D:\\Uni_Courses\\Depi Final Project\\output\\pdf\\simulation_readiness_deep_dive_ar.pdf",
+    "sourceTables": 19,
+    "originalCells": 1014,
+    "missingCells": [],
+    "missingParagraphs": [],
+    "questions": 9,
+    "sections": 14,
+    "expandedDetails": 19,
+    "images": 8,
+    "brokenImages": 0,
+    "architecture": 1
+  },
+  "source_sha256": "db401f28dd5639f797a0d3a749c90b8681cba8446547d93c16f618b0f3ab6421",
+  "visual_review": "All pages inspected; Arabic text, tables, eight figures, architecture, page numbers and red links verified."
+}

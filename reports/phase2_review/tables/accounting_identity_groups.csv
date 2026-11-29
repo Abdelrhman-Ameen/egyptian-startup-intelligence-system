@@ -1,0 +1,13 @@
+identity,state,n,positive,prevalence
+working_capital,consistent,5887,406,0.06896551724137931
+working_capital,needs_definition_review,1,0,0.0
+working_capital,not_observed,22,4,0.18181818181818182
+balance_sheet,consistent,4617,341,0.07385748321420836
+balance_sheet,needs_definition_review,1290,68,0.05271317829457364
+balance_sheet,not_observed,3,1,0.3333333333333333
+profit_sales_Attr9,consistent,3921,323,0.08237694465697526
+profit_sales_Attr9,needs_definition_review,1986,86,0.0433031218529708
+profit_sales_Attr9,not_observed,3,1,0.3333333333333333
+profit_total_sales_Attr36,consistent,5435,272,0.050045998160073595
+profit_total_sales_Attr36,needs_definition_review,472,137,0.2902542372881356
+profit_total_sales_Attr36,not_observed,3,1,0.3333333333333333

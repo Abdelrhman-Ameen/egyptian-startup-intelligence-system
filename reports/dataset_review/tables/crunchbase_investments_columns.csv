@@ -1,0 +1,40 @@
+dataset,feature,dtype,missing,missing_pct,unique,top_values,infinite,zero,negative,min,p01,p25,median,p75,p99,max,iqr_flagged,outside_0_1
+crunchbase_investments,permalink,str,0,0.0,49436,"{""/organization/prysm"": 2, ""/organization/treasure-valley-urology-services"": 2, ""/organization/waywire"": 1, ""/organization/tv-communications"": 1, ""/organization/rock-your-paper"": 1}",,,,,,,,,,,,
+crunchbase_investments,name,str,1,0.0020227355475545125,49350,"{""Roost"": 4, ""Spire"": 4, ""Compass"": 3, ""Cue"": 3, ""Hubbub"": 3}",,,,,,,,,,,,
+crunchbase_investments,homepage_url,str,3449,6.976414903515514,45850,"{""http://www.360fly.com"": 2, ""http://www.51credit.com"": 2, ""http://www.artsys360.com/"": 2, ""http://www.abiquo.com"": 2, ""http://www.alpinereplay.com"": 2}",,,,,,,,,,,,
+crunchbase_investments,category_list,str,3961,8.012055503863424,16675,"{""|Software|"": 3650, ""|Biotechnology|"": 3597, ""|E-Commerce|"": 1263, ""|Mobile|"": 1211, ""|Curated Web|"": 1120}",,,,,,,,,,,,
+crunchbase_investments,market,str,3968,8.026214652696307,753,"{"" Software "": 4620, "" Biotechnology "": 3688, "" Mobile "": 1983, "" E-Commerce "": 1805, "" Curated Web "": 1655}",,,,,,,,,,,,
+crunchbase_investments,funding_total_usd,Int64,8531,17.25595695618755,14616,,0.0,0.0,0.0,1.0,10000.0,350000.0,2000000.0,10000000.0,200000000.0,30079503000.0,5232.0,40906.0
+crunchbase_investments,status,str,1314,2.6578745094866294,3,"{""operating"": 41829, ""acquired"": 3692, ""closed"": 2603}",,,,,,,,,,,,
+crunchbase_investments,country_code,str,5273,10.665884542254945,115,"{""USA"": 28793, ""GBR"": 2642, ""CAN"": 1405, ""CHN"": 1239, ""DEU"": 968}",,,,,,,,,,,,
+crunchbase_investments,state_code,str,19277,38.99227315020834,61,"{""CA"": 9917, ""NY"": 2914, ""MA"": 1969, ""TX"": 1466, ""WA"": 974}",,,,,,,,,,,,
+crunchbase_investments,region,str,5273,10.665884542254945,1089,"{""SF Bay Area"": 6804, ""New York City"": 2577, ""Boston"": 1837, ""London"": 1588, ""Los Angeles"": 1389}",,,,,,,,,,,,
+crunchbase_investments,city,str,6116,12.3710506088434,4188,"{""San Francisco"": 2615, ""New York"": 2334, ""London"": 1257, ""Palo Alto"": 597, ""Austin"": 583}",,,,,,,,,,,,
+crunchbase_investments,funding_rounds,float64,0,0.0,17,,0.0,0.0,0.0,1.0,1.0,1.0,1.0,2.0,7.0,18.0,4154.0,17399.0
+crunchbase_investments,founded_at,str,10884,22.01545369958332,3369,"{""2012-01-01"": 2181, ""2011-01-01"": 2161, ""2010-01-01"": 1855, ""2009-01-01"": 1603, ""2013-01-01"": 1575}",,,,,,,,,,,,
+crunchbase_investments,founded_month,str,10956,22.16109065900724,420,"{""2012-01"": 2327, ""2011-01"": 2286, ""2010-01"": 1952, ""2013-01"": 1722, ""2009-01"": 1655}",,,,,,,,,,,,
+crunchbase_investments,founded_quarter,str,10956,22.16109065900724,218,"{""2012-Q1"": 2904, ""2011-Q1"": 2768, ""2010-Q1"": 2259, ""2013-Q1"": 2206, ""2009-Q1"": 1852}",,,,,,,,,,,,
+crunchbase_investments,founded_year,float64,10956,22.16109065900724,103,,0.0,0.0,0.0,1902.0,1980.0,2006.0,2010.0,2012.0,2014.0,2014.0,2105.0,38482.0
+crunchbase_investments,first_funding_at,str,0,0.0,3914,"{""2012-01-01"": 468, ""2013-01-01"": 463, ""2008-01-01"": 422, ""2011-01-01"": 392, ""2007-01-01"": 342}",,,,,,,,,,,,
+crunchbase_investments,last_funding_at,str,0,0.0,3657,"{""2013-01-01"": 387, ""2014-01-01"": 364, ""2012-01-01"": 348, ""2008-01-01"": 302, ""2011-01-01"": 272}",,,,,,,,,,,,
+crunchbase_investments,seed,float64,0,0.0,3337,,0.0,35598.0,0.0,0.0,0.0,0.0,0.0,25000.0,3044872.499999985,130000000.0,10465.0,13840.0
+crunchbase_investments,venture,float64,0,0.0,9300,,0.0,26161.0,0.0,0.0,0.0,0.0,0.0,5000000.0,100000000.0,2351000000.0,7029.0,23277.0
+crunchbase_investments,equity_crowdfunding,float64,0,0.0,252,,0.0,48916.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,25000000.0,522.0,522.0
+crunchbase_investments,undisclosed,float64,0,0.0,687,,0.0,48486.0,0.0,0.0,0.0,0.0,0.0,0.0,1000000.0,292432833.0,952.0,951.0
+crunchbase_investments,convertible_note,float64,0,0.0,299,,0.0,48881.0,0.0,0.0,0.0,0.0,0.0,0.0,50000.0,300000000.0,557.0,557.0
+crunchbase_investments,debt_financing,float64,0,0.0,1872,,0.0,45213.0,0.0,0.0,0.0,0.0,0.0,0.0,13625999.999999477,30079503000.0,4225.0,4225.0
+crunchbase_investments,angel,float64,0,0.0,999,,0.0,46309.0,0.0,0.0,0.0,0.0,0.0,0.0,1500000.0,63590263.0,3129.0,3129.0
+crunchbase_investments,grant,float64,0,0.0,532,,0.0,48296.0,0.0,0.0,0.0,0.0,0.0,0.0,800000.0,750500000.0,1142.0,1142.0
+crunchbase_investments,private_equity,float64,0,0.0,847,,0.0,48065.0,0.0,0.0,0.0,0.0,0.0,0.0,50000000.0,3500000000.0,1373.0,1373.0
+crunchbase_investments,post_ipo_equity,float64,0,0.0,239,,0.0,49122.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,4700000000.0,316.0,316.0
+crunchbase_investments,post_ipo_debt,float64,0,0.0,57,,0.0,49363.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5800000000.0,75.0,75.0
+crunchbase_investments,secondary_market,float64,0,0.0,20,,0.0,49419.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,680611554.0,19.0,19.0
+crunchbase_investments,product_crowdfunding,float64,0,0.0,176,,0.0,49225.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,72000000.0,213.0,213.0
+crunchbase_investments,round_A,float64,0,0.0,2035,,0.0,40435.0,0.0,0.0,0.0,0.0,0.0,0.0,20000000.0,319000000.0,9003.0,9003.0
+crunchbase_investments,round_B,float64,0,0.0,1269,,0.0,43991.0,0.0,0.0,0.0,0.0,0.0,0.0,28400000.0,542000000.0,5447.0,5447.0
+crunchbase_investments,round_C,float64,0,0.0,740,,0.0,46601.0,0.0,0.0,0.0,0.0,0.0,0.0,31280007.279998835,490000000.0,2837.0,2837.0
+crunchbase_investments,round_D,float64,0,0.0,458,,0.0,48150.0,0.0,0.0,0.0,0.0,0.0,0.0,22957375.9999997,1200000000.0,1288.0,1288.0
+crunchbase_investments,round_E,float64,0,0.0,225,,0.0,48922.0,0.0,0.0,0.0,0.0,0.0,0.0,3477044.0899998373,400000000.0,516.0,516.0
+crunchbase_investments,round_F,float64,0,0.0,110,,0.0,49266.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1060000000.0,172.0,172.0
+crunchbase_investments,round_G,float64,0,0.0,32,,0.0,49404.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000000000.0,34.0,34.0
+crunchbase_investments,round_H,float64,0,0.0,5,,0.0,49434.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,600000000.0,4.0,4.0

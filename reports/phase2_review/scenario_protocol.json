@@ -1,0 +1,23 @@
+{
+  "purpose": "Design feasibility and input requirements only",
+  "data_status": "All figures in synthetic_* tables are invented illustrations, not observed records.",
+  "baseline": {
+    "opening_cash_egp": 1000000,
+    "monthly_cash_receipts_egp": 200000,
+    "monthly_cash_payments_egp": 300000,
+    "cash_floor_egp": 200000,
+    "horizon_months": 12
+  },
+  "assumptions": [
+    "Cash receipts are already cash, not accrual revenue.",
+    "Baseline payments include ordinary obligations; scenario additions are deltas.",
+    "FX share is 40% of payments, 0% of receipts; no hedge.",
+    "Costs and collections remain as stated; no learned demand elasticity.",
+    "Funding arrives at the start of its stated month.",
+    "Negative balances show a financing gap; they do not imply continued operations without funding.",
+    "Monthly endpoints cannot rule out an intramonth shortfall.",
+    "A rate increase of 2 percentage points is applied to fixed 1m floating debt immediately, with no principal amortization.",
+    "Expense cuts and FX multiply in the combined grid; all other drivers are fixed."
+  ],
+  "checks": "Cash rollforward, annual reconciliation, timing example and balance-sheet identity passed."
+}

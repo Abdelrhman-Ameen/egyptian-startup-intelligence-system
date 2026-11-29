@@ -1,0 +1,30 @@
+{
+  "random_seed": 42,
+  "folds": 5,
+  "exact_duplicate_feature_groups_kept_together": true,
+  "preprocessing_fitted_on_training_folds_only": true,
+  "smote": false,
+  "hyperparameter_search": false,
+  "threshold": 0.5,
+  "class_weight": "balanced",
+  "calibrated_probabilities": false,
+  "true_company_ids_available_financial_data": false,
+  "independent_time_or_country_test_financial_data": false,
+  "poland_small_features": [
+    "Attr1",
+    "Attr2",
+    "Attr3",
+    "Attr4",
+    "Attr7",
+    "Attr9",
+    "Attr10",
+    "Attr23",
+    "Attr40",
+    "Attr46",
+    "Attr51",
+    "Attr58",
+    "Attr63"
+  ],
+  "primary_result": "pooled out-of-fold metrics, one fixed 5-fold partition",
+  "limitations": "Internal exploratory comparison. No claim of Egyptian startup probability calibration or causal intervention effects."
+}

@@ -1,0 +1,9 @@
+dataset,feature,dtype,missing,missing_pct,unique,top_values,infinite,zero,negative,min,p01,p25,median,p75,p99,max,iqr_flagged,outside_0_1
+worldbank,country_code,str,0,0.0,138,"{""AFG"": 144, ""AGO"": 144, ""ALB"": 144, ""ARE"": 144, ""ARG"": 144}",,,,,,,,,,,,
+worldbank,country_name,str,0,0.0,138,"{""Afghanistan"": 144, ""Angola"": 144, ""Albania"": 144, ""United Arab Emirates"": 144, ""Argentina"": 144}",,,,,,,,,,,,
+worldbank,year,int64,0,0.0,36,,0.0,0.0,0.0,1990.0,1990.0,1998.75,2007.5,2016.25,2025.0,2025.0,0.0,19872.0
+worldbank,indicator_code,str,0,0.0,4,"{""FP.CPI.TOTL.ZG"": 4968, ""PA.NUS.FCRF"": 4968, ""NY.GDP.MKTP.KD.ZG"": 4968, ""FR.INR.LEND"": 4968}",,,,,,,,,,,,
+worldbank,indicator_name,str,0,0.0,4,"{""Inflation, consumer prices (annual %)"": 4968, ""Official exchange rate (LCU per US$, period average)"": 4968, ""GDP growth (annual %)"": 4968, ""Lending interest rate (%)"": 4968}",,,,,,,,,,,,
+worldbank,value,float64,3338,16.797504025764894,14750,,0.0,2.0,1041.0,-64.047106973488,-8.545539799934572,2.80953895920017,6.653659353431075,16.216250000000024,5200.0,6723052073.33811,2568.0,15458.0
+worldbank,source_last_updated,str,0,0.0,1,"{""2026-07-13"": 19872}",,,,,,,,,,,,
+worldbank,retrieved_on,str,0,0.0,1,"{""2026-10-08"": 19872}",,,,,,,,,,,,

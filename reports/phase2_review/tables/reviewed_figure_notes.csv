@@ -1,0 +1,31 @@
+notebook,cell,figure,الغرض,ملاحظة المراجعة
+01_spain_technology_ventures_eda.ipynb,7,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell007_out02.png,حجم الفئات,150 نتيجة معروفة، والـ25 المجهولة لا تتحول إلى نجاح أو فشل.
+01_spain_technology_ventures_eda.ipynb,9,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell009_out01.png,النقص حسب النتيجة,نقص المتغيرات المستقبلية مرتبط بالنتيجة؛ ممنوعة للتوقع المبكر.
+01_spain_technology_ventures_eda.ipynb,13,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell013_out03.png,توزيعات المدخلات,الفئات متداخلة؛ وحدات العمر والمال تحتاج توثيقًا.
+01_spain_technology_ventures_eda.ipynb,15,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell015_out03.png,أسماء القطاعات,فئات صغيرة وتنوع نصي؛ لا نبني معدل قطاع مستقر.
+01_spain_technology_ventures_eda.ipynb,17,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell017_out02.png,مجموعات فرعية,فترات Wilson واسعة؛ الارتباط الوصفي لا يثبت تأثيرًا سببيًا.
+01_spain_technology_ventures_eda.ipynb,17,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell017_out03.png,فروق رتبية,الفروق محدودة ونراجع تعدد الاختبارات.
+01_spain_technology_ventures_eda.ipynb,19,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell019_out02.png,الارتباطات,متغيرات متكررة جزئيًا؛ لا كل عمود معلومة مستقلة.
+01_spain_technology_ventures_eda.ipynb,23,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell023_out02.png,المقارنة بين المودلز,النتائج محدودة والـensemble لا ينقذ المصدر.
+01_spain_technology_ventures_eda.ipynb,25,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell025_out01.png,ROC وPR,إشارة ضعيفة على تقسيم واحد؛ لا تعميم مصري.
+01_spain_technology_ventures_eda.ipynb,28,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell028_out01.png,Permutation,p≈0.09 في الاختبار المحفوظ؛ لا دليل قوي على هذا pipeline.
+01_spain_technology_ventures_eda.ipynb,28,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell028_out03.png,المعايرة,scores غير معايرة ومبالغ فيها في أجزاء من النطاق.
+01_spain_technology_ventures_eda.ipynb,30,reports\phase2_review\evidence\01_spain_technology_ventures_eda_cell030_out01.png,حساسيات وتسريب,النقص في قياسات مستقبلية يرفع الرقم بشكل غير صالح للتوقع.
+02_datasets_simulation_review.ipynb,3,reports\phase2_review\evidence\02_datasets_simulation_review_cell003_out01.png,مقارنة المقاييس,أهداف وآفاق مختلفة؛ ليست مسابقة صلاحية مصادر.
+02_datasets_simulation_review.ipynb,5,reports\phase2_review\evidence\02_datasets_simulation_review_cell005_out02.png,Spain,العينة صغيرة ونقص مالي كبير؛ نغلق مسار التدريب.
+02_datasets_simulation_review.ipynb,7,reports\phase2_review\evidence\02_datasets_simulation_review_cell007_out04.png,Poland الفئات,عدم توازن واضح؛ accuracy وحدها غير كافية.
+02_datasets_simulation_review.ipynb,7,reports\phase2_review\evidence\02_datasets_simulation_review_cell007_out05.png,Poland الآفاق,ملفات مختلفة، لا منحنى بقاء لنفس cohort.
+02_datasets_simulation_review.ipynb,7,reports\phase2_review\evidence\02_datasets_simulation_review_cell007_out06.png,Poland missingness,الرسم المحفوظ لم يطابق جدول المقاييس؛ صُحح من الأرقام المتحقق منها.
+02_datasets_simulation_review.ipynb,9,reports\phase2_review\evidence\02_datasets_simulation_review_cell009_out04.png,Taiwan المقاييس,صفر missing لا يعني وحدات موثقة أو صلاحية لمدخلات المستخدم.
+02_datasets_simulation_review.ipynb,11,reports\phase2_review\evidence\02_datasets_simulation_review_cell011_out04.png,Crunchbase 2013,هيمنة operating وتغطية ناقصة؛ لا نعتبرها معدل بقاء للسوق.
+02_datasets_simulation_review.ipynb,11,reports\phase2_review\evidence\02_datasets_simulation_review_cell011_out05.png,الجولة التالية,إشارة ضعيفة؛ فحص المرحلة الثانية أكد ضعف التعميم الإقليمي والمعايرة.
+02_datasets_simulation_review.ipynb,13,reports\phase2_review\evidence\02_datasets_simulation_review_cell013_out03.png,Outcomes,لقطة حالة من غير أفق نتيجة؛ وصفي فقط.
+02_datasets_simulation_review.ipynb,15,reports\phase2_review\evidence\02_datasets_simulation_review_cell015_out03.png,Investments,تغطية الحالة والنقص؛ مصدر متداخل وليس عينة جديدة.
+02_datasets_simulation_review.ipynb,17,reports\phase2_review\evidence\02_datasets_simulation_review_cell017_out03.png,Startup Success,عينة acquired/closed منتقاة؛ لا تشمل الشركات المستمرة.
+02_datasets_simulation_review.ipynb,19,reports\phase2_review\evidence\02_datasets_simulation_review_cell019_out03.png,IdeaProof السنوات,عدد أحداث مرشحة حسب سنة مكتوبة؛ ليس trend لمعدل الفشل.
+02_datasets_simulation_review.ipynb,21,reports\phase2_review\evidence\02_datasets_simulation_review_cell021_out03.png,YC الحالة,حالة دليل شركات مختار، لا population كاملة.
+02_datasets_simulation_review.ipynb,21,reports\phase2_review\evidence\02_datasets_simulation_review_cell021_out04.png,YC الدفعات,اختلاف زمن التعرض واختيار العينة؛ لا survival curve.
+02_datasets_simulation_review.ipynb,23,reports\phase2_review\evidence\02_datasets_simulation_review_cell023_out03.png,WDI التغطية,هبوط التغطية الأخيرة قد يعكس تأخر نشر أو نقصًا؛ لا تدهورًا اقتصاديًا.
+02_datasets_simulation_review.ipynb,23,reports\phase2_review\evidence\02_datasets_simulation_review_cell023_out04.png,مصر المؤشرات,متوسطات سنوية مؤرخة؛ مش أسعار اليوم أو تأثيرًا متعلمًا على الشركة.
+Taiwanese_Bankruptcy_EDA_and_Model_Simulation_Plan.ipynb,5,reports\phase2_review\evidence\Taiwanese_Bankruptcy_EDA_and_Model_Simulation_Plan_cell005_out00.png,تايوان: الفئات,220 إفلاس فقط؛ baseline الدقة مضلل.
+Taiwanese_Bankruptcy_EDA_and_Model_Simulation_Plan.ipynb,25,reports\phase2_review\evidence\Taiwanese_Bankruptcy_EDA_and_Model_Simulation_Plan_cell025_out01.png,تايوان: boxplots,السيولة والربحية أقل في الإفلاس، لكن clipping للعرض يخفي الأطراف ولا يصحح الوحدات.

@@ -1,0 +1,17 @@
+extract,indicator,description,slots,known,missing_pct,first_year,latest_year,countries,countries_with_value,min,max
+regional,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",4968,4186,15.74074074074074,1990,2025,138,132,-16.8596910540644,23773.1317741016
+regional,FR.INR.LEND,Lending interest rate (%),4968,2947,40.68035426731079,1990,2025,138,110,1.0,4260.01415900994
+regional,NY.GDP.MKTP.KD.ZG,GDP growth (annual %),4968,4790,3.5829307568438002,1990,2025,138,137,-64.047106973488,149.972963487965
+regional,PA.NUS.FCRF,"Official exchange rate (LCU per US$, period average)",4968,4611,7.185990338164252,1990,2025,138,135,2.3947483333333303e-09,6723052073.33811
+egypt,BX.KLT.DINV.WD.GD.ZS,"Foreign direct investment, net inflows (% of GDP)",66,56,15.151515151515152,1970,2025,1,1,-0.204542848807527,11.9719351009449
+egypt,FD.AST.PRVT.GD.ZS,Domestic credit to private sector by banks (% of GDP),66,66,0.0,1960,2025,1,1,10.2677007755817,54.9311402286033
+egypt,FP.CPI.TOTL.ZG,"Inflation, consumer prices (annual %)",66,66,0.0,1960,2025,1,1,-3.00307658790784,33.8847763115546
+egypt,FR.INR.DPST,Deposit interest rate (%),66,49,25.757575757575758,1976,2024,1,1,3.0,19.1583333333333
+egypt,FR.INR.LEND,Lending interest rate (%),66,49,25.757575757575758,1976,2024,1,1,8.0,24.2916666666667
+egypt,FR.INR.RINR,Real interest rate (%),66,49,25.757575757575758,1976,2024,1,1,-9.31164222576606,17.584790467056
+egypt,IT.NET.USER.ZS,Individuals using the Internet (% of population),66,33,50.0,1990,2024,1,1,0.0,74.64839935
+egypt,NE.IMP.GNFS.ZS,Imports of goods and services (% of GDP),66,66,0.0,1960,2025,1,1,16.5330661322645,43.498141105081
+egypt,NY.GDP.MKTP.KD.ZG,GDP growth (annual %),66,65,1.5151515151515151,1961,2025,1,1,-1.60679234956356,13.2796894430741
+egypt,PA.NUS.FCRF,"Official exchange rate (LCU per US$, period average)",66,66,0.0,1960,2025,1,1,0.348241999348242,49.2277558333333
+egypt,SL.UEM.TOTL.ZS,"Unemployment, total (% of total labor force) (modeled ILO estimate)",66,35,46.96969696969697,1991,2025,1,1,6.546,13.154
+egypt,SP.POP.TOTL,"Population, total",66,66,0.0,1960,2025,1,1,26896479.0,118365995.0

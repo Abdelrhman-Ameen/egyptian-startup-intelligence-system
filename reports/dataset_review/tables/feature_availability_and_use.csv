@@ -1,0 +1,10 @@
+capability,required_fields,observed_coverage,decision
+Cash runway,"Cash balance, monthly cash receipts and payments",Absent as a matched company-period dataset across the ten sources,"Collect from user; cash projection, not learned failure probability"
+FX scenario,"Currency-specific costs, receipts, debt and hedges","WDI has annual FX context, not company exposure",User provides exposure; recompute each cashflow once
+Interest scenario,"Debt balance, rate type, repricing schedule",WDI lending rate is context only,User loan terms determine actual sensitivity
+Accounting risk,Comparable accounting ratios at a dated observation,Poland raw ratio definitions; Taiwan scale transformation unresolved,Conditional research module; validate units and population first
+Funding event,Round dates and known observation end,"Crunchbase 2013 event tables, incomplete/backfilled","Historical recorded-event research, not causal benefit of capital"
+Revenue/customer growth,Repeated dated measures for each company,No adequate comparable panel in acquired sources,Collect a company-month panel
+Startup survival,"Event date, as-of features, observation end, entity ID",Spain fixed endpoint; CB dates imperfect; YC lacks event dates,No deployable general model demonstrated
+Company valuation,Validated round valuation with stage/market/date,"31 positive pre-money and 1,194 positive post-money in CB2013",Insufficient for a general valuation service
+Sector evidence,"Cited, dated, verified examples and documents","YC descriptions, historical CB records, checked IdeaProof events",RAG evidence; do not use corpus frequency as population risk

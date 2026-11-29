@@ -1,0 +1,26 @@
+file,identity,observed_pairs,within_2pct_plus_0002,median_absolute_error,interpretation
+1,liabilities_plus_equity_over_assets,7024,5342,0.0,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+1,liabilities_assets_times_inverse,7001,7001,1.3748000000202154e-05,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+1,working_capital_identity,6996,6996,6.251000000005724e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+1,net_margin_times_sales_assets,7024,4292,6.300799999983675e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+1,net_margin_times_total_sales_assets,7024,6505,7.662350000020579e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+2,liabilities_plus_equity_over_assets,10172,8410,0.0,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+2,liabilities_assets_times_inverse,10154,10153,1.4012000000063196e-05,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+2,working_capital_identity,10150,10149,6.018849999983589e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+2,net_margin_times_sales_assets,10107,7306,3.0900000000111394e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+2,net_margin_times_total_sales_assets,10109,9430,3.5881560000003594e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+3,liabilities_plus_equity_over_assets,10503,8710,0.0,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+3,liabilities_assets_times_inverse,10489,10488,1.416399999998319e-05,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+3,working_capital_identity,10485,10484,5.920000000048109e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+3,net_margin_times_sales_assets,10459,7591,2.897200000018252e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+3,net_margin_times_total_sales_assets,10460,9745,3.4407500000069313e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+4,liabilities_plus_equity_over_assets,9791,8051,0.0,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+4,liabilities_assets_times_inverse,9773,9772,1.395800000014713e-05,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+4,working_capital_identity,9749,9748,6.263999999978065e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+4,net_margin_times_sales_assets,9770,7071,2.586649999997137e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+4,net_margin_times_total_sales_assets,9770,9139,3.15030000000438e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+5,liabilities_plus_equity_over_assets,5907,4617,0.0,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+5,liabilities_assets_times_inverse,5891,5890,1.3823999999940106e-05,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+5,working_capital_identity,5888,5887,6.600000000002437e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+5,net_margin_times_sales_assets,5907,3921,3.9010000000005984e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.
+5,net_margin_times_total_sales_assets,5907,5435,5.698999999970145e-06,Diagnostic of stated ratio definitions; deviations do not alone establish data errors.

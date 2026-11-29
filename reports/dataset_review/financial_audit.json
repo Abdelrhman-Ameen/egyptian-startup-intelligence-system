@@ -1,0 +1,179 @@
+{
+  "poland": [
+    {
+      "file": "poland_1year",
+      "horizon_years": 5,
+      "rows": 7027,
+      "bankrupt": 271,
+      "bankrupt_pct": 3.856553294435748,
+      "complete_rows": 3194,
+      "complete_bankrupt": 30,
+      "missing_pct": 1.2974509036573219,
+      "most_missing": "Attr37",
+      "most_missing_pct": 38.99245766329871,
+      "duplicate_features": 82
+    },
+    {
+      "file": "poland_2year",
+      "horizon_years": 4,
+      "rows": 10173,
+      "bankrupt": 400,
+      "bankrupt_pct": 3.931976801336872,
+      "complete_rows": 4088,
+      "complete_bankrupt": 73,
+      "missing_pct": 1.8672282021036077,
+      "most_missing": "Attr37",
+      "most_missing_pct": 44.41167797109997,
+      "duplicate_features": 90
+    },
+    {
+      "file": "poland_3year",
+      "horizon_years": 3,
+      "rows": 10503,
+      "bankrupt": 495,
+      "bankrupt_pct": 4.712939160239932,
+      "complete_rows": 4885,
+      "complete_bankrupt": 107,
+      "missing_pct": 1.471008283347615,
+      "most_missing": "Attr37",
+      "most_missing_pct": 45.091878510901644,
+      "duplicate_features": 87
+    },
+    {
+      "file": "poland_4year",
+      "horizon_years": 2,
+      "rows": 9792,
+      "bankrupt": 515,
+      "bankrupt_pct": 5.259395424836601,
+      "complete_rows": 4769,
+      "complete_bankrupt": 120,
+      "missing_pct": 1.4003778594771241,
+      "most_missing": "Attr37",
+      "most_missing_pct": 45.36356209150327,
+      "duplicate_features": 82
+    },
+    {
+      "file": "poland_5year",
+      "horizon_years": 1,
+      "rows": 5910,
+      "bankrupt": 410,
+      "bankrupt_pct": 6.937394247038917,
+      "complete_rows": 3031,
+      "complete_bankrupt": 102,
+      "missing_pct": 1.233608291032149,
+      "most_missing": "Attr37",
+      "most_missing_pct": 43.11336717428088,
+      "duplicate_features": 60
+    }
+  ],
+  "cross_file_exact_matches": [
+    {
+      "a": "poland_1year",
+      "b": "poland_2year",
+      "exact_feature_vectors_shared": 0
+    },
+    {
+      "a": "poland_1year",
+      "b": "poland_3year",
+      "exact_feature_vectors_shared": 0
+    },
+    {
+      "a": "poland_1year",
+      "b": "poland_4year",
+      "exact_feature_vectors_shared": 0
+    },
+    {
+      "a": "poland_1year",
+      "b": "poland_5year",
+      "exact_feature_vectors_shared": 0
+    },
+    {
+      "a": "poland_2year",
+      "b": "poland_3year",
+      "exact_feature_vectors_shared": 0
+    },
+    {
+      "a": "poland_2year",
+      "b": "poland_4year",
+      "exact_feature_vectors_shared": 0
+    },
+    {
+      "a": "poland_2year",
+      "b": "poland_5year",
+      "exact_feature_vectors_shared": 0
+    },
+    {
+      "a": "poland_3year",
+      "b": "poland_4year",
+      "exact_feature_vectors_shared": 0
+    },
+    {
+      "a": "poland_3year",
+      "b": "poland_5year",
+      "exact_feature_vectors_shared": 0
+    },
+    {
+      "a": "poland_4year",
+      "b": "poland_5year",
+      "exact_feature_vectors_shared": 0
+    }
+  ],
+  "taiwan": {
+    "constant": [
+      "Net Income Flag"
+    ],
+    "features_entirely_in_0_1": 71,
+    "features_above_1e6": [
+      "Operating Expense Rate",
+      "Research and development expense rate",
+      "Interest-bearing debt interest rate",
+      "Revenue Per Share (Yuan ¥)",
+      "Total Asset Growth Rate",
+      "Net Value Growth Rate",
+      "Current Ratio",
+      "Quick Ratio",
+      "Total debt/Total net worth",
+      "Accounts Receivable Turnover",
+      "Average Collection Days",
+      "Inventory Turnover Rate (times)",
+      "Fixed Assets Turnover Frequency",
+      "Revenue per person",
+      "Allocation rate per person",
+      "Quick Assets/Current Liability",
+      "Cash/Current Liability",
+      "Inventory/Current Liability",
+      "Long-term Liability to Current Assets",
+      "Current Asset Turnover Rate",
+      "Quick Asset Turnover Rate",
+      "Cash Turnover Rate",
+      "Fixed Assets to Assets",
+      "Total assets to GNP price"
+    ],
+    "large_values_counts": {
+      "Operating Expense Rate": 2278,
+      "Research and development expense rate": 4033,
+      "Interest-bearing debt interest rate": 214,
+      "Revenue Per Share (Yuan ¥)": 5,
+      "Total Asset Growth Rate": 6016,
+      "Net Value Growth Rate": 2,
+      "Current Ratio": 1,
+      "Quick Ratio": 9,
+      "Total debt/Total net worth": 8,
+      "Accounts Receivable Turnover": 22,
+      "Average Collection Days": 18,
+      "Inventory Turnover Rate (times)": 2946,
+      "Fixed Assets Turnover Frequency": 1228,
+      "Revenue per person": 2,
+      "Allocation rate per person": 12,
+      "Quick Assets/Current Liability": 3,
+      "Cash/Current Liability": 46,
+      "Inventory/Current Liability": 99,
+      "Long-term Liability to Current Assets": 109,
+      "Current Asset Turnover Rate": 1234,
+      "Quick Asset Turnover Rate": 2383,
+      "Cash Turnover Rate": 4238,
+      "Fixed Assets to Assets": 1,
+      "Total assets to GNP price": 20
+    }
+  }
+}

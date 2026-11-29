@@ -1,0 +1,217 @@
+{
+  "crunchbase_2013": {
+    "funding_before_founding": 1642,
+    "last_before_first": 0,
+    "zero_funding": 168679,
+    "missing_funding": 0,
+    "negative_funding": 0,
+    "founded_before_1980": 2002,
+    "founding_jan1_pct_of_known": 46.16725311585385,
+    "duplicate_identifier": 0,
+    "closed_with_date": 2584,
+    "closed_without_date": 0,
+    "nonclosed_with_close_date": 36,
+    "closed_before_founded": 44,
+    "funding_after_closure": 93
+  },
+  "crunchbase_outcomes": {
+    "funding_before_founding": 3766,
+    "last_before_first": 0,
+    "zero_funding": 0,
+    "missing_funding": 12785,
+    "negative_funding": 0,
+    "founded_before_1980": 624,
+    "founding_jan1_pct_of_known": 53.838934834887674,
+    "duplicate_identifier": 0
+  },
+  "crunchbase_investments": {
+    "funding_before_founding": 2745,
+    "last_before_first": 0,
+    "zero_funding": 0,
+    "missing_funding": 8531,
+    "negative_funding": 0,
+    "founded_before_1980": 452,
+    "founding_jan1_pct_of_known": 56.134253255174556,
+    "duplicate_identifier": 2,
+    "type_sum_matches_total": 40907,
+    "total_known": 40907,
+    "round_sums_exceed_venture": 12,
+    "all_round_type_amounts_zero": 8531
+  },
+  "startup_success": {
+    "funding_before_founding": 46,
+    "last_before_first": 0,
+    "zero_funding": 0,
+    "missing_funding": 0,
+    "negative_funding": 0,
+    "founded_before_1980": 0,
+    "founding_jan1_pct_of_known": 59.69664138678223,
+    "duplicate_identifier": 1,
+    "closed_with_date": 326,
+    "closed_without_date": 0,
+    "nonclosed_with_close_date": 9,
+    "closed_before_founded": 3,
+    "funding_after_closure": 17,
+    "label_status": {
+      "acquired": {
+        "0": 0,
+        "1": 597
+      },
+      "closed": {
+        "0": 326,
+        "1": 0
+      }
+    },
+    "id_object_id_equal": true,
+    "negative_ages": {
+      "age_first_funding_year": 46,
+      "age_last_funding_year": 13,
+      "age_first_milestone_year": 46,
+      "age_last_milestone_year": 12
+    },
+    "state_disagreements": 0,
+    "id_overlap_cb2013": 923,
+    "overlap_status_agree": 923
+  },
+  "overlaps": [
+    {
+      "a": "crunchbase_2013",
+      "b": "crunchbase_outcomes",
+      "matched_permalinks": 37296,
+      "status_agrees": 32736,
+      "status_differs_or_missing": 4560
+    },
+    {
+      "a": "crunchbase_2013",
+      "b": "crunchbase_investments",
+      "matched_permalinks": 34926,
+      "status_agrees": 31900,
+      "status_differs_or_missing": 3026
+    },
+    {
+      "a": "crunchbase_outcomes",
+      "b": "crunchbase_investments",
+      "matched_permalinks": 48706,
+      "status_agrees": 44453,
+      "status_differs_or_missing": 4253
+    }
+  ],
+  "cb2013_relational_tables": {
+    "funding_rounds.csv": {
+      "rows": 52928,
+      "columns": 23,
+      "duplicates": 0,
+      "unique_entities": 31939,
+      "rows_matched_company": 52626,
+      "regional_rows": 2824,
+      "known_dates": 52680,
+      "duplicate_company_date_type": 269,
+      "first_date": "1960-01-01 00:00:00",
+      "last_date": "2013-12-12 00:00:00",
+      "positive_amounts": 46928,
+      "zero_amounts": 6000,
+      "missing_amounts": 0,
+      "positive_pre_money": 31,
+      "positive_post_money": 1194,
+      "source_url_present": 40382,
+      "missing_participants": 0,
+      "round_types": {
+        "venture": 15342,
+        "angel": 13163,
+        "series-a": 9873,
+        "series-b": 4892,
+        "series-c+": 4216,
+        "other": 4201,
+        "private-equity": 1043,
+        "crowdfunding": 111,
+        "post-ipo": 87
+      },
+      "round_before_founding": 1824,
+      "round_after_closure": 97
+    },
+    "investments.csv": {
+      "rows": 80902,
+      "columns": 6,
+      "duplicates": 0,
+      "unique_entities": 21607,
+      "rows_matched_company": 80570,
+      "regional_rows": 3899
+    },
+    "acquisitions.csv": {
+      "rows": 9562,
+      "columns": 12,
+      "duplicates": 0,
+      "unique_entities": 9411,
+      "rows_matched_company": 9544,
+      "regional_rows": 261
+    },
+    "ipos.csv": {
+      "rows": 1259,
+      "columns": 13,
+      "duplicates": 0,
+      "unique_entities": 1253,
+      "rows_matched_company": 1239,
+      "regional_rows": 59
+    },
+    "milestones.csv": {
+      "rows": 39456,
+      "columns": 9,
+      "duplicates": 0,
+      "unique_entities": 17159,
+      "rows_matched_company": 28512,
+      "regional_rows": 1859
+    },
+    "relationships.csv": {
+      "rows": 402878,
+      "columns": 11,
+      "duplicates": 0,
+      "unique_entities": 137289,
+      "rows_matched_company": 365273,
+      "regional_rows": 15228
+    },
+    "degrees.csv": {
+      "rows": 109610,
+      "columns": 8,
+      "duplicates": 0,
+      "unique_entities": 68451,
+      "rows_matched_company": 0,
+      "regional_rows": 0
+    },
+    "offices.csv": {
+      "rows": 112718,
+      "columns": 15,
+      "duplicates": 0,
+      "unique_entities": 95043,
+      "rows_matched_company": 102135,
+      "regional_rows": 10823
+    },
+    "people.csv": {
+      "rows": 226709,
+      "columns": 6,
+      "duplicates": 0,
+      "unique_entities": 226709,
+      "rows_matched_company": 0,
+      "regional_rows": 0
+    },
+    "funds.csv": {
+      "rows": 1564,
+      "columns": 11,
+      "duplicates": 0,
+      "unique_entities": 1026,
+      "rows_matched_company": 0,
+      "regional_rows": 0
+    }
+  },
+  "funding_target_feasibility": {
+    "assumed_followup_cutoff": "2013-12-12; last recorded round date, not verified complete coverage",
+    "rows_first_round_1990_2012": 25489,
+    "positive_12m": 4379,
+    "regional_rows": 1508,
+    "regional_positive": 167,
+    "egypt_rows": 10,
+    "egypt_positive": 1,
+    "negative_age": 1535,
+    "round_record_available_by_event": 464,
+    "company_record_available_by_event": 3850
+  }
+}

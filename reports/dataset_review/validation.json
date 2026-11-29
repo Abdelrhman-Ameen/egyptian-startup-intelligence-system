@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "dataset_families": 10,
+  "profiled_tables": 15,
+  "validated_cv_experiments": 15,
+  "verified_cv_predictions": 216408,
+  "verified_temporal_test_predictions": 14190,
+  "fold_group_isolation": true,
+  "metrics_recomputed": true,
+  "notebook_code_cells": 13,
+  "notebook_errors": 0,
+  "embedded_report_images": 16,
+  "source_and_script_hashes_verified": true,
+  "illustrative_scenarios_reconciled": true
+}

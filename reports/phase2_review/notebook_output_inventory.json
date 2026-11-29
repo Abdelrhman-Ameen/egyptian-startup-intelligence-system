@@ -1,0 +1,50 @@
+[
+  {
+    "path": "notebooks\\01_spain_technology_ventures_eda.ipynb",
+    "sha256": "4c0bac98588e0a24a5fa00c94961df9239d7ea2b0c9c7f55d24a2c1129762c29",
+    "cells": 35,
+    "code_cells": 17,
+    "executed_cells": 17,
+    "image_outputs": 12,
+    "error_outputs": [],
+    "contact_sheets": [
+      "reports\\phase2_review\\evidence\\01_spain_technology_ventures_eda_sheet01.jpg",
+      "reports\\phase2_review\\evidence\\01_spain_technology_ventures_eda_sheet02.jpg",
+      "reports\\phase2_review\\evidence\\01_spain_technology_ventures_eda_sheet03.jpg",
+      "reports\\phase2_review\\evidence\\01_spain_technology_ventures_eda_sheet04.jpg",
+      "reports\\phase2_review\\evidence\\01_spain_technology_ventures_eda_sheet05.jpg",
+      "reports\\phase2_review\\evidence\\01_spain_technology_ventures_eda_sheet06.jpg"
+    ]
+  },
+  {
+    "path": "notebooks\\02_datasets_simulation_review.ipynb",
+    "sha256": "af4692b09af75025b5af2c98d788798d0082a431118ccfcf17fd879208e13de1",
+    "cells": 27,
+    "code_cells": 13,
+    "executed_cells": 13,
+    "image_outputs": 16,
+    "error_outputs": [],
+    "contact_sheets": [
+      "reports\\phase2_review\\evidence\\02_datasets_simulation_review_sheet01.jpg",
+      "reports\\phase2_review\\evidence\\02_datasets_simulation_review_sheet02.jpg",
+      "reports\\phase2_review\\evidence\\02_datasets_simulation_review_sheet03.jpg",
+      "reports\\phase2_review\\evidence\\02_datasets_simulation_review_sheet04.jpg",
+      "reports\\phase2_review\\evidence\\02_datasets_simulation_review_sheet05.jpg",
+      "reports\\phase2_review\\evidence\\02_datasets_simulation_review_sheet06.jpg",
+      "reports\\phase2_review\\evidence\\02_datasets_simulation_review_sheet07.jpg",
+      "reports\\phase2_review\\evidence\\02_datasets_simulation_review_sheet08.jpg"
+    ]
+  },
+  {
+    "path": "notebooks\\Taiwanese_Bankruptcy_EDA_and_Model_Simulation_Plan.ipynb",
+    "sha256": "d120db99eaaa3fb8965f4a49951e3b20abe8b494be09c6335ba76c94844a69a7",
+    "cells": 31,
+    "code_cells": 21,
+    "executed_cells": 21,
+    "image_outputs": 2,
+    "error_outputs": [],
+    "contact_sheets": [
+      "reports\\phase2_review\\evidence\\Taiwanese_Bankruptcy_EDA_and_Model_Simulation_Plan_sheet01.jpg"
+    ]
+  }
+]

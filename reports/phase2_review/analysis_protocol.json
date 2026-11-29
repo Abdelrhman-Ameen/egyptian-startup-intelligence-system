@@ -1,0 +1,22 @@
+{
+  "analysis_date": "2026-11-06",
+  "new_models_fitted": 0,
+  "existing_models_retrained": 0,
+  "bootstrap_replicates": 800,
+  "bootstrap_scope": "Conditional on saved OOF/test scores; exact feature-vector cluster bootstrap for financial tables. Does not resample model fitting, unknown company clusters or countries.",
+  "calibration": "Diagnostic decile reliability only; no calibration mapping fitted.",
+  "subgroups": "Post-hoc and some overlap. Missingness-stratified results are not models retrained on complete cases.",
+  "thresholds": "Descriptive sensitivity only; not selected on test data for deployment.",
+  "baseline_brier": "The baseline_brier column is the descriptive constant at the observed subgroup prevalence, not a fitted comparator. Funding also reports a true earlier-training-prevalence comparator.",
+  "inputs_sha256": {
+    "reports\\dataset_review\\tables\\benchmark_oof_predictions.csv": "1bfe6d36bc5665ee21bf201591501699ea27b04b21dc02485aa39726d54a31e0",
+    "reports\\dataset_review\\tables\\benchmark_folds.csv": "9c9ff6bd6153def349cb2379b476b4675454559741e7a2953204e7f725af7476",
+    "reports\\dataset_review\\tables\\benchmark_results.csv": "d0cb31e18f7c9cc40bea85c96aa1b1bfd94cbae4907e861de7e20891ee0e1e3f",
+    "research\\2026-10-08\\processed\\uci_poland_5year.csv": "c12e1f1fee218b7ca92bb65eba930903ccdbeb2bbdeb2837d406df8f814bc389",
+    "research\\2026-10-08\\processed\\uci_taiwan_bankruptcy.csv": "67bf2e7c75490f7ad3f76bbce57d49cdc25967cdab607527b94f944863fa14d8",
+    "reports\\dataset_review\\tables\\cb2013_first_round_feasibility.csv": "d789d346e87f18ae8094bd8acf83a617f7c78839f639199a4fae6c72082528c5",
+    "reports\\dataset_review\\tables\\funding_temporal_predictions.csv": "a60f520a60d87f345616b2e9b311eb955a256d58438a85d69e89b8279c02500e",
+    "research\\2026-10-08\\processed\\egypt_macro_annual_long.csv": "c6118846ed8191ff2b2d3bbade03586717302c0ee9c587eda1190cd17b663700",
+    "reports\\dataset_review\\tables\\missingness_benchmark_results.csv": "9841eb24a6e027954d973dffb0ee17f3f5332e4523e519b9ff9797d51952486e"
+  }
+}

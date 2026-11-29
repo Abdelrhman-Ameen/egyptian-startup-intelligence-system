@@ -1,0 +1,4 @@
+a,b,matched_permalinks,status_agrees,status_differs_or_missing
+crunchbase_2013,crunchbase_outcomes,37296,32736,4560
+crunchbase_2013,crunchbase_investments,34926,31900,3026
+crunchbase_outcomes,crunchbase_investments,48706,44453,4253

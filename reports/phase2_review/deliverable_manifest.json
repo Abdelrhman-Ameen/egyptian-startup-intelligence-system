@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-06",
+  "report": "reports\\phase2_review\\simulation_readiness_deep_dive_ar.html",
+  "notebook": "notebooks\\03_simulation_readiness_deep_dive.ipynb",
+  "code_cells": 14,
+  "notebook_errors": 0,
+  "embedded_png_figures": 8,
+  "architecture_svg": true,
+  "new_models_fitted": 0,
+  "scripts_sha256": {
+    "review_notebook_outputs.py": "0c2dfc7885ef1ca8af659a48fc67cf2fbc2d2d3db760bc80dfde3e929dfe38b7",
+    "analyze_phase2_readiness.py": "7e8851796d2c3d7ed643233a30b370f6fa44463db4b75144257d5b93378579e7",
+    "analyze_scenario_requirements.py": "843d76feb024ed86ae533adf7e794dc8b060a7d007bf27d9ef6e7bb8fa2b9c38",
+    "refresh_review_missingness_chart.py": "750d5947346f04916fa8ddb3e2e2686666425db0b8abbfc024fc2670586d8199",
+    "build_phase2_review.py": "e24a7c6b3d46085d6a55be725c0de16ec6ab99a26fc94483607bfea0e5a4941b"
+  }
+}

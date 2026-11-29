@@ -1,0 +1,41 @@
+dataset,feature,dtype,missing,missing_pct,unique,top_values,infinite,zero,negative,min,p01,p25,median,p75,p99,max,iqr_flagged,outside_0_1
+crunchbase_2013,id,str,0,0.0,196553,"{""c:1"": 1, ""c:10"": 1, ""c:100"": 1, ""c:10000"": 1, ""c:10001"": 1}",,,,,,,,,,,,
+crunchbase_2013,entity_type,str,0,0.0,1,"{""Company"": 196553}",,,,,,,,,,,,
+crunchbase_2013,entity_id,int64,0,0.0,196553,,0.0,0.0,0.0,1.0,2533.04,59850.0,174539.0,232655.0,283733.48,286215.0,0.0,196552.0
+crunchbase_2013,parent_id,str,196553,100.0,0,{},,,,,,,,,,,,
+crunchbase_2013,name,str,1,0.0005087686272913667,196505,"{""BBOescape"": 3, ""Canal do Crédito"": 2, ""Insight"": 2, ""Design Source Furniture"": 2, ""ISG Resources"": 2}",,,,,,,,,,,,
+crunchbase_2013,normalized_name,str,4,0.0020350745091654667,195685,"{""internet"": 5, ""engage"": 4, ""niche"": 3, ""rumble"": 3, ""people"": 3}",,,,,,,,,,,,
+crunchbase_2013,permalink,str,0,0.0,196512,"{""/company/bboescape"": 3, ""/company/securiport"": 2, ""/company/movenpick-group"": 2, ""/company/net-linx"": 2, ""/company/trend-offset-printing"": 2}",,,,,,,,,,,,
+crunchbase_2013,category_code,str,73367,37.3268278784857,42,"{""software"": 17922, ""web"": 15118, ""other"": 13617, ""ecommerce"": 9065, ""games_video"": 7520}",,,,,,,,,,,,
+crunchbase_2013,status,str,0,0.0,4,"{""operating"": 183441, ""acquired"": 9394, ""closed"": 2584, ""ipo"": 1134}",,,,,,,,,,,,
+crunchbase_2013,founded_at,str,105326,53.58656443809049,6156,"{""2011-01-01"": 3748, ""2010-01-01"": 3718, ""2012-01-01"": 3362, ""2009-01-01"": 3324, ""2008-01-01"": 2818}",,,,,,,,,,,,
+crunchbase_2013,closed_at,str,193933,98.66702619649662,925,"{""2012-01-01"": 176, ""2013-06-01"": 147, ""2011-01-01"": 98, ""2013-05-01"": 95, ""2013-07-01"": 92}",,,,,,,,,,,,
+crunchbase_2013,domain,str,70008,35.617874059414,125498,"{""placeshilton.com"": 44, ""sites.google.com"": 24, ""placesdoubletree.com"": 9, ""gust.com"": 7, ""bit.ly"": 6}",,,,,,,,,,,,
+crunchbase_2013,homepage_url,str,70008,35.617874059414,125961,"{""http://www.dachisgroup.com"": 5, ""http://www.m6.net"": 4, ""http://www.oliverexterminatingpr.com"": 4, ""http://www.tatvasoft.com"": 3, ""http://www.nfl.com"": 3}",,,,,,,,,,,,
+crunchbase_2013,twitter_username,str,115962,58.99782755796147,79571,"{""Goodman_UK"": 20, ""IndiaMART"": 17, ""RamsayHealth"": 8, ""localnomad"": 8, ""careysessoms"": 7}",,,,,,,,,,,,
+crunchbase_2013,logo_url,str,86443,43.97948644894761,110110,"{""http://s3.amazonaws.com/crunchbase_prod_assets/assets/images/resized/0000/3601/3601v1-max-250x250.png"": 1, ""http://s3.amazonaws.com/crunchbase_prod_assets/assets/images/resized/0000/2398/2398v4-max-250x250.png"": 1, ""http://s3.amazonaws.com/crunchbase_prod_assets/assets/images/resized/0000/4057/4057v25-max-250x250.png"": 1, ""http://s3.amazonaws.com/crunchbase_prod_assets/assets/images/resized/0002/4403/24403v2-max-250x250.jpg"": 1, ""http://s3.amazonaws.com/crunchbase_prod_assets/assets/images/resized/0002/4074/24074v2-max-250x250.jpg"": 1}",,,,,,,,,,,,
+crunchbase_2013,logo_width,int64,0,0.0,3326,,0.0,86443.0,0.0,0.0,0.0,0.0,143.0,295.0,2416.0,18200.0,16258.0,110090.0
+crunchbase_2013,logo_height,int64,0,0.0,2129,,0.0,86443.0,0.0,0.0,0.0,0.0,52.0,120.0,1216.0,9600.0,20344.0,110090.0
+crunchbase_2013,short_description,str,189422,96.37197091878527,7128,"{""Yapert is a mobile magazine publishing information related to music, entertainment, sports, fashion, fitness and lifestyle."": 2, ""Tempeest provides location-based mobile games that can be used for city marketing."": 2, ""American Kidney Stone Management provides lithotripsy and other services for the treatment of kidney stones, prostate and renal cancers."": 2, ""Fitbit offers compact, wireless, wearable sensors that track a persons daily activities in order to promote a healthy lifestyle."": 1, ""iCharts is a SaaS-based company providing online services for interactive chart creation and social sharing."": 1}",,,,,,,,,,,,
+crunchbase_2013,description,str,104488,53.160216328420326,83741,"{""Garage Door Repair/Replacement"": 144, ""Manufacturer, supplier."": 103, ""Digital Marketing Agency"": 102, ""Healthcare"": 75, ""Locksmith Service"": 68}",,,,,,,,,,,,
+crunchbase_2013,overview,str,69507,35.36298097714102,126876,"{""\n"": 8, "" "": 5, ""Found in 200"": 5, ""Founded in 200"": 5, ""Founded in 201"": 5}",,,,,,,,,,,,
+crunchbase_2013,tag_list,str,115101,58.559777769863594,79133,"{""garage-door-springs, broken-spring-repair--replacement, torsion-spring-extension-springs, garage-door-opener, garage-door-remote, garage-door-sensors, garage-door-replacement--installation"": 210, ""carpet-cleaning, professional-carpet-cleaning, carpet-maintenance, carpet-cleaning-company, carpet-cleaning-services, commercial-carpet-cleaning, residential-carpet-cleaning, sofa-cleaning, odor-removal, rug-cleaning, upholstery-steam-clean, water-damage-"": 115, ""air-duct-cleaning, hvac-air-duct-cleaners, air-duct-cleaning-service, servicing-air-duct, emergency-air-duct-cleaning, certified-air-duct-cleaning-company, best-air-duct-cleaning, air-duct-maintenance, exhaust-system-cleaning, professional-air-duct-cleani"": 70, ""emergency-locksmith-company, locksmith-business, local-locksmith-company, 24-hour-locksmith-company, locksmith-service-company, mobile-locksmith-company, locks-company, locksmith-contractor"": 67, ""rock-health"": 37}",,,,,,,,,,,,
+crunchbase_2013,country_code,str,108563,55.23344848463264,175,"{""USA"": 51637, ""GBR"": 7372, ""IND"": 3924, ""CAN"": 3728, ""DEU"": 1921}",,,,,,,,,,,,
+crunchbase_2013,state_code,str,145650,74.10215056498755,51,"{""CA"": 16489, ""NY"": 5732, ""MA"": 2937, ""TX"": 2811, ""FL"": 2154}",,,,,,,,,,,,
+crunchbase_2013,city,str,112657,57.3163472447635,10727,"{""New York"": 3816, ""San Francisco"": 3613, ""London"": 3030, ""Los Angeles"": 1068, ""Chicago"": 1026}",,,,,,,,,,,,
+crunchbase_2013,region,str,0,0.0,5865,"{""unknown"": 109866, ""SF Bay"": 10173, ""New York"": 5174, ""London"": 4065, ""Los Angeles"": 4057}",,,,,,,,,,,,
+crunchbase_2013,first_investment_at,str,193970,98.6858506357064,1197,"{""2009-01-01"": 33, ""2012-01-01"": 30, ""2010-01-01"": 29, ""2011-01-01"": 27, ""2008-01-01"": 24}",,,,,,,,,,,,
+crunchbase_2013,last_investment_at,str,193970,98.6858506357064,1105,"{""2012-01-01"": 33, ""2009-01-01"": 27, ""2010-01-01"": 24, ""2008-01-01"": 22, ""2012-03-01"": 22}",,,,,,,,,,,,
+crunchbase_2013,investment_rounds,int64,0,0.0,42,,0.0,193962.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,478.0,2591.0,634.0
+crunchbase_2013,invested_companies,int64,0,0.0,38,,0.0,193962.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,459.0,2591.0,548.0
+crunchbase_2013,first_funding_at,str,165046,83.9702268599309,3208,"{""2008-01-01"": 343, ""2012-01-01"": 318, ""2007-01-01"": 298, ""2011-01-01"": 282, ""2010-01-01"": 265}",,,,,,,,,,,,
+crunchbase_2013,last_funding_at,str,165046,83.9702268599309,2978,"{""2012-01-01"": 272, ""2008-01-01"": 240, ""2011-01-01"": 203, ""2013-01-01"": 200, ""2010-01-01"": 191}",,,,,,,,,,,,
+crunchbase_2013,funding_rounds,int64,0,0.0,16,,0.0,164846.0,0.0,0.0,0.0,0.0,0.0,0.0,4.0,15.0,31707.0,11173.0
+crunchbase_2013,funding_total_usd,float64,0,0.0,9721,,0.0,168679.0,0.0,0.0,0.0,0.0,0.0,0.0,45000000.0,5700000000.0,27874.0,27874.0
+crunchbase_2013,first_milestone_at,str,104854,53.34642564600897,4080,"{""2012-01-01"": 3152, ""2010-01-01"": 3125, ""2011-01-01"": 3103, ""2009-01-01"": 2621, ""2008-01-01"": 2567}",,,,,,,,,,,,
+crunchbase_2013,last_milestone_at,str,104854,53.34642564600897,3966,"{""2012-01-01"": 2937, ""2011-01-01"": 2748, ""2010-01-01"": 2731, ""2009-01-01"": 2337, ""2008-01-01"": 2251}",,,,,,,,,,,,
+crunchbase_2013,milestones,int64,0,0.0,10,,0.0,104854.0,0.0,0.0,0.0,0.0,0.0,1.0,3.0,9.0,3611.0,13654.0
+crunchbase_2013,relationships,int64,0,0.0,156,,0.0,66886.0,0.0,0.0,0.0,0.0,1.0,2.0,18.0,1189.0,12366.0,59096.0
+crunchbase_2013,created_by,str,41020,20.86968909149186,55329,"{""dhawalarco"": 10005, ""timircha"": 7810, ""vinthanedar"": 6789, ""arco"": 6641, ""arun"": 5337}",,,,,,,,,,,,
+crunchbase_2013,created_at,str,0,0.0,182851,"{""2008-02-16 00:00:05"": 9, ""2008-02-05 22:28:18"": 7, ""2008-03-13 22:00:59"": 7, ""2008-02-05 22:28:15"": 6, ""2008-09-22 22:00:26"": 6}",,,,,,,,,,,,
+crunchbase_2013,updated_at,str,0,0.0,183558,"{""2012-11-04 00:27:06"": 8, ""2012-06-17 13:55:54"": 7, ""2012-08-14 09:45:53"": 7, ""2011-12-05 05:11:56"": 6, ""2011-12-15 21:13:55"": 6}",,,,,,,,,,,,

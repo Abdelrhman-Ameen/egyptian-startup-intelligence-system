@@ -1,0 +1,15 @@
+dataset,feature,dtype,missing,missing_pct,unique,top_values,infinite,zero,negative,min,p01,p25,median,p75,p99,max,iqr_flagged,outside_0_1
+crunchbase_outcomes,permalink,str,0,0.0,66368,"{""/organization/-fame"": 1, ""/organization/-qounter"": 1, ""/organization/-the-one-of-them-inc-"": 1, ""/organization/0-6-com"": 1, ""/organization/004-technologies"": 1}",,,,,,,,,,,,
+crunchbase_outcomes,name,str,1,0.0015067502410800386,66102,"{""Blink"": 4, ""Karma"": 4, ""Spire"": 4, ""Roost"": 4, ""Peach"": 4}",,,,,,,,,,,,
+crunchbase_outcomes,homepage_url,str,5058,7.621142719382836,61191,"{""http://www.askforoffer.com"": 5, ""http://www.beva.com"": 3, ""http://www.cormcapital.com"": 3, ""http://www.3divaz.ch/Home"": 2, ""http://www.lionandfoster.com/"": 2}",,,,,,,,,,,,
+crunchbase_outcomes,category_list,str,3148,4.743249758919962,27296,"{""Software"": 3995, ""Biotechnology"": 3615, ""E-Commerce"": 1332, ""Mobile"": 1177, ""Clean Technology"": 1133}",,,,,,,,,,,,
+crunchbase_outcomes,funding_total_usd,Float64,12785,19.263801832208294,18895,,0.0,0.0,0.0,1.0,9799.94,335623.5,2000000.0,10000000.0,225081113.04000014,30079503000.0,7384.0,53581.0
+crunchbase_outcomes,status,str,0,0.0,4,"{""operating"": 53034, ""closed"": 6238, ""acquired"": 5549, ""ipo"": 1547}",,,,,,,,,,,,
+crunchbase_outcomes,country_code,str,6958,10.483968177434908,137,"{""USA"": 37601, ""GBR"": 3688, ""CAN"": 1925, ""IND"": 1596, ""CHN"": 1544}",,,,,,,,,,,,
+crunchbase_outcomes,state_code,str,8547,12.87819431051109,311,"{""CA"": 12900, ""NY"": 3952, ""MA"": 2542, ""TX"": 1995, ""H9"": 1911}",,,,,,,,,,,,
+crunchbase_outcomes,region,str,8030,12.099204435872709,1092,"{""SF Bay Area"": 8804, ""New York City"": 3528, ""Boston"": 2378, ""London"": 2345, ""Los Angeles"": 1877}",,,,,,,,,,,,
+crunchbase_outcomes,city,str,8028,12.096190935390549,5111,"{""San Francisco"": 3526, ""New York"": 3164, ""London"": 1917, ""Austin"": 774, ""Palo Alto"": 769}",,,,,,,,,,,,
+crunchbase_outcomes,funding_rounds,int64,0,0.0,19,,0.0,0.0,0.0,1.0,1.0,1.0,1.0,2.0,7.0,19.0,5937.0,23896.0
+crunchbase_outcomes,founded_at,str,15221,22.934245419479268,3978,"{""2012-01-01"": 2730, ""2011-01-01"": 2495, ""2013-01-01"": 2471, ""2010-01-01"": 2109, ""2009-01-01"": 1796}",,,,,,,,,,,,
+crunchbase_outcomes,first_funding_at,str,24,0.03616200578592093,4817,"{""2014-01-01"": 565, ""2013-01-01"": 564, ""2012-01-01"": 516, ""2011-01-01"": 433, ""2008-01-01"": 423}",,,,,,,,,,,,
+crunchbase_outcomes,last_funding_at,str,0,0.0,4518,"{""2014-01-01"": 483, ""2013-01-01"": 398, ""2012-01-01"": 348, ""2008-01-01"": 301, ""2011-01-01"": 287}",,,,,,,,,,,,

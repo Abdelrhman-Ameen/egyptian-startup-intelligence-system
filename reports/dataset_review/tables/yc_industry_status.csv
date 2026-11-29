@@ -1,0 +1,33 @@
+industry,status,rows
+B2B,Acquired,451
+B2B,Active,2268
+B2B,Inactive,473
+B2B,Public,7
+Consumer,Acquired,154
+Consumer,Active,415
+Consumer,Inactive,312
+Consumer,Public,4
+Education,Acquired,18
+Education,Active,86
+Education,Inactive,21
+Fintech,Acquired,85
+Fintech,Active,487
+Fintech,Inactive,89
+Fintech,Public,2
+Government,Acquired,5
+Government,Active,33
+Government,Inactive,5
+Healthcare,Acquired,60
+Healthcare,Active,540
+Healthcare,Inactive,98
+Healthcare,Public,5
+Industrials,Acquired,29
+Industrials,Active,395
+Industrials,Inactive,52
+Industrials,Public,4
+Real Estate and Construction,Acquired,27
+Real Estate and Construction,Active,100
+Real Estate and Construction,Inactive,35
+Real Estate and Construction,Public,1
+Unspecified,Active,17
+Unspecified,Inactive,1

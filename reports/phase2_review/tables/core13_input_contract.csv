@@ -1,0 +1,14 @@
+المتغير,تعريف المصدر,الأرقام الأصلية المطلوبة,ملاحظة قبل الاستخدام
+Attr1,صافي الربح ÷ إجمالي الأصول,"net_profit, total_assets",تدفق ربح الفترة ÷ رصيد أصول؛ حقن نقد يغير المقام فورًا.
+Attr2,إجمالي الالتزامات ÷ إجمالي الأصول,"total_liabilities, total_assets",لا نقصّه عند 1؛ حقوق الملكية السالبة ممكنة.
+Attr3,رأس المال العامل ÷ إجمالي الأصول,"current_assets, short_term_liabilities, total_assets",رأس المال العامل = المتداول − الالتزامات القصيرة وفق تعريف المصدر.
+Attr4,الأصول المتداولة ÷ الالتزامات القصيرة,"current_assets, short_term_liabilities",مقام صفري يعني نسبة غير معرفة، وليس صفرًا.
+Attr7,EBIT ÷ إجمالي الأصول,"EBIT, total_assets",تحديد EBIT والفترة والعملة قبل الربط.
+Attr9,sales ÷ إجمالي الأصول,"sales, total_assets",تحتاج مراجعة اختلاف sales وtotal sales؛ لا نستبدل Attr36 تلقائيًا.
+Attr10,حقوق الملكية ÷ إجمالي الأصول,"equity, total_assets",هوية الالتزامات + الملكية تحتاج مراجعة في جزء من المصدر.
+Attr23,صافي الربح ÷ sales,"net_profit, sales",لا نستخدم نسبة شهرية مع نسبة أصول سنوية بلا تعريف متسق.
+Attr40,(المتداول − المخزون − المدينون) ÷ الالتزامات القصيرة,"current_assets, inventory, receivables, short_term_liabilities",مؤشر سيولة وفق المصدر؛ لا نفترض أنه cash balance الفعلي.
+Attr46,(المتداول − المخزون) ÷ الالتزامات القصيرة,"current_assets, inventory, short_term_liabilities",يتحرك مع النسب الأخرى بعد أي قرار محاسبي.
+Attr51,الالتزامات القصيرة ÷ إجمالي الأصول,"short_term_liabilities, total_assets",من نفس تاريخ الميزانية.
+Attr58,إجمالي التكاليف ÷ إجمالي المبيعات,"total_costs, total_sales",تعريف التكاليف والمبيعات يحتاج توثيقًا، خاصة عناصر النشاط الأخرى.
+Attr63,sales ÷ الالتزامات القصيرة,"sales, short_term_liabilities",يشارك نفس تعريف sales ومقام الالتزامات.

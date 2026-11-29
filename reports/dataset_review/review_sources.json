@@ -1,0 +1,77 @@
+[
+  {
+    "name": "Zenodo",
+    "url": "https://doi.org/10.5281/zenodo.10607031",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "UCI Poland",
+    "url": "https://archive.ics.uci.edu/dataset/365/polish+companies+bankruptcy+data",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "UCI Taiwan",
+    "url": "https://archive.ics.uci.edu/dataset/572/taiwanese+bankruptcy+prediction",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "Crunchbase 2013 mirror",
+    "url": "https://www.kaggle.com/datasets/justinas/startup-investments",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "Crunchbase Outcomes mirror",
+    "url": "https://www.kaggle.com/datasets/yanmaksi/big-startup-secsees-fail-dataset-from-crunchbase",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "Crunchbase Investments mirror",
+    "url": "https://www.kaggle.com/datasets/arindam235/startup-investments-crunchbase",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "Startup Success mirror",
+    "url": "https://www.kaggle.com/datasets/manishkc06/startup-success-prediction",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "IdeaProof methodology",
+    "url": "https://ideaproof.io/startup-failure-database/methodology",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "YC OSS API",
+    "url": "https://github.com/yc-oss/api",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "WDI exchange-rate definition",
+    "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/PA.NUS.FCRF",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "WDI lending-rate definition",
+    "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/FR.INR.LEND",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "WeWork SEC filing",
+    "url": "https://www.sec.gov/Archives/edgar/data/1813756/000119312524159419/d803133dex993.htm",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "Grab 2024 results",
+    "url": "https://investors.grab.com/news-and-events/news-details/2025/Grab-Reports-Fourth-Quarter-and-Full-Year-2024-Results-2025-v9rBPVmWY5/default.aspx",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "N26 US exit statement",
+    "url": "https://n26.com/en-it/press/press-release/n26-to-discontinue-us-operations",
+    "reviewed_on": "2026-10-23"
+  },
+  {
+    "name": "scikit-learn: leakage and preprocessing",
+    "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+    "reviewed_on": "2026-10-23"
+  }
+]

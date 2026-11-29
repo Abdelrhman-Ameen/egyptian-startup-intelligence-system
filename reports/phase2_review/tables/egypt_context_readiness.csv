@@ -1,0 +1,13 @@
+indicator,last_observed_year,observations_2015_2025,slots_2015_2025,units_source,source_vintage
+BX.KLT.DINV.WD.GD.ZS,2025,11,11,"Foreign direct investment, net inflows (% of GDP)",2026-07-13
+FD.AST.PRVT.GD.ZS,2025,11,11,Domestic credit to private sector by banks (% of GDP),2026-07-13
+FP.CPI.TOTL.ZG,2025,11,11,"Inflation, consumer prices (annual %)",2026-07-13
+FR.INR.DPST,2024,10,11,Deposit interest rate (%),2026-07-13
+FR.INR.LEND,2024,10,11,Lending interest rate (%),2026-07-13
+FR.INR.RINR,2024,10,11,Real interest rate (%),2026-07-13
+IT.NET.USER.ZS,2024,10,11,Individuals using the Internet (% of population),2026-07-13
+NE.IMP.GNFS.ZS,2025,11,11,Imports of goods and services (% of GDP),2026-07-13
+NY.GDP.MKTP.KD.ZG,2025,11,11,GDP growth (annual %),2026-07-13
+PA.NUS.FCRF,2025,11,11,"Official exchange rate (LCU per US$, period average)",2026-07-13
+SL.UEM.TOTL.ZS,2025,11,11,"Unemployment, total (% of total labor force) (modeled ILO estimate)",2026-07-13
+SP.POP.TOTL,2025,11,11,"Population, total",2026-07-13

@@ -1,0 +1,18 @@
+flowchart TD
+    U[Startup Profile + Query - User Input] --> V[Validate units, dates and required inputs]
+    V --> O[AI Orchestrator / Intent Router]
+    O --> S[Scenario specification]
+    S --> C[Monthly cash-flow engine]
+    C --> T[Cash gaps and stress comparisons]
+    O --> G[Financial input and scope checks]
+    G --> M[Optional financial distress model]
+    M --> X[Model explanations]
+    O --> R[RAG retrieval]
+    E[Economic context + source dates] --> R
+    E --> S
+    K[Verified documents and company directory] --> R
+    T --> F[Structured results + evidence]
+    X --> F
+    R --> F
+    F --> L[LLM response generation]
+    L --> D[Dashboard + Chat]

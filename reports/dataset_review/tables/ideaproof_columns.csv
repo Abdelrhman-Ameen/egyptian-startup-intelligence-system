@@ -1,0 +1,16 @@
+dataset,feature,dtype,missing,missing_pct,unique,top_values,infinite,zero,negative,min,p01,p25,median,p75,p99,max,iqr_flagged,outside_0_1
+ideaproof,slug,str,0,0.0,1028,"{""milkrun"": 1, ""send-au"": 1, ""metigy"": 1, ""vollie"": 1, ""scouted-au"": 1}",,,,,,,,,,,,
+ideaproof,name,str,0,0.0,1007,"{""The Messenger"": 3, ""Convoy"": 2, ""Groupon"": 2, ""Friendster"": 2, ""Path"": 2}",,,,,,,,,,,,
+ideaproof,founded,float64,8,0.7782101167315175,41,,0.0,0.0,0.0,1893.0,1990.0,2011.0,2014.0,2017.0,2023.0,2024.0,51.0,1020.0
+ideaproof,failed,int64,0,0.0,23,,0.0,0.0,0.0,2000.0,2003.35,2019.0,2023.0,2024.0,2026.0,2026.0,25.0,1028.0
+ideaproof,country,str,49,4.766536964980545,48,"{""USA"": 355, ""China"": 168, ""India"": 86, ""United States"": 74, ""UK"": 33}",,,,,,,,,,,,
+ideaproof,industry,str,0,0.0,594,"{""EdTech"": 46, ""Information Technology"": 43, ""Communication Services"": 25, ""Consumer Electronics"": 15, ""Social Media"": 14}",,,,,,,,,,,,
+ideaproof,category,str,0,0.0,12,"{""major"": 439, ""notable"": 421, ""recent"": 70, ""mega"": 49, ""hardware"": 12}",,,,,,,,,,,,
+ideaproof,funding_raised_usd_millions,float64,135,13.13229571984436,319,,0.0,0.0,0.0,0.015,0.388,19.0,110.0,500.0,20320000.00000221,1100000000.0,109.0,868.0
+ideaproof,funding_raised_label,str,0,0.0,477,"{""Unknown"": 86, ""$200M"": 21, ""$150M"": 19, ""$15M"": 14, ""$100M"": 13}",,,,,,,,,,,,
+ideaproof,peak_valuation,str,693,67.41245136186771,241,"{""N/A"": 9, ""$1B"": 8, ""$500M"": 6, ""$300M"": 6, ""$120M"": 6}",,,,,,,,,,,,
+ideaproof,employees_at_peak,object,799,77.72373540856032,71,"{""1000"": 15, ""100"": 13, ""400"": 11, ""200"": 10, ""300"": 10}",,,,,,,,,,,,
+ideaproof,failure_reason,str,0,0.0,1006,"{""Unsustainable Unit Economics"": 5, ""Lack of product-market fit"": 4, ""Capital-Intensive Inventory Model"": 2, ""Post-COVID Demand Collapse"": 2, ""Post-COVID Demand & Profitability Push"": 2}",,,,,,,,,,,,
+ideaproof,investors,str,55,5.3501945525291825,571,"{""Unknown"": 389, ""ByteDance"": 5, ""Tencent"": 3, ""Alibaba"": 3, ""Andreessen Horowitz, Trinity Ventures, Core Innovation Capital"": 2}",,,,,,,,,,,,
+ideaproof,lesson,str,0,0.0,1028,"{""Sydney's quick-commerce darling raised AUD$75M+ then collapsed inside 18 months when capital tightened. Australian density couldn't support 10-minute grocery economics."": 1, ""Smaller Australian quick-commerce competitor that collapsed before MilkRun, signaling the entire category's unviability locally."": 1, ""Sydney AI-marketing platform raised AUD$28M then collapsed amid allegations the founder used company funds for personal property. A governance failure case study."": 1, ""Australia's first neobank to receive a banking licence handed it back in 2022 after failing to raise the AUD$200M needed to become profitable."": 1, ""Australia's solar-financing BNPL hit the same wall as global BNPL: rising rates, rising defaults, no path to profitability at peak valuation."": 1}",,,,,,,,,,,,
+ideaproof,url,str,0,0.0,1028,"{""https://ideaproof.io/failure/milkrun"": 1, ""https://ideaproof.io/failure/send-au"": 1, ""https://ideaproof.io/failure/metigy"": 1, ""https://ideaproof.io/failure/vollie"": 1, ""https://ideaproof.io/failure/scouted-au"": 1}",,,,,,,,,,,,

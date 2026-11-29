@@ -1,0 +1,3 @@
+scenario,assets,liabilities,equity,current_assets,current_liabilities,inventory,receivables,cash,net_profit_last12m,sales_last12m,debt_to_assets,current_ratio,net_profit_to_assets,note
+Before equity injection,1000000.0,600000.0,400000.0,500000.0,300000.0,100000.0,200000.0,200000.0,40000.0,1200000.0,0.6,1.6666666666666667,0.04,Mechanical mixed stock/last-12-month-flow illustration; no causal ML prediction.
+Immediately after 300k equity,1300000.0,600000.0,700000.0,800000.0,300000.0,100000.0,200000.0,500000.0,40000.0,1200000.0,0.46153846153846156,2.6666666666666665,0.03076923076923077,Mechanical mixed stock/last-12-month-flow illustration; no causal ML prediction.

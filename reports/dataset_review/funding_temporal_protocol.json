@@ -1,0 +1,28 @@
+{
+  "eligible_rows": 16751,
+  "eligible_positive": 3320,
+  "eligible_regional": 1043,
+  "eligible_regional_positive": 128,
+  "training_rows": 7104,
+  "training_positive": 1092,
+  "test_rows": 7095,
+  "training_window": "2000-2009 first observed funding event",
+  "test_window": "2011-01-01 through 2012-12-12",
+  "gap_year": 2010,
+  "input_features": [
+    "raised_amount_usd",
+    "age_at_first_round_years",
+    "country_code",
+    "category_code"
+  ],
+  "rule": "Known geography and firm age at first observed round between 0 and 15 years; source zero amounts treated as unknown.",
+  "outcome": "Another distinct recorded funding date within the following calendar year.",
+  "limitations": [
+    "Last recorded event is not proof of complete follow-up.",
+    "Historical records were backfilled.",
+    "Country and sector are snapshot fields, not verified as-of values.",
+    "First recorded funding event may not be the first true funding event.",
+    "No causal intervention effect or Egyptian calibration.",
+    "This audit does not resolve original data reuse rights."
+  ]
+}

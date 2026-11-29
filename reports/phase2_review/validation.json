@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "source_and_result_hashes_verified": 9,
+  "reviewed_original_notebooks": 3,
+  "reviewed_original_image_outputs": 30,
+  "new_notebook_executed_cells": 14,
+  "new_notebook_errors": 0,
+  "financial_model_score_sets_verified": 8,
+  "synthetic_monthly_rows_reconciled": 84,
+  "scenario_grid_cells_reconciled": 20,
+  "taiwan_team_file_matches_local_uci_data": true,
+  "stale_chart_corrected_in_original_notebook_and_report": true,
+  "new_models_fitted": 0,
+  "questions_proposed": 9,
+  "datasets_decided": 10
+}
