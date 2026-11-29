@@ -33,3 +33,7 @@ Each confirmation has `currency`, `period_start`, `period_end` and `items`. An i
 The upload limit is 2 MiB per file, 8 visible sheets and 400 rows by 32 columns per sheet. This version processes files in memory for local use. The importer sends no content to Gemini and does not save files to disk. Before publishing, put the endpoints behind the app's authentication and use HTTPS.
 
 The current screen prepares inputs and ratios. Bankruptcy scoring and scenario simulation are separate integration work.
+
+## Sample workbooks
+
+The [financial examples](../../data/financial-examples/) contain synthetic statements for Companies A, B and C, simplified workbooks, and six alternate layouts. They are intended for development and import tests.
