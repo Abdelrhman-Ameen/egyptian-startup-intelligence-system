@@ -1,0 +1,23 @@
+flowchart TD
+    INPUT["Startup Profile + Query<br/>(User Input)"] --> ROUTER["AI Orchestrator / Intent Router"]
+    FILES["Financial Statements (Excel / CSV)"] --> IMPORT["Import, Validate and Normalize"]
+
+    ROUTER --> RAG["RAG<br/>Market Evidence"]
+    ROUTER --> SIM["Cash-flow Simulation"]
+    ROUTER --> ML["Financial Distress<br/>Model + SHAP"]
+    IMPORT -.-> SIM
+    IMPORT -.-> ML
+
+    subgraph SUPPORT[Supporting Data / Context]
+        KB["Knowledge Base<br/>+ Public Web Fallback"]
+        ECON["Egyptian Economic Context"]
+    end
+    KB -.-> RAG
+    ECON -.-> RAG
+    ECON -.->|Scenario assumptions| SIM
+
+    RAG --> RESULT["Result Fusion + LLM Response"]
+    SIM --> RESULT
+    ML --> RESULT
+    RESULT --> UI["Dashboard + Chat"]
+    style SUPPORT fill:transparent,stroke:#94a3b8,stroke-dasharray:5 5
