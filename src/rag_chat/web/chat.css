@@ -447,3 +447,20 @@ a { color: var(--accent); text-underline-offset: .2em; }
   .message { animation: appear .16s ease-out; }
   @keyframes appear { from { opacity: .45; transform: translateY(3px); } }
 }
+
+.simulation-workbook {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .35rem .65rem;
+}
+.simulation-workbook button {
+  padding: .25rem .55rem;
+  border: 1px solid currentColor;
+  border-radius: .3rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#workbook-status { overflow-wrap: anywhere; }

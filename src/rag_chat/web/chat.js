@@ -14,6 +14,57 @@ const searchMessages = {
 let previous = [];
 let pendingClarification = "";
 let current = null;
+let simulation = null;
+let workbookRequest = null;
+const workbookInput = byId("workbook-input");
+const workbookStatus = byId("workbook-status");
+const clearWorkbook = byId("workbook-clear");
+
+function resetWorkbook() {
+  workbookRequest?.abort();
+  workbookRequest = null;
+  simulation = null;
+  workbookInput.value = "";
+  workbookStatus.textContent = "";
+  clearWorkbook.hidden = true;
+  previous = [];
+  pendingClarification = "";
+  enableSend();
+}
+
+byId("workbook-add").addEventListener("click", () => workbookInput.click());
+clearWorkbook.addEventListener("click", resetWorkbook);
+workbookInput.addEventListener("change", async () => {
+  const file = workbookInput.files[0];
+  if (!file) return;
+  resetWorkbook();
+  const request = new AbortController();
+  workbookRequest = request;
+  enableSend();
+  clearWorkbook.hidden = false;
+  workbookStatus.textContent = "بقرأ شيتات الكاش والقوائم…";
+  try {
+    const response = await fetch("/api/simulation/workbook", {
+      method: "POST", body: file, signal: request.signal,
+      headers: {"Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
+    });
+    const result = await response.json();
+    if (workbookRequest !== request) return;
+    if (!response.ok) throw new Error(result.detail || "ملف Excel ما اتقرأش.");
+    simulation = result.simulation;
+    workbookStatus.textContent = `ملف المحاكاة جاهز • ${file.name}`;
+  } catch (error) {
+    if (workbookRequest === request) {
+      workbookStatus.textContent = error instanceof TypeError ? "تعذّر تحميل الملف." : error.message;
+      clearWorkbook.hidden = true;
+    }
+  } finally {
+    if (workbookRequest === request) {
+      workbookRequest = null;
+      enableSend();
+    }
+  }
+});
 
 function element(tag, text = "", className = "") {
   const item = document.createElement(tag);
@@ -139,7 +190,7 @@ function showAnswer(result, placeholder) {
 }
 
 function enableSend() {
-  byId("send").disabled = current !== null || !question.value.trim();
+  byId("send").disabled = current !== null || workbookRequest !== null || !question.value.trim();
   const counter = byId("length");
   counter.hidden = question.value.length === 0;
   counter.textContent = `${question.value.length} / ${question.maxLength}`;
@@ -180,7 +231,7 @@ async function readChatResponse(response, onSearch) {
 async function send(event) {
   event.preventDefault();
   const text = question.value.trim();
-  if (!text || current) return;
+  if (!text || current || workbookRequest) return;
   const request = new AbortController();
   current = request;
   const context = previous.slice(-3);
@@ -194,7 +245,8 @@ async function send(event) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: {"Content-Type": "application/json", Accept: chatEvents},
-      body: JSON.stringify({question: text, previous_questions: context, pending_clarification: pendingClarification}),
+      body: JSON.stringify({question: text, previous_questions: context, pending_clarification: pendingClarification,
+                            ...(simulation ? {simulation} : {})}),
       signal: request.signal,
     });
     const result = await readChatResponse(response, (source) => {

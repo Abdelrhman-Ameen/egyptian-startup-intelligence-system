@@ -22,28 +22,38 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from scripts.rag_library import COUNTRY_TERMS, connect_readonly
 
+from ..financial_import.readers import ImportProblem, MAX_UPLOAD
+from ..simulation.models import Workbook
+from ..simulation.workbook import read_workbook
+from .simulation_route import answer_from_workbook
 from .cash_plan import FINANCIAL_GOAL_PROMPT, cash_plan, is_financial_input, profit_with_exchange_rate
 from .book_search import book_list_request, book_query
-from .conversation import conversational_turn, normalize as normalize_conversation
+from .conversation import DEVELOPER_URL, conversational_turn, normalize as normalize_conversation
 from .food_decisions import decision_brief, decision_route
 from .evidence_guard import (
-    guard_draft, investment_question, market_assessment, practical_fallback, review_grounding, school_economics,
+    guard_draft, investment_question, market_assessment, practical_fallback, publication_reference,
+    review_grounding, school_economics,
 )
-from .generation import AnswerBlock, Draft, Gemini, GenerationProblem, Ollama, numbers
+from .generation import AnswerBlock, Draft, Gemini, GenerationProblem, Ollama, numbers, propose_pilot
 from .indicators import (
     DIGITS, EGYPT_CPI_ID, EGYPT_CPI_PERIOD, YEAR, annual_request, economy_catalog, egypt_cpi_snapshot_cutoff,
     indicator_match, infer_country, recent_egypt_source,
 )
-from .planner import execute, plan_research, route_turn
+from .financial_scenarios import calculate_scenarios
+from .planner import execute, plan_research, requested_public_research, route_turn
 from .retrieval import HybridRetriever
 from .settings import Settings
 from .turn_context import ResolvedTurn, resolve_turn
-from .web_search import WebSearchUnavailable, decide_web, event_sources, public_context_lookup, search_web
+from .web_search import (
+    WebSearchUnavailable, decide_web, event_sources, official_policy_decision,
+    public_context_lookup, public_research_query, search_web,
+)
 
 
 WEB = Path(__file__).with_name("web")
 LOG = logging.getLogger("uvicorn.error")
 MAX_BODY = 16 * 1024
+MAX_SIMULATION_BODY = 256 * 1024
 CHAT_DEADLINE = 45
 CHAT_EVENTS = "application/x-ndjson"
 FOLLOWUP = re.compile(r"^\s*(?:طب\s|طيب\s|وبالنسبه|وبالنسبة|وإيه|وايه|وده\s|أقصد|اقصد|قصدي|يعني قصدي|i mean\b|to clarify\b|what about|and what)", re.I)
@@ -67,6 +77,7 @@ class ChatInput(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
     question: QuestionText
     scope: Literal["public"] = "public"
+    simulation: Workbook | None = None
     previous_questions: Annotated[list[QuestionText], Field(max_length=3)] = Field(default_factory=list)
     pending_clarification: Annotated[str, Field(max_length=250)] = ""
     country: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] = "EGY"
@@ -153,10 +164,10 @@ def corpus_stats(database: Path) -> dict:
         }
 
 
-async def body_limit(request: Request) -> bytes:
+async def body_limit(request: Request, limit=MAX_BODY) -> bytes:
     body = bytearray()
     async for chunk in request.stream():
-        if len(body) + len(chunk) > MAX_BODY:
+        if len(body) + len(chunk) > limit:
             raise HTTPException(413, "الطلب أكبر من الحجم المسموح.")
         body.extend(chunk)
     return bytes(body)
@@ -260,6 +271,26 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             **request.app.state.corpus_stats,
         }
 
+    @api.post("/api/simulation/workbook")
+    async def simulation_workbook(request: Request):
+        origin = request.headers.get("origin")
+        if origin and origin != f"{request.url.scheme}://{request.url.netloc}":
+            raise HTTPException(403, "افتح الصفحة من نفس عنوان السيرفر.")
+        if request.headers.get("content-type", "").split(";")[0] not in {
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/octet-stream",
+        }:
+            raise HTTPException(415, "اختار ملف Excel بصيغة XLSX.")
+        payload = await body_limit(request, MAX_UPLOAD)
+        try:
+            workbook = await run_in_threadpool(read_workbook, payload)
+        except ImportProblem as error:
+            raise HTTPException(422, str(error)) from error
+        except (ValueError, KeyError, TypeError) as error:
+            raise HTTPException(422, "راجع أسماء الأعمدة والأرقام والفترات في شيتات القوائم والكاش.") from error
+        return {"simulation": workbook.model_dump(mode="json"),
+                "summary": {"months": len(workbook.months), "invoices": len(workbook.invoices),
+                            "statements": len(workbook.statements)}}
+
     @api.post("/api/chat")
     async def chat(request: Request):
         started = monotonic()
@@ -269,7 +300,14 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             raise HTTPException(403, "افتح الشات من نفس عنوان السيرفر المحلي.")
         if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
             raise HTTPException(415, "الطلب لازم يكون بصيغة JSON.")
-        raw = await body_limit(request)
+        raw = await body_limit(request, MAX_SIMULATION_BODY)
+        if len(raw) > MAX_BODY:
+            try:
+                large_payload = json.loads(raw)
+            except (ValueError, UnicodeError):
+                large_payload = None
+            if not isinstance(large_payload, dict) or not isinstance(large_payload.get("simulation"), dict):
+                raise HTTPException(413, "السؤال أو سجل المحادثة حجمه أكبر من المسموح.")
         try:
             payload = ChatInput.model_validate_json(raw)
         except ValidationError as exc:
@@ -291,11 +329,14 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
     async def respond(request: Request, payload: ChatInput, started: float, request_id: str, report_search):
         if turn := conversational_turn(payload.question):
             intent, text = turn
-            return JSONResponse({
+            answer = {
                 "status": "answered", "route": "conversation", "intent": intent,
                 "blocks": [{"text": text, "citations": []}], "limitations": "",
                 "sources": [], "references": [],
-            }, headers={"X-Request-ID": request_id})
+            }
+            if intent == "identity":
+                answer["developer_url"] = DEVELOPER_URL
+            return JSONResponse(answer, headers={"X-Request-ID": request_id})
 
         previous = [item for item in payload.previous_questions if not conversational_turn(item)]
         pending = payload.pending_clarification
@@ -330,7 +371,8 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
                      request_id, turn.state, answer.status_code, 1000 * (monotonic() - started))
             answer.headers["X-Request-ID"] = request_id
             return answer
-        financial = answer["route"] in {"calculation", "calculation_and_retrieval", "cash_plan"}
+        financial = answer["route"] in {"calculation", "calculation_and_retrieval", "cash_plan",
+                                        "simulation", "features", "simulation_and_retrieval"}
         asks = answer["route"] == "clarification" or (financial and answer["limitations"].endswith(("؟", "?")))
         followup = answer["limitations"][:250] if asks else ""
         answer["context_update"] = turn.context_update(previous, followup, raw=payload.question if financial else "")
@@ -379,42 +421,92 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             if metric and metric.records and not metric.message:
                 records = list(metric.records)
                 return reply(observation_answer(records, [], arabic), records, "historical_indicator")
+        if payload.simulation is not None and not explicit_web:
+            workbook_answer = await answer_from_workbook(request.app.state.planner, raw_question, history, payload.simulation)
+            if workbook_answer is not None:
+                local = calculated(workbook_answer.text, workbook_answer.limitation, workbook_answer.route)
+                local["route"] = workbook_answer.route
+                if workbook_answer.facts is not None:
+                    local["simulation_result"] = workbook_answer.facts
+                public = public_research_query(workbook_answer.public_question)
+                if public:
+                    public_input = ChatInput(question=public, country=payload.country)
+                    public_answer = await answer_turn(request, public_input, ResolvedTurn(public, False), [], report_search)
+                    if isinstance(public_answer, dict):
+                        public_answer["route"] = "simulation_and_retrieval"
+                        public_answer["blocks"] = local["blocks"] + public_answer["blocks"]
+                        public_answer["simulation_result"] = workbook_answer.facts
+                        if public_answer["status"] != "answered" or local["status"] != "answered":
+                            public_answer["status"] = "partial" if public_answer["blocks"] else "insufficient"
+                        public_answer["limitations"] = " ".join(filter(None, (local["limitations"], public_answer["limitations"])))
+                        return public_answer
+                return local
         calculation = None
+        calculation_operation = ""
         facet = "general"
         plan = None
         research = None
         evidence_request = ""
+        calculation_input = turn.calculation_input or raw_question
+        if turn.calculation_input:
+            calculation_history = [raw_question]
         cash_fallback = None if explicit_web else cash_plan(raw_question, calculation_history)
+        wants_public_research, practical_request = requested_public_research(calculation_input)
+        isolated_topic = public_research_query(wants_public_research)
+        factual_request = wants_public_research if practical_request and isolated_topic else ""
+        pilot = ""
         if config.semantic_planner and not explicit_web and not cutoff and not book_list_request(query):
-            plan, amounts, evidence_request = await route_turn(request.app.state.planner, raw_question,
-                                                                calculation_history)
-            if plan:
-                facet = plan.facet
-                if plan.operation != "none" and plan.intent in {"calculate", "mixed"}:
-                    if cash_fallback and plan.operation in {"fund_expansion", "saving", "save_time", "surplus"}:
-                        plan = plan.model_copy(update={"operation": "fund_expansion"})
-                        calculation = cash_fallback
-                    else:
-                        calculation = execute(plan, amounts, raw_question)
-                    if plan.intent == "calculate":
-                        return calculated(*calculation, plan.operation)
+            scenario = await calculate_scenarios(request.app.state.planner, calculation_input)
+            if scenario:
+                calculation = (scenario.text, scenario.followup)
+                calculation_operation = scenario.operation
+                public_context = public_context or public_context_lookup(calculation_input, country, independent_analysis=True)
+                if not (wants_public_research or public_context):
+                    return calculated(*calculation, calculation_operation)
+            else:
+                plan, amounts, evidence_request = await route_turn(request.app.state.planner, calculation_input,
+                                                                    calculation_history)
+                if plan:
+                    facet = plan.facet
+                    if plan.operation != "none" and plan.intent in {"calculate", "mixed"}:
+                        calculation_operation = plan.operation
+                        if cash_fallback and plan.operation in {"fund_expansion", "saving", "save_time", "surplus"}:
+                            calculation_operation = "fund_expansion"
+                            calculation = cash_fallback
+                        else:
+                            arithmetic_question = calculation_input.rsplit(evidence_request, 1)[0] if evidence_request else calculation_input
+                            calculation = execute(plan, amounts, arithmetic_question)
+                        if plan.intent == "calculate" and not wants_public_research:
+                            return calculated(*calculation, calculation_operation)
+        if not evidence_request and wants_public_research:
+            evidence_request = wants_public_research
         if not calculation and cash_fallback and (not plan or plan.intent == "calculate" or not any(ch.isdigit() for ch in raw_question)):
             answer = calculated(*cash_fallback, "fund_expansion")
             if not config.semantic_planner:
                 answer["route"] = "cash_plan"
             return answer
+        if practical_request:
+            pilot = await propose_pilot(request.app.state.planner, calculation_input, practical_request, arabic)
+
         def complete_answer(draft, records, route, related=None):
             answer = reply(draft, records, route, related)
             if facet != "general":
                 answer["facet"] = facet
             if calculation:
-                arithmetic = calculated(*calculation, plan.operation)
+                arithmetic = calculated(*calculation, calculation_operation)
                 answer["blocks"] = arithmetic["blocks"] + answer["blocks"]
                 answer["route"] = "calculation_and_retrieval"
                 answer["operation"] = arithmetic["operation"]
                 answer["limitations"] = " ".join(filter(None, (arithmetic["limitations"], answer["limitations"])))
                 if draft.status == "insufficient" or arithmetic["status"] != "answered":
                     answer["status"] = "partial" if answer["blocks"] else "insufficient"
+            if pilot:
+                heading = "تجربة مقترحة" if arabic else "Proposed test"
+                answer["blocks"].append({"text": f"{heading}. {pilot}", "citations": []})
+                if draft.status == "insufficient":
+                    answer["status"] = "partial"
+            elif practical_request and answer["blocks"]:
+                answer["status"] = "partial"
             return answer
 
         async def with_web_fallback(draft, records, route, related=None):
@@ -431,15 +523,24 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
                     note = "بحث الويب مقفول في الإعدادات." if arabic else "Web search is disabled in settings."
                     return explain(note)
                 return answer
-            missing_public_fact = bool(draft.status == "partial" and research and research.deliverable == "fact")
-            if (draft.blocks and not (explicit_web or missing_public_fact)) or calculation is not None:
+            missing_public_fact = bool(draft.status == "partial" and ((research and research.deliverable == "fact")
+                                                                      or wants_public_research))
+            if ((draft.blocks and not (explicit_web or missing_public_fact))
+                    or (calculation is not None and not (evidence_request or public_context))):
                 return answer
             resolved_request = research.request if research and research.deliverable == "fact" else ""
             public_method = bool(research and research.deliverable == "method")
             public_assessment = bool(research and research.deliverable == "assessment")
-            lookup_question = public_context.question if public_context else question
+            lookup_question = public_context.question if public_context else factual_request or evidence_request or question
             verified_query = ""
-            answer_history = [] if public_context else previous
+            if wants_public_research:
+                verified_query = isolated_topic or (public_research_query(research.search_terms) if research else "")
+            elif calculation and evidence_request:
+                verified_query = public_research_query(evidence_request)
+            if evidence_request and calculation and not (public_context or verified_query):
+                return explain("محتاج موضوع عام ومحدد عشان أبحث عنه." if arabic
+                               else "I need a specific public topic to search for.")
+            answer_history = [] if public_context or evidence_request else previous
             search_history = answer_history
             if cutoff and records:
                 lookup_question = (
@@ -452,9 +553,9 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
                 search_history = [*previous, question]
             decision = await decide_web(request.app.state.planner, lookup_question, search_history, country,
                                         resolved_request=resolved_request, verified_query=verified_query,
-                                        allow_method=public_method, allow_assessment=public_assessment,
+                                        allow_method=public_method or bool(wants_public_research), allow_assessment=public_assessment,
                                         missing_detail=draft.limitations if missing_public_fact else "",
-                                        privacy_context=[*calculation_history, raw_question],
+                                        privacy_context=() if evidence_request else [*calculation_history, raw_question],
                                         event_reference=turn.event_reference, explicit=explicit_web,
                                         public_context=public_context)
             if decision is None:
@@ -498,6 +599,13 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
                     return explain("بحثت عن البيان الرسمي ولسه محتاج مصدر يؤكد القرار وتاريخه."
                                    if arabic else "I searched for the official release and still need a source confirming the decision and date.")
                 return answer
+            if public_context and public_context.policy_release and (decision_notice := official_policy_decision(web_records, arabic)):
+                text, record = decision_notice
+                official = Draft(status="answered", blocks=[AnswerBlock(text=text, citations=[1])],
+                                 limitations=public_context.guidance)
+                answer = complete_answer(official, [record], "web_search")
+                answer["web_search"] = {"provider": config.web_search, "status": "answered"}
+                return answer
             if cutoff and records:
                 official = urldefrag(records[0]["source"]).url
                 match = next((item for item in web_records if urldefrag(item["source"]).url == official), None)
@@ -505,17 +613,42 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
                     answer = complete_answer(draft, [match], "web_search")
                     answer["web_search"] = {"provider": config.web_search, "status": "answered"}
                     return answer
-            try:
-                mode = "assessment" if public_assessment else "method" if public_method else "look_up"
-                web_draft = await request.app.state.generator.respond(
-                    lookup_question, answer_history, web_records, context={"evidence_mode": mode},
-                )
-            except GenerationProblem:
-                return answer
-            web_draft = guard_draft(web_draft, web_records, query, country, arabic)
-            if web_draft.blocks:
-                web_draft = await review_grounding(request.app.state.planner, web_draft, web_records,
-                                                   lookup_question, decision.query, answer_history, country, lookup=mode == "look_up")
+            mode = ("look_up" if public_context else "source_brief" if factual_request else "explain" if evidence_request else
+                    "assessment" if public_assessment else "method" if public_method else "look_up")
+            web_context = {"evidence_mode": mode}
+            if evidence_request and not (public_context or factual_request):
+                web_context["evidence_request"] = lookup_question
+                if calculation:
+                    web_context["calculation_already_displayed"] = calculation[0]
+            generation_question = question if evidence_request and not (public_context or factual_request) else lookup_question
+
+            async def supported_web_answer(evidence):
+                try:
+                    proposed = await request.app.state.generator.respond(generation_question, answer_history, evidence,
+                                                                         context=web_context)
+                except GenerationProblem:
+                    return insufficient("")
+                proposed = guard_draft(proposed, evidence, lookup_question if factual_request else query, country, arabic)
+                if not proposed.blocks:
+                    return proposed
+                return await review_grounding(request.app.state.planner, proposed, evidence, lookup_question, lookup_question,
+                                              answer_history, country, lookup=mode in {"look_up", "source_brief"})
+
+            web_draft = await supported_web_answer(web_records)
+            alternate = public_research_query(research.search_terms) if factual_request and research else ""
+            if not web_draft.blocks and alternate and alternate.casefold() != decision.query.casefold():
+                try:
+                    alternate_records = await search_web(request.app.state.web_client, config.web_search, alternate,
+                                                         key=config.ollama_search_key)
+                except WebSearchUnavailable:
+                    alternate_records = []
+                if alternate_records:
+                    web_draft = await supported_web_answer(alternate_records)
+                    if web_draft.blocks:
+                        web_records = alternate_records
+            if not web_draft.blocks and factual_request and research:
+                if publication := publication_reference(factual_request, research.search_terms, web_records, arabic):
+                    web_draft = publication
             if not web_draft.blocks:
                 return answer
             if missing_public_fact and not explicit_web and draft.blocks:
@@ -536,7 +669,7 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             answer["web_search"] = {"provider": config.web_search, "status": "answered"}
             return answer
 
-        if public_context and calculation is None:
+        if public_context:
             return await with_web_fallback(insufficient(""), [], "retrieval")
         if cutoff and (record := library.by_id.get(EGYPT_CPI_ID)):
             if not explicit_web:
@@ -574,15 +707,17 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             related = [library.by_id[metric.reference]] if metric.reference in library.by_id else []
             return await with_web_fallback(insufficient(metric.message), [], "indicator_unavailable", related)
 
-        evidence_query = evidence_request or query
-        if config.semantic_planner and calculation is None and not book_list_request(query):
-            research = await plan_research(request.app.state.planner, question, previous)
-            if research and research.clarification:
+        evidence_query = factual_request or evidence_request or query
+        if config.semantic_planner and (calculation is None or evidence_request) and not book_list_request(query):
+            research_focus = isolated_topic or (evidence_query if evidence_request else question)
+            research = await plan_research(request.app.state.planner, research_focus,
+                                           [] if evidence_request else previous)
+            if research and research.clarification and calculation is None and not wants_public_research:
                 return complete_answer(insufficient(research.clarification), [], "clarification")
-        lookup = bool(research and research.deliverable == "fact")
+        lookup = bool(factual_request or research and research.deliverable == "fact")
         search_terms = research.search_terms if research else ""
         report_search("knowledge_base")
-        if research and research.deliverable == "assessment":
+        if research and research.deliverable == "assessment" and not wants_public_research:
             if brief := market_assessment(question, country, library, arabic):
                 draft, records = brief
                 return complete_answer(draft, records, "market_assessment")
@@ -600,14 +735,14 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             return await with_web_fallback(insufficient(""), [], "retrieval")
         if book_list_request(query):
             return complete_answer(sourced_books(question, retrieved), retrieved, "book_lookup")
-        if research and research.deliverable == "method":
+        if research and research.deliverable == "method" and not evidence_request:
             if direct := practical_fallback(retrieved, question, arabic, facet, method_only=True, direct_only=True):
                 return complete_answer(direct, retrieved, "evidence_card")
         route = decision_route(query) if facet == "general" and not lookup else None
         brief_route = f"food_{route}" if route in {"branch", "profit"} else route
         fallback_query = f"{evidence_query}\n{search_terms}" if search_terms else evidence_query
         async def grounded_fallback():
-            if lookup:
+            if lookup or wants_public_research:
                 return None
             fallback = practical_fallback(retrieved, fallback_query, arabic, facet,
                                           method_only=bool(research and research.deliverable == "method"))
@@ -618,7 +753,7 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
 
         try:
             generated_context = {"facet":facet}
-            if research:
+            if research and not evidence_request:
                 generated_context["requested_deliverable"] = research.request
                 generated_context["evidence_mode"] = {"fact": "look_up", "method": "method",
                                                      "assessment": "assessment"}.get(research.deliverable, "explain")
@@ -626,7 +761,10 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
                 generated_context["calculation_already_displayed"] = calculation[0]
             if evidence_request:
                 generated_context["evidence_request"] = evidence_request
-            draft = await request.app.state.generator.respond(question, previous, retrieved, context=generated_context)
+            if factual_request:
+                generated_context.update(evidence_mode="source_brief", evidence_request=factual_request)
+            draft = await request.app.state.generator.respond(factual_request or question, previous, retrieved,
+                                                              context=generated_context)
         except GenerationProblem as exc:
             if brief := decision_brief(route, question, retrieved):
                 return complete_answer(brief, retrieved, brief_route)
@@ -642,10 +780,10 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
                 return complete_answer(insufficient(""), [], "retrieval")
             status_code, message = ERRORS[exc.code]
             return JSONResponse({"error": {"code": exc.code, "message": message}}, status_code=status_code)
-        draft = guard_draft(draft, retrieved, query, country, arabic)
+        draft = guard_draft(draft, retrieved, factual_request or query, country, arabic)
         if research and draft.blocks:
-            draft = await review_grounding(request.app.state.planner, draft, retrieved, question,
-                                           research.request, previous, country, lookup=lookup)
+            draft = await review_grounding(request.app.state.planner, draft, retrieved, factual_request or question,
+                                           factual_request or research.request, previous, country, lookup=lookup)
         if brief := decision_brief(route, question, retrieved, draft):
             return complete_answer(brief, retrieved, brief_route)
         if draft.status == "insufficient":

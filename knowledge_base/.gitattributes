@@ -1,2 +1,2 @@
-/data/publications.jsonl text eol=lf
+/data/*.jsonl text eol=lf
 /data/*.gz binary

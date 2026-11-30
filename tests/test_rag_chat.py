@@ -79,7 +79,7 @@ def test_end_to_end_chat_has_numbered_trusted_sources_and_no_key_in_content(data
     with client:
         page = client.get("/")
         assert page.status_code == 200
-        assert "دليل المؤسس" in page.text
+        assert "FinChat" in page.text
         assert client.get("/assets/chat.js").status_code == 200
         status = client.get("/api/status")
         assert status.json()["api_configured"] is True
@@ -201,10 +201,12 @@ def test_research_decision_uses_missing_inputs_separately_from_missing_evidence(
     ("أهــلاً، إزيّك؟ 👋", "greeting", "أهلاً!"),
     ("السَّلام عليكم ورحمة الله وبركاته", "salaam", "وعليكم السلام!"),
     ("إزيك؟", "check_in", "جاهز أساعدك"),
-    ("انت مين؟", "identity", "أنا دليل المؤسس"),
-    ("ايوه انت مين؟", "identity", "أنا دليل المؤسس"),
-    ("أهلاً، مين حضرتك؟", "identity", "أنا دليل المؤسس"),
-    ("Okay, what's your name?", "identity", "FinVision assistant"),
+    ("انت مين؟", "identity", "أنا FinChat"),
+    ("ايوه انت مين؟", "identity", "أنا FinChat"),
+    ("أهلاً، مين حضرتك؟", "identity", "أنا FinChat"),
+    ("مين اللي عملك؟", "identity", "بشمهندس عبدالرحمن أمين"),
+    ("Okay, what's your name?", "identity", "I'm FinChat"),
+    ("Who built you?", "identity", "Abdelrhman Ameen"),
     ("انهارده يوم ايه؟", "date", "بتوقيت القاهرة"),
     ("What's today's date?", "date", "Today in Cairo"),
     ("تمام، فهمت", "acknowledgment", "تمام."),
@@ -222,6 +224,12 @@ def test_conversation_bypasses_retrieval_and_generation(database, message, inten
     assert answer["route"] == "conversation"
     assert answer["intent"] == intent
     assert text in answer["blocks"][0]["text"]
+    if intent == "identity":
+        creator = "Abdelrhman Ameen" if message.isascii() else "عبدالرحمن أمين"
+        assert creator in answer["blocks"][0]["text"]
+        assert answer["developer_url"] == "https://github.com/Abdelrhman-Ameen"
+    else:
+        assert "developer_url" not in answer
     assert answer["blocks"][0]["citations"] == answer["sources"] == answer["references"] == []
     assert library.queries == []
 
@@ -995,6 +1003,9 @@ def test_mixed_reply_keeps_calculation_when_generator_fails(database):
         elif len(calls) == 3:
             plan = {"interpretation":"Discuss collection methods.", "intent":"research",
                     "facet":"cash","operation":"none","issue":"none"}
+        elif len(calls) == 4:
+            plan = {"deliverable":"method","request":"How to organize collections.","missing_detail":"",
+                    "clarification":"","search_terms":"cash collection methods"}
         else:
             return httpx.Response(500)
         return httpx.Response(200, json={"done":True,"done_reason":"stop","message":{"content":json.dumps(plan)}})
@@ -1006,7 +1017,7 @@ def test_mixed_reply_keeps_calculation_when_generator_fails(database):
         body = client.post("/api/chat",json={"question":"جمعت ٦٣ ألف ودفعت ٥٧ ألف. كام الباقي وإزاي أرتّب التحصيل؟"}).json()
     assert body["route"] == "calculation_and_retrieval" and body["status"] == "partial"
     assert "6,000" in body["blocks"][0]["text"] and body["blocks"][0]["citations"] == []
-    assert body["sources"] == [] and len(calls) == 4
+    assert body["sources"] == [] and "blocks" in calls[-1]["format"]["properties"]
 
 
 def test_explicit_sale_and_purchase_labels_override_swapped_model_roles():

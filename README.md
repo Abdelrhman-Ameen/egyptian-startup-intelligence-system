@@ -8,6 +8,12 @@ The diagram below shows the target architecture. The [project documentation (PDF
 
 The first dataset analysis is in the [Spain Technology Ventures EDA notebook](notebooks/01_spain_technology_ventures_eda.ipynb). It covers 175 companies, missing values, class imbalance, and exploratory model comparisons using 150 known outcomes. The [scripts and setup instructions](scripts/README.md) reproduce the analysis. These results describe a historical Spanish sample; they do not establish prediction accuracy for Egyptian startups.
 
+## Try the cash-flow simulation
+
+Upload one of the synthetic company workbooks in FinChat. Ask what happens when you change spending, an invoice date, the exchange rate, or the cost of a loan. The chat shows how the scenario changes each month’s closing cash and any funding gap. It can also calculate financial ratios from the same workbook.
+
+See the [simulation guide](src/simulation/README.md) and [live tests](tests/simulation_live/README.md).
+
 ## How it works
 
 The router selects the tools a question needs and chooses their order. Financial statements go through import and validation before their amounts can be used in a simulation or turned into model features.
