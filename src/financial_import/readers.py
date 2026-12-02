@@ -35,9 +35,9 @@ def read_csv(payload: bytes, delimiter: str | None = None) -> list[dict]:
         encoding = "utf-16" if payload.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
         content = payload.decode(encoding)
     except UnicodeError as exc:
-        raise ImportProblem("احفظ الملف بصيغة CSV UTF-8 من Excel وبعدها ارفعه تاني.") from exc
+        raise ImportProblem("Save the file as a UTF-8 CSV in Excel, then upload it again.") from exc
     if "\x00" in content:
-        raise ImportProblem("احفظ الملف بصيغة CSV UTF-8 من Excel وبعدها ارفعه تاني.")
+        raise ImportProblem("Save the file as a UTF-8 CSV in Excel, then upload it again.")
     if delimiter is None:
         try:
             delimiter = csv.Sniffer().sniff(content[:8192], delimiters=",;\t").delimiter
@@ -48,10 +48,10 @@ def read_csv(payload: bytes, delimiter: str | None = None) -> list[dict]:
     try:
         for row in csv.reader(StringIO(content, newline=""), delimiter=delimiter, strict=True):
             if len(rows) >= MAX_ROWS or len(row) > MAX_COLUMNS:
-                raise ImportProblem("كل جدول يقبل لحد 400 صف و32 عمود. اختصر الملف وارفعه تاني.")
+                raise ImportProblem("Each table can contain up to 400 rows and 32 columns. Reduce the file size and upload it again.")
             rows.append(row)
     except csv.Error as exc:
-        raise ImportProblem("صيغة CSV فيها مشكلة. راجع الفواصل أو اختار الفاصل يدويًا.") from exc
+        raise ImportProblem("The CSV format is invalid. Check its delimiters or choose one manually.") from exc
     return [{"name": "CSV", "rows": rows}]
 
 
@@ -59,9 +59,9 @@ def check_archive(payload: bytes) -> None:
     with ZipFile(BytesIO(payload)) as archive:
         files = archive.infolist()
         if len(files) > 180 or sum(file.file_size for file in files) > MAX_UNCOMPRESSED:
-            raise ImportProblem("محتوى ملف Excel كبير. انسخ الجدول المطلوب في ملف جديد وارفعه تاني.")
+            raise ImportProblem("The Excel file contents are too large. Copy the required table into a new file and upload it again.")
         if any(file.filename.lower().endswith("vbaproject.bin") for file in files):
-            raise ImportProblem("احفظ الملف بصيغة XLSX من غير ماكروز.")
+            raise ImportProblem("Save the workbook as XLSX without macros.")
 
 
 def preview_cell(cell):
@@ -73,7 +73,11 @@ def preview_cell(cell):
     if isinstance(value, float) and not math.isfinite(value):
         return {"value": str(value), "status": "error"}
     if isinstance(value, float):
-        # Preserve Excel's numeric value in a form the amount parser can read.
+        # Excel formula caches can contain a few binary floating-point ULPs of
+        # noise around an exact cent value. Remove only that representation noise.
+        cents = round(value, 2)
+        if abs(value - cents) <= 8 * math.ulp(value):
+            value = cents
         return format(Decimal(str(value)), "f")
     if isinstance(value, int) and abs(value) >= 2**53:
         return str(value)
@@ -88,17 +92,17 @@ def read_xlsx(payload: bytes) -> list[dict]:
         source = load_workbook(BytesIO(payload), read_only=True, keep_links=False, data_only=False)
         sheets = [sheet for sheet in source.worksheets if sheet.sheet_state == "visible"]
         if len(sheets) > MAX_SHEETS:
-            raise ImportProblem("الرفع يقبل لحد 8 أوراق ظاهرة. احتفظ بالأوراق المالية المطلوبة.")
+            raise ImportProblem("Uploads can contain up to 8 visible sheets. Keep only the required financial statement sheets.")
         output = []
         for sheet in sheets:
             if (sheet.max_row or 0) > MAX_ROWS or (sheet.max_column or 0) > MAX_COLUMNS:
-                raise ImportProblem("كل ورقة تقبل لحد 400 صف و32 عمود. انسخ النطاق المطلوب في ملف جديد.")
+                raise ImportProblem("Each sheet can contain up to 400 rows and 32 columns. Copy the required range into a new file.")
             width = sheet.max_column or MAX_COLUMNS
             rows = []
             for row in sheet.iter_rows(max_row=MAX_ROWS + 1, max_col=width):
                 if len(rows) == MAX_ROWS:
                     if any(cell.value is not None for cell in row):
-                        raise ImportProblem("الورقة أكتر من 400 صف. اختصر النطاق المطلوب.")
+                        raise ImportProblem("The sheet contains more than 400 rows. Reduce the selected range.")
                     break
                 rows.append([
                     {"value": None, "status": "formula_missing"} if cell.data_type == "f" else preview_cell(cell)
@@ -121,7 +125,7 @@ def read_xlsx(payload: bytes) -> list[dict]:
             output.append({"name": sheet.title, "rows": rows})
         return output
     except (BadZipFile, InvalidFileException, ParseError, DefusedXmlException, KeyError, IndexError, TypeError, OverflowError, RuntimeError, OSError) as exc:
-        raise ImportProblem("مش قادرين نقرأ ملف Excel ده. افتحه واحفظ نسخة XLSX جديدة وبعدها ارفعها.") from exc
+        raise ImportProblem("This Excel file could not be read. Open it, save a new XLSX copy, and upload it again.") from exc
     finally:
         if source is not None:
             source.close()
@@ -139,7 +143,7 @@ def preview_sheet(payload: bytes, extension: str, delimiter: str | None) -> dict
         if rows:
             usable.append(sheet)
     if not usable:
-        raise ImportProblem("الملف فاضي. ارفع جدول فيه أسماء البنود والأرقام.")
+        raise ImportProblem("The file is empty. Upload a table containing item names and amounts.")
     text_size = 0
     for sheet in usable:
         for row in sheet["rows"]:
@@ -148,5 +152,5 @@ def preview_sheet(payload: bytes, extension: str, delimiter: str | None) -> dict
                 if isinstance(value, str):
                     text_size += len(value)
                     if text_size > MAX_PREVIEW_TEXT:
-                        raise ImportProblem("النصوص في الجدول كبيرة. ارفع نسخة فيها البنود والأرقام المطلوبة بس.")
+                        raise ImportProblem("The table contains too much text. Upload a copy with only the required items and amounts.")
     return {"sheets": usable}

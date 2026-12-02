@@ -7,33 +7,52 @@ python -m pip install -r src/financial_import/requirements.txt
 python -m uvicorn financial_import.app:app --app-dir src
 ```
 
-Open [the local upload screen](http://127.0.0.1:8000/). The screen has a downloadable CSV template. You can also upload your own file if its figures are arranged in a table.
+Open [the local upload screen](http://127.0.0.1:8000/). You can upload one or more XLSX/CSV files for the same company. Files are read in memory and are not saved by this component. Do not combine different companies in one upload batch.
 
-## Import a statement
+Run the component tests with:
 
-1. Upload an `.xlsx` or `.csv` file. Use CSV UTF-8 when exporting from Excel. The importer detects comma, semicolon and tab separators, and the screen lets you override the detected separator.
-2. Select the worksheet, the locations of the labels and amounts, and the first row or column that contains a line item. Pick the numbers for one reporting period. For example, from a profit and loss statement with columns for 2024 and 2025, pick only the 2025 column.
-3. Review the suggested mappings. Labels can be in Arabic or English. Choose the correct field manually if the document uses a different label. Select whether the figures are reported in units, thousands or millions. Add them to the review. You can repeat the process for a balance sheet from another worksheet or file.
-4. Review all selected amounts, enter a three-letter currency code and confirm a common reporting period. Use balance sheet balances from the end of that period. The screen displays the ratios it can calculate and shows the missing field or a zero denominator when it cannot calculate one.
+```powershell
+python -m pip install -r src/financial_import/requirements-test.txt
+python -m pytest -q tests/test_financial_import.py
+```
 
-The amount reader supports decimal points, English or Arabic-Indic digits, Arabic decimal and thousands separators, and accounting negatives such as `(120.50)`. Use one currency per import. The importer scales reported units and performs no currency conversion. For Excel formulas, the preview marks values cached in the workbook. Recalculate and save the workbook if a required formula has no cached value.
+## Prepare statements
+
+1. Upload the workbook or workbooks. The importer identifies income statements, balance sheets and cash-flow statements and ignores operational schedules such as invoices and monthly cash-flow schedules.
+2. The layout detector supports periods in rows, periods in columns, and long tables with one financial line item per row. It finds header rows below title/metadata rows and reads all detected reporting periods.
+3. Review every period's start/end date, basis (`actual`, `forecast`, `opening`, etc.), reporting currency and unit multiplier. Undetected currency and unit values are prefilled from the editable defaults (EGP and units); verify them against the source file before confirming. Amounts are normalized to base currency units; no currency conversion is performed.
+4. Review each source line item's suggested canonical field. Exact aliases are preselected for convenience, while semantic suggestions always require the user's confirmation. Unmapped or irrelevant lines can be skipped. Duplicate values are never added together; identical duplicates are consolidated and conflicting values are left out with a warning.
+5. Confirm to create a pandas DataFrame with one row per company, period end, basis and currency. Its columns include metadata, the canonical financial items, all 13 existing Poland attributes (`Attr1`, `Attr2`, `Attr3`, `Attr4`, `Attr7`, `Attr9`, `Attr10`, `Attr23`, `Attr40`, `Attr46`, `Attr51`, `Attr58`, `Attr63`), and a `missing_inputs` diagnostic. The result can be downloaded as CSV.
+
+When `multilingual-e5-small` is installed and its weights are available, line-item suggestions use it locally with the `query:` and `passage:` prefixes. To enable it, install the optional package:
+
+```powershell
+python -m pip install -r src/financial_import/requirements-embeddings.txt
+```
+
+The first model use may download weights from Hugging Face. Uploaded workbook contents are not sent to a model API. If the model package or weights are unavailable, the importer keeps exact bilingual aliases and uses local text similarity as a fallback; the user can still choose any field manually.
+
+The amount reader supports decimal points, English or Arabic-Indic digits, Arabic decimal/thousands separators and accounting negatives such as `(120.50)`. Excel formulas use cached workbook values when available. A formula without a cached value is surfaced for review and is not treated as zero.
 
 ## Backend contract
 
 | Route | Behavior |
 | --- | --- |
-| `GET /api/financial-statements/fields` | Field identifiers, labels and suggested aliases |
-| `GET /api/financial-statements/template.csv` | Empty CSV with one row per supported item |
-| `POST /api/financial-statements/preview?format=xlsx` | Accepts the raw file body and returns visible worksheet cells |
-| `POST /api/financial-statements/preview?format=csv` | Accepts the raw CSV body and an optional `separator=comma\|semicolon\|tab` query parameter |
-| `POST /api/financial-statements/confirm` | Validates the reviewed JSON and returns exact normalized amounts as strings and calculable ratios as numbers |
+| `GET /api/financial-statements/fields` | Canonical field IDs, labels and aliases |
+| `GET /api/financial-statements/template.csv` | Empty CSV template |
+| `POST /api/financial-statements/preview?format=xlsx` | Existing low-level preview for visible sheets |
+| `POST /api/financial-statements/prepare?format=xlsx&filename=...` | Detect statements/layouts/periods and return reviewable mappings |
+| `POST /api/financial-statements/confirm-workbook` | Apply the reviewed mapping and metadata, calculate ratios and return `{columns, data}` for the DataFrame |
+| `POST /api/financial-statements/confirm` | Existing single-statement confirmation route, retained for compatibility |
 
-Each confirmation has `currency`, `period_start`, `period_end` and `items`. An item looks like `{"field":"total_assets","amount":"1250.50","scale":1000}`. The `features` object is keyed by the 13 selected UCI Poland attributes. A ratio with unavailable inputs has a `null` value. The separate `amounts` object holds the source line items for future scenario calculations.
+Each `Attr*` column uses the current formula in `statements.py`. A ratio with missing inputs is `null`; `missing_inputs` lists the canonical fields needed for that ratio. A zero denominator is reported separately from missing data. The existing source-field set and all 13 ratio definitions remain the interface for the downstream multi-tier model; selecting its 5/8/13-field input tier is outside this import component.
 
-The upload limit is 2 MiB per file, 8 visible sheets and 400 rows by 32 columns per sheet. This version processes files in memory for local use. The importer sends no content to Gemini and does not save files to disk. Before publishing, put the endpoints behind the app's authentication and use HTTPS.
+Python components can use `normalize_workbook_dataframe(reviewed_payload)` from `financial_import.preparation` to receive the pandas DataFrame directly after the same review payload has been confirmed.
 
-The current screen prepares inputs and ratios. Bankruptcy scoring and scenario simulation are separate integration work.
+Each file is limited to 2 MiB, 8 visible sheets and 400 rows by 32 columns per sheet. The preview text is bounded. Before publishing, put the endpoints behind the app's authentication and use HTTPS.
 
 ## Sample workbooks
 
 The [financial examples](../../data/financial-examples/) contain synthetic statements for Companies A, B and C, simplified workbooks, and six alternate layouts. They are intended for development and import tests.
+
+Bankruptcy scoring and scenario simulation are separate integration work.
