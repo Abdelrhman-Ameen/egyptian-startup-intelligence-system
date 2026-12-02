@@ -17,36 +17,36 @@ class FinancialField:
 
 
 FIELDS = {
-    "net_profit": FinancialField("صافي الربح", ("net income", "net profit after tax", "صافي الخسارة", "صافي الربح بعد الضريبة")),
-    "sales": FinancialField("المبيعات", ("sales", "sales revenue", "المبيعات")),
-    "total_sales": FinancialField("إجمالي المبيعات", ("total sales", "اجمالي المبيعات")),
-    "total_assets": FinancialField("إجمالي الأصول", ("total assets", "اجمالي الأصول")),
-    "total_liabilities": FinancialField("إجمالي الالتزامات", ("total liabilities", "إجمالي الخصوم")),
-    "current_assets": FinancialField("الأصول المتداولة", ("current assets",)),
-    "short_term_liabilities": FinancialField("الالتزامات قصيرة الأجل", ("short term liabilities", "current liabilities", "الالتزامات المتداولة", "الخصوم المتداولة")),
-    "ebit": FinancialField("الربح قبل الفوائد والضرائب (EBIT)", ("earnings before interest and taxes", "الربح قبل الفوائد والضرائب")),
-    "equity": FinancialField("حقوق الملكية", ("total equity", "shareholders equity", "صافي حقوق الملكية", "إجمالي حقوق الملكية")),
-    "inventory": FinancialField("المخزون", ("inventory", "inventories", "مخزون")),
-    "receivables": FinancialField("المدينون", ("trade receivables", "accounts receivable", "الذمم المدينة")),
-    "total_costs": FinancialField("إجمالي التكاليف", ("total costs", "اجمالي التكاليف")),
-    "cash_balance": FinancialField("النقد وما يعادله", ("cash and cash equivalents", "cash balance", "النقدية وما في حكمها")),
+    "net_profit": FinancialField("Net profit", ("net profit", "net income", "profit for the year", "net profit after tax", "earnings for the year", "صافي الخسارة", "صافي الربح بعد الضريبة", "الأرباح النهائية بعد الضريبة")),
+    "sales": FinancialField("Sales", ("sales", "sales revenue", "turnover from trading", "صافي إيراد النشاط", "إيرادات المبيعات")),
+    "total_sales": FinancialField("Total sales", ("total sales", "aggregate turnover", "المبيعات بالكامل", "اجمالي المبيعات")),
+    "total_assets": FinancialField("Total assets", ("total assets", "assets in total", "اجمالي الأصول", "مجموع أصول الشركة")),
+    "total_liabilities": FinancialField("Total liabilities", ("total liabilities", "total obligations", "إجمالي الخصوم", "اجمالي الخصوم")),
+    "current_assets": FinancialField("Current assets", ("current assets", "assets realizable within a year", "short term assets", "أصول قصيرة الأجل")),
+    "short_term_liabilities": FinancialField("Current liabilities", ("short term liabilities", "current liabilities", "obligations due within 12 months", "الالتزامات المتداولة", "الخصوم المتداولة", "الديون والالتزامات المستحقة خلال سنة")),
+    "ebit": FinancialField("EBIT", ("earnings before interest and taxes", "operating earnings excluding interest and tax", "operating profit before interest and tax", "ebit", "الربح قبل الفوائد والضرائب", "ربح التشغيل قبل الفائدة والضريبة")),
+    "equity": FinancialField("Equity", ("equity", "total equity", "shareholders equity", "owners funds", "owners’ funds", "صافي حقوق الملكية", "إجمالي حقوق الملكية", "حقوق المساهمين")),
+    "inventory": FinancialField("Inventory", ("inventory", "inventories", "stock on hand", "مخزون", "بضاعة آخر المدة")),
+    "receivables": FinancialField("Receivables", ("receivables", "trade receivables", "accounts receivable", "amounts due from customers", "الذمم المدينة", "مستحقات على العملاء")),
+    "total_costs": FinancialField("Total costs", ("total costs", "combined costs", "aggregate costs and expenses", "اجمالي التكاليف", "مجموع التكاليف والمصروفات")),
+    "cash_balance": FinancialField("Cash and cash equivalents", ("cash and cash equivalents", "cash balance", "cash and near-cash assets", "closing cash", "رصيد آخر الفترة", "النقدية وما في حكمها")),
 }
 
 # Keep source definitions explicit and keep any uncomputable ratio visible.
 RATIOS = {
-    "Attr1": ("صافي الربح ÷ إجمالي الأصول", ("net_profit",), "total_assets"),
-    "Attr2": ("إجمالي الالتزامات ÷ إجمالي الأصول", ("total_liabilities",), "total_assets"),
-    "Attr3": ("رأس المال العامل ÷ إجمالي الأصول", ("current_assets", "short_term_liabilities"), "total_assets"),
-    "Attr4": ("الأصول المتداولة ÷ الالتزامات قصيرة الأجل", ("current_assets",), "short_term_liabilities"),
-    "Attr7": ("EBIT ÷ إجمالي الأصول", ("ebit",), "total_assets"),
-    "Attr9": ("المبيعات ÷ إجمالي الأصول", ("sales",), "total_assets"),
-    "Attr10": ("حقوق الملكية ÷ إجمالي الأصول", ("equity",), "total_assets"),
-    "Attr23": ("صافي الربح ÷ المبيعات", ("net_profit",), "sales"),
-    "Attr40": ("(الأصول المتداولة − المخزون − المدينون) ÷ الالتزامات قصيرة الأجل", ("current_assets", "inventory", "receivables"), "short_term_liabilities"),
-    "Attr46": ("(الأصول المتداولة − المخزون) ÷ الالتزامات قصيرة الأجل", ("current_assets", "inventory"), "short_term_liabilities"),
-    "Attr51": ("الالتزامات قصيرة الأجل ÷ إجمالي الأصول", ("short_term_liabilities",), "total_assets"),
-    "Attr58": ("إجمالي التكاليف ÷ إجمالي المبيعات", ("total_costs",), "total_sales"),
-    "Attr63": ("المبيعات ÷ الالتزامات قصيرة الأجل", ("sales",), "short_term_liabilities"),
+    "Attr1": ("Net profit / total assets", ("net_profit",), "total_assets"),
+    "Attr2": ("Total liabilities / total assets", ("total_liabilities",), "total_assets"),
+    "Attr3": ("Working capital / total assets", ("current_assets", "short_term_liabilities"), "total_assets"),
+    "Attr4": ("Current assets / current liabilities", ("current_assets",), "short_term_liabilities"),
+    "Attr7": ("EBIT / total assets", ("ebit",), "total_assets"),
+    "Attr9": ("Sales / total assets", ("sales",), "total_assets"),
+    "Attr10": ("Equity / total assets", ("equity",), "total_assets"),
+    "Attr23": ("Net profit / sales", ("net_profit",), "sales"),
+    "Attr40": ("(Current assets - inventory - receivables) / current liabilities", ("current_assets", "inventory", "receivables"), "short_term_liabilities"),
+    "Attr46": ("(Current assets - inventory) / current liabilities", ("current_assets", "inventory"), "short_term_liabilities"),
+    "Attr51": ("Current liabilities / total assets", ("short_term_liabilities",), "total_assets"),
+    "Attr58": ("Total costs / total sales", ("total_costs",), "total_sales"),
+    "Attr63": ("Sales / current liabilities", ("sales",), "short_term_liabilities"),
 }
 NUMBER = re.compile(r"^[+-]?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?$")
 DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫٬−", "01234567890123456789.,-")
@@ -57,10 +57,10 @@ def parse_amount(raw: str) -> Decimal:
     if value.startswith("(") and value.endswith(")"):
         inner = value[1:-1].strip()
         if inner.startswith(("+", "-")):
-            raise ValueError("الإشارة السالبة مكتوبة مرتين. راجع الرقم.")
+            raise ValueError("The negative sign is repeated. Check the amount.")
         value = "-" + inner
     if not NUMBER.fullmatch(value):
-        raise ValueError("اكتب مبلغًا مثل 1250.50 أو ١٬٢٥٠٫٥٠. الأرقام بين أقواس بتتحسب بالسالب.")
+        raise ValueError("Enter an amount such as 1250.50. Values in parentheses are treated as negative.")
     return Decimal(value.replace(",", ""))
 
 
@@ -74,11 +74,11 @@ class ReviewedItem(BaseModel):
     @model_validator(mode="after")
     def validate_amount_and_field(self):
         if self.field not in FIELDS:
-            raise ValueError("البند المالي مش ضمن قائمة البنود المتاحة.")
+            raise ValueError("The financial item is not in the supported item list.")
         try:
             parse_amount(self.amount)
         except DecimalException as exc:
-            raise ValueError("راجع صيغة المبلغ.") from exc
+            raise ValueError("Check the amount format.") from exc
         return self
 
 
@@ -93,9 +93,9 @@ class ReviewedStatement(BaseModel):
     @model_validator(mode="after")
     def check_statement(self):
         if self.period_start > self.period_end:
-            raise ValueError("بداية الفترة لازم تسبق نهايتها أو تساويها.")
+            raise ValueError("The period start date must be on or before its end date.")
         if len({item.field for item in self.items}) != len(self.items):
-            raise ValueError("اختار قيمة واحدة لكل بند مالي وراجع البنود المكررة.")
+            raise ValueError("Select only one value for each financial item and check for duplicates.")
         return self
 
 
@@ -111,6 +111,24 @@ def prepare_statement(review: ReviewedStatement) -> dict:
 
 def calculate_statement(review: ReviewedStatement) -> dict:
     values = {item.field: parse_amount(item.amount) * item.scale for item in review.items}
+    features = calculate_features(values)
+
+    warnings = []
+    if all(key in values for key in ("total_assets", "total_liabilities", "equity")):
+        assets, liabilities, equity = (values[key] for key in ("total_assets", "total_liabilities", "equity"))
+        if abs(assets - (liabilities + equity)) > max(Decimal("0.01"), abs(assets) * Decimal("0.02")):
+            warnings.append("Balance sheet check: total assets differ from total liabilities plus equity beyond the rounding tolerance.")
+    return {
+        "currency": review.currency,
+        "period_start": review.period_start.isoformat(),
+        "period_end": review.period_end.isoformat(),
+        "amounts": {item: as_decimal_string(amount) for item, amount in values.items()},
+        "features": features,
+        "warnings": warnings,
+    }
+
+
+def calculate_features(values: dict[str, Decimal]) -> dict:
     features = {}
     for feature, (label, numerators, denominator) in RATIOS.items():
         missing = list(dict.fromkeys(field for field in (*numerators, denominator) if field not in values))
@@ -125,17 +143,13 @@ def calculate_statement(review: ReviewedStatement) -> dict:
             "missing_fields": missing,
             "zero_denominator": denominator if zero else None,
         }
+    return features
 
-    warnings = []
-    if all(key in values for key in ("total_assets", "total_liabilities", "equity")):
-        assets, liabilities, equity = (values[key] for key in ("total_assets", "total_liabilities", "equity"))
-        if abs(assets - (liabilities + equity)) > max(Decimal("0.01"), abs(assets) * Decimal("0.02")):
-            warnings.append("راجع الميزانية: إجمالي الأصول مختلف عن مجموع الالتزامات وحقوق الملكية بأكتر من هامش التقريب.")
-    return {
-        "currency": review.currency,
-        "period_start": review.period_start.isoformat(),
-        "period_end": review.period_end.isoformat(),
-        "amounts": {item: as_decimal_string(amount) for item, amount in values.items()},
-        "features": features,
-        "warnings": warnings,
-    }
+
+def accounting_warnings(values: dict[str, Decimal]) -> list[str]:
+    if not all(key in values for key in ("total_assets", "total_liabilities", "equity")):
+        return []
+    assets, liabilities, equity = (values[key] for key in ("total_assets", "total_liabilities", "equity"))
+    if abs(assets - (liabilities + equity)) > max(Decimal("0.01"), abs(assets) * Decimal("0.02")):
+        return ["Balance sheet check: total assets differ from total liabilities plus equity beyond the rounding tolerance."]
+    return []

@@ -6,7 +6,9 @@ from fastapi.testclient import TestClient
 from openpyxl import Workbook
 
 from src.financial_import.app import app
-from src.financial_import.readers import MAX_UPLOAD
+from src.financial_import import mappings as mapping_module
+from src.financial_import.preparation import analyze_workbook, confirm_workbook
+from src.financial_import.readers import MAX_UPLOAD, preview_cell
 
 
 client = TestClient(app)
@@ -75,6 +77,14 @@ def test_excel_preview_exposes_visible_sheets_and_marks_formula_cache():
     assert sheets[1]["rows"][1] == ["Total assets", "200.5"]
 
 
+def test_excel_numbers_remove_binary_noise_only_near_exact_cents():
+    cell = Workbook().active["A1"]
+    cell.value = 815173.6500000004
+    assert preview_cell(cell) == "815173.65"
+    cell.value = 123.456789123
+    assert preview_cell(cell) == "123.456789123"
+
+
 def test_confirm_calculates_supported_ratios_and_tracks_missing_inputs():
     response = client.post(confirm, json=statement(
         ("net_profit", "(١٠٠٫٥٠)", 1000),
@@ -110,3 +120,108 @@ def test_rejects_duplicate_items_invalid_spreadsheets_and_oversized_uploads():
     assert client.post(confirm, json=statement(("sales", "NaN", 1))).status_code == 422
     assert client.post(preview, params={"format": "xlsx"}, content=b"not a zip").status_code == 422
     assert client.post(preview, params={"format": "csv"}, content=b"x" * (MAX_UPLOAD + 1)).status_code == 413
+
+
+def test_workbook_confirmation_requires_explicit_review():
+    response = client.post("/api/financial-statements/confirm-workbook", json={
+        "analysis": {}, "mappings": {}, "periods": {}, "reviewed": False,
+    })
+    assert response.status_code == 422
+    assert "reviewed the items and periods" in response.json()["detail"]
+
+
+def test_workbook_preparation_normalizes_three_layouts_and_calculates_all_ratios(monkeypatch):
+    def no_embedding_model():
+        raise RuntimeError("test fallback")
+
+    monkeypatch.setattr(mapping_module, "_embedding_model", no_embedding_model)
+    income = {
+        "name": "income_statement",
+        "rows": [
+            ["Profit and Loss"],
+            ["Company A · Egyptian pounds"],
+            [""],
+            ["Line item", "actual"],
+            ["Net profit", "100"],
+            ["Sales", "1000"],
+            ["Total sales", "1000"],
+            ["EBIT", "200"],
+            ["Total costs", "700"],
+            ["Period end", "2025-12-31"],
+            ["Period start", "2025-01-01"],
+            ["Basis", "actual"],
+            ["Unit multiplier", "1000"],
+        ],
+    }
+    balance = {
+        "name": "balance_sheet",
+        "rows": [
+            ["Period end", "Basis", "Reporting currency", "Unit multiplier", "Total assets", "Total liabilities", "Equity", "Current assets", "Current liabilities", "Inventory", "Receivables", "Cash balance"],
+            ["2025-12-31", "actual", "EGP", "1000", "1000", "600", "400", "300", "150", "50", "25", "100"],
+        ],
+    }
+    cash = {
+        "name": "cash_flow_statement",
+        "rows": [
+            ["Account", "Reported amount", "Period end", "Basis", "Reporting currency", "Unit multiplier"],
+            ["Cash balance", "100.0000000001", "2025-12-31", "actual", "EGP", "1000"],
+        ],
+    }
+
+    analysis = analyze_workbook([income, balance, cash], "Company_A_01_Operations_Export.xlsx")
+    assert analysis["company"] == "Company A"
+    assert [statement["layout"] for statement in analysis["statements"]] == [
+        "periods_as_columns", "periods_as_rows", "long",
+    ]
+    mappings = {}
+    for statement_item in analysis["statements"]:
+        for item in statement_item["items"]:
+            exact = next((suggestion for suggestion in item["suggestions"] if suggestion["method"] == "exact_alias"), None)
+            if exact:
+                mappings[item["id"]] = exact["field"]
+    periods = {
+        period["id"]: {key: period[key] for key in ("period_start", "period_end", "basis", "currency", "scale")}
+        for statement_item in analysis["statements"]
+        for period in statement_item["periods"]
+    }
+
+    result = confirm_workbook({"analysis": analysis, "mappings": mappings, "periods": periods, "reviewed": True})
+    frame = result["dataframe"]
+    assert len(frame["data"]) == 1
+    row = frame["data"][0]
+    assert len([column for column in frame["columns"] if column.startswith("Attr")]) == 13
+    assert row["net_profit"] == "100000"
+    assert row["Attr1"] == 0.1
+    assert row["Attr2"] == 0.6
+    assert row["Attr3"] == 0.15
+    assert row["Attr4"] == 2
+    assert row["Attr58"] == 0.7
+    assert row["missing_inputs"] == {}
+    assert row["warnings"] == []
+
+
+def test_explanation_sheet_is_not_misidentified_as_a_financial_statement(monkeypatch):
+    def no_embedding_model():
+        raise RuntimeError("test fallback")
+
+    monkeypatch.setattr(mapping_module, "_embedding_model", no_embedding_model)
+    analysis = analyze_workbook([
+        {
+            "name": "income_statement",
+            "rows": [
+                ["period_end", "basis", "net_profit", "sales", "total_sales"],
+                ["2025-12-31", "actual", "10", "100", "100"],
+            ],
+        },
+        {
+            "name": "explanation",
+            "rows": [
+                ["Topic", "Explanation"],
+                ["Accounting check", "Total assets = total liabilities + equity"],
+            ],
+        },
+    ], "Company_A_01_Operations_Export.xlsx")
+
+    assert [statement["statement_type"] for statement in analysis["statements"]] == ["income_statement"]
+    assert analysis["ignored_sheets"] == ["explanation"]
+    assert analysis["warnings"] == []
