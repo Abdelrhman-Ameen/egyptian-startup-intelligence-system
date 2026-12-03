@@ -8,6 +8,19 @@ The diagram below shows the target architecture. The [project documentation (PDF
 
 The first dataset analysis is in the [Spain Technology Ventures EDA notebook](notebooks/01_spain_technology_ventures_eda.ipynb). It covers 175 companies, missing values, class imbalance, and exploratory model comparisons using 150 known outcomes. The [scripts and setup instructions](scripts/README.md) reproduce the analysis. These results describe a historical Spanish sample; they do not establish prediction accuracy for Egyptian startups.
 
+## Run FinChat
+
+Start the local app using the [FinChat setup](src/rag_chat/README.md). In the chat, attach a financial `.xlsx` or `.csv` file, review the mapped values if prompted, then ask about a statement, calculate a ratio, or run a cash-flow scenario. The simulator uses the file as the baseline and applies the requested changes. You can also type figures directly into the chat.
+
+| Working component | Location |
+| --- | --- |
+| Financial import and normalization | [`src/financial_import`](src/financial_import/) |
+| Cash-flow simulation and statement ratios | [`src/simulation`](src/simulation/) |
+| Chat, routing, and retrieval | [`src/rag_chat`](src/rag_chat/) |
+| Synthetic spreadsheets and live tests | [`data/financial-examples`](data/financial-examples/) and [`tests/simulation_live`](tests/simulation_live/) |
+
+The running app prepares ratios for the planned financial distress model. The architecture below also shows the planned prediction and explanation paths.
+
 ## How it works
 
 The router selects the tools a question needs and chooses their order. Financial statements go through import and validation before their amounts can be used in a simulation or turned into model features.
@@ -75,6 +88,8 @@ Egyptian market conditions also matter. Inflation, exchange rates, interest rate
 
 **RAG** retrieves evidence from the knowledge base and can search public sources when local evidence is insufficient. Responses cite the evidence used. Financial statements are processed through the financial input path.
 
+The [local RAG chatbot](src/rag_chat/README.md) includes local Ollama generation, hybrid retrieval, public web fallback and calculations from user-supplied figures. The [knowledge base](knowledge_base/README.md) documents its sources and refresh commands.
+
 **The AI orchestrator, result fusion layer, and LLM interface** connect these components. The orchestrator selects and orders the calls, including any information passed between RAG and simulation. Result fusion brings the outputs together. The models produce the numerical estimates, retrieval supplies external evidence, and the LLM turns the results into an understandable response.
 
 **The dashboard** will show risk, survival probabilities, growth potential, the main contributing factors, scenario comparisons, and supporting market reports.
@@ -95,6 +110,8 @@ The final model choices will depend on the data and evaluation results.
 | `feature/simulation-engine` | What-if scenarios |
 | `feature/explainable-ai` | Prediction explanations |
 | `feature/rag-system` | Document processing, retrieval, and market answers |
+| `financial-excel-import` | Spreadsheet normalization and review |
+| `feature/finchat-integration` | FinChat with retrieval, financial import, and simulation |
 | `feature/egypt-context` | Egyptian economic and sector data |
 | `feature/result-fusion` | Combining model results and retrieved evidence |
 | `feature/llm-interface` | Chat interface and response generation |
@@ -103,10 +120,10 @@ The final model choices will depend on the data and evaluation results.
 Work on the branch for your component, then open a pull request into `develop`. Once the integrated work is ready, merge it into `main`.
 
 ```bash
-git switch feature/rag-system
+git switch feature/finchat-integration
 ```
 
-All branches start from the same README. There is no application code yet.
+The integration branch contains the runnable app and its acceptance suite.
 
 ## Next steps
 

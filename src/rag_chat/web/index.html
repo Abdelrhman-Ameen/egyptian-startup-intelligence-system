@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>FinChat | ESIS</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/finchat.svg?v=__ASSET_VERSION__">
+  <script src="/assets/theme.js?v=__ASSET_VERSION__"></script>
+  <link rel="stylesheet" href="/assets/fonts/plex.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="/assets/chat.css?v=__ASSET_VERSION__">
+  <script src="/assets/chat.js?v=__ASSET_VERSION__" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/finchat.svg?v=__ASSET_VERSION__" width="40" height="40" alt="">
+        <span class="brand-name" lang="en" dir="ltr">FinChat</span>
+      </a>
+      <div class="top-actions">
+        <div class="theme-picker" role="group" aria-label="مظهر الواجهة">
+          <button type="button" data-theme-value="light" aria-label="الوضع الفاتح" aria-pressed="false">
+            <span class="theme-symbol sun" aria-hidden="true">☼</span><span class="theme-label">فاتح</span>
+          </button>
+          <button type="button" data-theme-value="dark" aria-label="الوضع الداكن" aria-pressed="false">
+            <span class="theme-symbol moon" aria-hidden="true">◐</span><span class="theme-label">داكن</span>
+          </button>
+        </div>
+        <button type="button" id="reset" class="new-chat"><span aria-hidden="true">＋</span> محادثة جديدة</button>
+      </div>
+    </div>
+  </header>
+  <main class="desk">
+    <section class="chat" aria-labelledby="chat-title">
+      <header class="chat-bar">
+        <div class="chat-heading">
+          <h1 id="chat-title">المحادثة</h1>
+          <p id="availability" class="availability" role="status" data-state="pending">
+            <span id="availability-text">بنتأكد إن البحث جاهز…</span>
+          </p>
+        </div>
+        <button type="button" id="source-toggle" class="source-toggle" aria-controls="sources" aria-expanded="false">المصادر <span id="mobile-source-count" hidden></span></button>
+      </header>
+      <div class="timeline" id="timeline">
+        <section id="welcome" class="welcome">
+          <header class="welcome-head">
+            <h2>إيه القرار اللي بتدرسه؟</h2>
+            <p>اسأل عن السوق المصري أو عن قرار بتفكر فيه. هتلاقي المراجع جنب الرد عشان تقدر تراجعها.</p>
+          </header>
+          <div class="suggestions" aria-label="أسئلة ممكن تبدأ بيها">
+            <button type="button" class="suggestion">
+              <span class="topic expansion">توسّع</span>
+              <span class="suggestion-text">أدرس إيه قبل ما أفتح فرع جديد؟</span>
+              <span class="suggestion-arrow" aria-hidden="true">↖</span>
+            </button>
+            <button type="button" class="suggestion">
+              <span class="topic finance">تمويل</span>
+              <span class="suggestion-text">فيه دراسة مصرية قارنت القرض بالمنحة؟</span>
+              <span class="suggestion-arrow" aria-hidden="true">↖</span>
+            </button>
+            <button type="button" class="suggestion">
+              <span class="topic economy">اقتصاد</span>
+              <span class="suggestion-text">كام كان التضخم السنوي في مصر في 2024؟</span>
+              <span class="suggestion-arrow" aria-hidden="true">↖</span>
+            </button>
+          </div>
+        </section>
+        <div id="messages" aria-live="polite" aria-relevant="additions text"></div>
+      </div>
+      <form id="ask" class="composer">
+        <div class="composer-box">
+          <label for="question" class="sr-only">سؤالك</label>
+          <textarea id="question" rows="1" maxlength="900" dir="auto" placeholder="اكتب سؤالك…" required></textarea>
+          <div id="workbook-chip" class="workbook-chip" hidden>
+            <p id="workbook-status" role="status"></p>
+            <button id="workbook-review-open" type="button" hidden>راجع الملف</button>
+            <button id="workbook-clear" type="button" aria-label="إزالة المرفق">×</button>
+          </div>
+          <div class="composer-actions">
+            <button id="workbook-add" type="button" aria-label="إرفاق ملف Excel أو CSV" title="إرفاق ملف Excel أو CSV">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.5 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l9.2-9.2a3.25 3.25 0 0 1 4.6 4.6l-9.1 9.1a1.5 1.5 0 0 1-2.1-2.1l8.3-8.3"/>
+              </svg>
+            </button>
+            <input id="workbook-input" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+            <div class="composer-submit">
+              <span id="length" class="input-length" dir="ltr" hidden></span>
+              <button id="send" type="submit">إرسال
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 12H5m6-6-6 6 6 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="composer-note">
+          <span>تقدر تكتب أرقام افتراضية وتجرب قرار.</span>
+          <span class="keys"><kbd>Shift</kbd> + <kbd>Enter</kbd> لسطر جديد</span>
+        </div>
+      </form>
+    </section>
+    <aside id="sources" class="sources" aria-labelledby="sources-title">
+      <header class="sources-head">
+        <h2 id="sources-title"><span class="index-mark" aria-hidden="true"></span> المصادر</h2>
+        <span id="source-count" class="source-count" hidden></span>
+        <button type="button" id="source-close" class="source-close" aria-label="إغلاق المصادر">×</button>
+      </header>
+      <div class="source-content">
+        <div id="empty-sources" class="source-empty">
+          <span class="reference-sheet" aria-hidden="true"><span></span></span>
+          <p>مصادر الإجابة هتظهر هنا.</p>
+          <small>اضغط على رقم الاستشهاد في الرد عشان تشوف المرجع والجزء المستخدم منه.</small>
+        </div>
+        <div id="source-list"></div>
+      </div>
+    </aside>
+  </main>
+  <dialog id="workbook-review-dialog" class="workbook-review-dialog" aria-labelledby="workbook-review-title">
+    <header>
+      <h2 id="workbook-review-title">راجع القوائم المالية</h2>
+      <form method="dialog"><button aria-label="إغلاق المراجعة">×</button></form>
+    </header>
+    <iframe id="workbook-review-frame" title="مراجعة البنود والفترات"></iframe>
+  </dialog>
+</body>
+</html>
