@@ -1,7 +1,8 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const api = "/api/financial-statements";
+const api = new URL("api/financial-statements", location.href).pathname;
+const embedded = window.parent !== window && new URLSearchParams(location.search).has("finchat");
 const maxBatchFiles = 8;
 let fields = {};
 let analysis = null;
@@ -10,6 +11,7 @@ let mappingControls = new Map();
 let finalData = null;
 let ratioDefinitions = {};
 let requestRun = 0;
+let embeddedReviewNumber = null;
 
 function node(tag, value = "") {
   const element = document.createElement(tag);
@@ -26,8 +28,8 @@ function safeCell(value) {
   return value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "");
 }
 
-async function request(path, options = {}) {
-  const response = await fetch(api + path, options);
+async function request(path, options = {}, base = api) {
+  const response = await fetch(base + path, options);
   const result = await response.json().catch(() => null);
   if (!response.ok) {
     throw new Error(typeof result?.detail === "string" ? result.detail : "The request failed. Please try again.");
@@ -187,8 +189,8 @@ function renderMappings() {
       const selector = document.createElement("select");
       selector.setAttribute("aria-label", "Map " + item.label);
       choice(selector, [["", "Skip item"], ...Object.entries(fields).map(([key, spec]) => [key, spec.label])]);
-      const exact = suggestions.find((candidate) => candidate.method === "exact_alias");
-      if (exact) selector.value = exact.field;
+      const exact = suggestions.filter((candidate) => candidate.method === "exact_alias");
+      if (exact.length === 1) selector.value = exact[0].field;
       selector.addEventListener("change", invalidateResult);
       mappingControls.set(item.id, selector);
       const mapCell = node("td");
@@ -403,10 +405,11 @@ $("confirm-button").addEventListener("click", async () => {
   const button = $("confirm-button");
   button.disabled = true;
   const reviewSnapshot = JSON.stringify(body);
+  const reviewNumber = embeddedReviewNumber;
   try {
-    const result = await request("/confirm-workbook", {
+    const result = await request(embedded ? "/confirm" : "/confirm-workbook", {
       method: "POST", headers: {"Content-Type": "application/json"}, body: reviewSnapshot,
-    });
+    }, embedded ? "/api/simulation/workbook" : api);
     const stillReviewed = $("reviewed").checked && reviewSnapshot === JSON.stringify({
       analysis,
       periods: Object.fromEntries(periodControls.map((item) => [item.id, {
@@ -420,6 +423,10 @@ $("confirm-button").addEventListener("click", async () => {
       reviewed: true,
     });
     if (!stillReviewed) return;
+    if (embedded) {
+      window.parent.postMessage({type: "finchat-workbook-confirmed", number: reviewNumber, statements: result.statements}, location.origin);
+      return;
+    }
     renderDataframe(result);
     status("confirm-status", "Standardization is complete. Available ratios have been calculated.");
   } catch (error) {
@@ -450,4 +457,19 @@ $("download-button").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
-request("/fields").then((result) => { fields = result; }).catch((error) => status("upload-status", error.message, true));
+const fieldRequest = request("/fields").then((result) => { fields = result; });
+fieldRequest.catch((error) => status(embedded ? "confirm-status" : "upload-status", error.message, true));
+if (embedded) {
+  document.querySelector(".masthead").hidden = true;
+  $("upload-panel").hidden = true;
+  $("confirm-button").textContent = "Use reviewed data in FinChat";
+  window.addEventListener("message", async (event) => {
+    if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== "finchat-workbook-review") return;
+    const upload = event.data.review;
+    await fieldRequest.catch(() => {});
+    embeddedReviewNumber = event.data.number;
+    for (const statement of upload.statements) statement.source_filename = upload.filename;
+    analysis = {...upload, files: [upload.filename], models: [upload.model]};
+    renderReview();
+  });
+}

@@ -79,6 +79,17 @@ CALCULATION_GOAL = re.compile(
 )
 UNIT_CONFIRMATION = re.compile(r"(?:ايوه\s+|نعم\s+)?(?:لكل|عن كل|per)\s+[\w-]+(?:\s+[\w-]+){0,2}[.!؟?]?", re.I)
 UNIT_CLARIFICATION = re.compile(r"(?:لكل|لكل وحده|per)\s+[^؟?]+(?:ام|ولا|or)\s+", re.I)
+DETAIL_FIELDS = tuple(re.compile(pattern, re.I) for pattern in (
+    r"مصاريف|مصروفات|تكلفه|تكاليف|مدفوعات|costs?|expenses?|payments?",
+    r"ايراد|دخل|مبيعات|تحصيل|مقبوضات|revenue|income|receipts?",
+    r"سيوله|رصيد|كاش|نقديه|balance|liquidity|cash",
+    r"سعر|قيمه|price|amount|valuation",
+    r"نسبه|حصه|ملكيه|stake|ownership|percentage",
+))
+NEW_REQUEST = re.compile(
+    r"[؟?]|(?:^|[.!،\n]\s*)(?:سوال تاني|موضوع جديد|بالمناسبه|عايز اعرف|محتاج اعرف|"
+    r"احسب(?:لي)?|اشرح|دور|ابحث|قارن|calculate|compare|find|search|new question)\b", re.I,
+)
 
 
 @dataclass(frozen=True)
@@ -95,9 +106,10 @@ class ResolvedTurn:
 
     def context_update(self, previous: list[str], next_clarification: str, *, raw: str = "") -> dict:
         history = list(previous)
-        remembered = raw or self.question
+        has_supplied_details = bool(raw and self.calculation_input == self.question and self.question.endswith(f"\n{raw}"))
+        remembered = self.question if has_supplied_details else raw or self.question
         if self.remember and remembered:
-            if not raw and self.state == "followup" and self.prior and self.prior[0] in history:
+            if (not raw or has_supplied_details) and self.state == "followup" and self.prior and self.prior[0] in history:
                 history.remove(self.prior[0])
             if remembered in history:
                 history.remove(remembered)
@@ -117,6 +129,19 @@ def valid_followup(question: str, current: str, parent: str) -> bool:
 
 def reference_text(question: str) -> str:
     return re.sub(r"[\u064b-\u065f\u0670ـ]", "", question.translate(TRANSLATION))
+
+
+def supplied_details(current: str, previous: list[str], pending: str) -> ResolvedTurn | None:
+    if not previous or not pending or not numbers(current):
+        return None
+    details, requested = reference_text(current), reference_text(pending)
+    if NEW_REQUEST.search(details) or not any(field.search(details) and field.search(requested) for field in DETAIL_FIELDS):
+        return None
+    parent = next((item for item in reversed(previous) if item != current), "")
+    if not parent or len(parent) + len(current) >= 900:
+        return None
+    question = f"{parent}\n{current}"
+    return ResolvedTurn(question, False, "followup", (parent,), calculation_input=question)
 
 
 def observation_parts(current: str, previous: list[str], *, arabic: bool) -> tuple[str, ...]:
@@ -157,6 +182,8 @@ async def resolve_turn(generator, raw: str, previous: list[str], pending: str, *
     current = raw if web is None else web
     dated = current.translate(DIGITS)
     dependent = bool(DEPENDENT.search(dated))
+    if not explicit and (filled := supplied_details(current, previous, pending)):
+        return filled
     if not semantic:
         return ResolvedTurn(current, explicit)
     if not explicit and (parent := break_even_followup(current, previous)):
@@ -172,6 +199,9 @@ async def resolve_turn(generator, raw: str, previous: list[str], pending: str, *
     if not explicit and (observations := observation_parts(current, previous, arabic=arabic)):
         return ResolvedTurn(" ".join(observations), explicit, "followup" if previous else "standalone",
                             tuple(previous[-1:]), observations=observations)
+    if (previous and not explicit and not dependent and not EVENT_REFERENCE.search(reference_text(current))
+            and set(numbers(current)) <= set(YEAR.findall(dated)) and annual_request(current, "", arabic=arabic)):
+        return ResolvedTurn(current, explicit)
     if not previous and PERIOD_ONLY.fullmatch(dated):
         ask = "عايز تعرف إيه عن الفترة دي؟" if arabic else "What would you like to know about that period?"
         return ResolvedTurn(current, explicit, "clarify", clarification=ask, remember=False)
@@ -224,6 +254,8 @@ async def resolve_turn(generator, raw: str, previous: list[str], pending: str, *
     if decision.action == "clarify" and not correction:
         ask = decision.clarification
         user_questions = {normalize_conversation(item) for item in [*previous, current]}
+        if pending:
+            user_questions.add(normalize_conversation(pending))
         if (re.fullmatch(r"[^.!?؟\r\n]+[؟?]", ask) and not wrong_language(ask, arabic)
                 and normalize_conversation(ask) not in user_questions
                 and set(numbers(ask)) <= set(numbers(" ".join([*previous, current])))):

@@ -7,9 +7,10 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 CENT = Decimal("0.01")
 BASIS = Literal["actual", "forecast", "opening"]
-INFLOWS = ("local_customer_receipts", "usd_customer_receipts_egp", "loan_proceeds", "equity_injections")
+INFLOWS = ("local_customer_receipts", "usd_customer_receipts_egp", "loan_proceeds", "equity_injections", "unallocated_receipts")
 OUTFLOWS = ("local_supplier_payments", "usd_supplier_payments_egp", "payroll", "rent_and_utilities", "marketing",
-            "other_operating_payments", "interest_paid", "income_tax_paid", "capex", "principal_repaid", "dividends_paid")
+            "other_operating_payments", "interest_paid", "income_tax_paid", "capex", "principal_repaid", "dividends_paid",
+            "unallocated_payments")
 CASH_FIELDS = INFLOWS + OUTFLOWS
 
 def money(value: Decimal) -> Decimal:
@@ -58,10 +59,17 @@ class Invoice(Record):
 
 
 class Statement(Record):
-    period_start: date
+    period_start: date | None = None
     period_end: date
     basis: BASIS
+    currency: str = Field(default="EGP", pattern=r"^[A-Z]{3}$")
     amounts: dict[str, Decimal] = Field(max_length=40)
+
+    @model_validator(mode="after")
+    def validate_period(self):
+        if self.period_start and self.period_start > self.period_end:
+            raise ValueError("Invalid statement date range")
+        return self
 
 
 class Workbook(Record):
@@ -77,4 +85,7 @@ class Workbook(Record):
         identifiers = [invoice.invoice_id.upper() for invoice in self.invoices]
         if len(set(identifiers)) != len(identifiers):
             raise ValueError("Duplicate invoice ID")
+        statement_keys = [(row.basis, row.period_end, row.currency) for row in self.statements]
+        if len(set(statement_keys)) != len(statement_keys):
+            raise ValueError("Duplicate statement for the same period, basis and currency")
         return self

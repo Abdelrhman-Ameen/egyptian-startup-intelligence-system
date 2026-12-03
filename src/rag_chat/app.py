@@ -23,9 +23,13 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from scripts.rag_library import COUNTRY_TERMS, connect_readonly
 
 from ..financial_import.readers import ImportProblem, MAX_UPLOAD
+from ..financial_import.app import app as financial_import_app
 from ..simulation.models import Workbook
-from ..simulation.workbook import read_workbook
+from ..simulation.workbook import prepare_upload, reviewed_statements
 from .simulation_route import answer_from_workbook
+from .simulation_text import (
+    assess_cash_runway, assess_investment_offer, extend_cash_impact, resume_cash_impact, simulate_cash_impact,
+)
 from .cash_plan import FINANCIAL_GOAL_PROMPT, cash_plan, is_financial_input, profit_with_exchange_rate
 from .book_search import book_list_request, book_query
 from .conversation import DEVELOPER_URL, conversational_turn, normalize as normalize_conversation
@@ -114,7 +118,7 @@ def citation(number: int, record: dict) -> dict:
         "origin": record["origin"],
         "kind": record["kind"], "published": record.get("published"), "locator": record["locator"],
         "scope": record.get("scope") or ", ".join(record.get("countries", [])),
-        "excerpt": excerpt[:900], "authors": record.get("authors", []),
+        "excerpt": excerpt if record.get("origin") == "web" else excerpt[:900], "authors": record.get("authors", []),
         "publisher": record.get("publisher"), "license": record.get("license"),
         "rights_holder": record.get("rights_holder"), "modifications": record.get("modifications"),
     }
@@ -240,17 +244,19 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
     api = FastAPI(title="ESIS evidence chat", lifespan=lifespan, docs_url=None, redoc_url=None)
     api.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     api.mount("/assets", StaticFiles(directory=WEB), name="assets")
+    api.mount("/financial-import", financial_import_app, name="financial-import")
 
     @api.middleware("http")
     async def response_headers(request: Request, call_next):
         response = await call_next(request)
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        frame_ancestors = "'self'" if request.url.path == "/financial-import/" else "'none'"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self'; style-src 'self'; "
-            "img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+            f"img-src 'self' data:; frame-ancestors {frame_ancestors}; base-uri 'none'; form-action 'self'"
         )
-        if request.url.path == "/" or request.url.path.startswith("/api/"):
+        if request.url.path == "/" or request.url.path.startswith(("/api/", "/financial-import/")):
             response.headers["Cache-Control"] = "no-store"
         elif request.url.path.startswith("/assets/"):
             response.headers["Cache-Control"] = "no-cache"
@@ -271,25 +277,46 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             **request.app.state.corpus_stats,
         }
 
-    @api.post("/api/simulation/workbook")
-    async def simulation_workbook(request: Request):
+    def check_upload_origin(request):
         origin = request.headers.get("origin")
         if origin and origin != f"{request.url.scheme}://{request.url.netloc}":
             raise HTTPException(403, "افتح الصفحة من نفس عنوان السيرفر.")
-        if request.headers.get("content-type", "").split(";")[0] not in {
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/octet-stream",
-        }:
-            raise HTTPException(415, "اختار ملف Excel بصيغة XLSX.")
+
+    @api.post("/api/simulation/workbook")
+    async def simulation_workbook(request: Request, format: str = "", filename: str = ""):
+        check_upload_origin(request)
+        mime_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
+        types = {"xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "csv": "text/csv"}
+        file_format = format.lower() if format else ("csv" if mime_type == "text/csv" else "xlsx")
+        if (file_format not in types or mime_type not in {types.get(file_format), "application/octet-stream"}
+                or len(filename) > 180 or (filename and Path(filename).suffix.lower() != f".{file_format}")):
+            raise HTTPException(415, "اختار ملف Excel بصيغة XLSX أو CSV.")
         payload = await body_limit(request, MAX_UPLOAD)
         try:
-            workbook = await run_in_threadpool(read_workbook, payload)
+            workbook, review = await run_in_threadpool(prepare_upload, payload, file_format,
+                                                       Path(filename).name or f"statement.{file_format}",
+                                                       encoder=getattr(request.app.state.library, "encoder", None))
         except ImportProblem as error:
             raise HTTPException(422, str(error)) from error
-        except (ValueError, KeyError, TypeError) as error:
+        except (ValueError, KeyError, TypeError, ArithmeticError) as error:
             raise HTTPException(422, "راجع أسماء الأعمدة والأرقام والفترات في شيتات القوائم والكاش.") from error
         return {"simulation": workbook.model_dump(mode="json"),
                 "summary": {"months": len(workbook.months), "invoices": len(workbook.invoices),
-                            "statements": len(workbook.statements)}}
+                            "statements": len(workbook.statements)}, "review": review}
+
+    @api.post("/api/simulation/workbook/confirm")
+    async def confirm_simulation_workbook(request: Request):
+        check_upload_origin(request)
+        try:
+            review = json.loads(await body_limit(request, 4 * 1024 * 1024))
+            if not isinstance(review, dict):
+                raise TypeError("Invalid review")
+            workbook = await run_in_threadpool(reviewed_statements, review)
+        except ImportProblem as error:
+            raise HTTPException(422, str(error)) from error
+        except (ValueError, KeyError, TypeError, ArithmeticError) as error:
+            raise HTTPException(422, "راجع ربط البنود وتواريخ الفترات والعملة ووحدة المبالغ.") from error
+        return {"statements": workbook.model_dump(mode="json")["statements"]}
 
     @api.post("/api/chat")
     async def chat(request: Request):
@@ -344,10 +371,17 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             normalize_conversation(item) for item in payload.previous_questions
         }):
             pending = ""
+        resumed = ""
+        if payload.simulation is None:
+            resumed = (resume_cash_impact(payload.question, previous, pending) if pending
+                       else extend_cash_impact(payload.question, previous))
         try:
             async with timeout(CHAT_DEADLINE):
                 currency_result = profit_with_exchange_rate(payload.question, previous)
-                if currency_result is not None:
+                if resumed:
+                    turn = ResolvedTurn(resumed, False, "followup", calculation_input=resumed)
+                    answer = await answer_turn(request, payload, turn, previous, report_search)
+                elif currency_result is not None:
                     turn = ResolvedTurn(payload.question, False)
                     answer = calculated(*currency_result)
                 elif not previous and not pending and is_financial_input(payload.question):
@@ -372,10 +406,10 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             answer.headers["X-Request-ID"] = request_id
             return answer
         financial = answer["route"] in {"calculation", "calculation_and_retrieval", "cash_plan",
-                                        "simulation", "features", "simulation_and_retrieval"}
+                                        "simulation", "features", "statement", "simulation_and_retrieval"}
         asks = answer["route"] == "clarification" or (financial and answer["limitations"].endswith(("؟", "?")))
         followup = answer["limitations"][:250] if asks else ""
-        answer["context_update"] = turn.context_update(previous, followup, raw=payload.question if financial else "")
+        answer["context_update"] = turn.context_update(previous, followup, raw=(resumed or payload.question) if financial else "")
         LOG.info("rag request=%s context=%s route=%s result=%s web=%s sources=%d elapsed_ms=%.0f",
                  request_id, turn.state, answer["route"], answer["status"],
                  answer.get("web_search", {}).get("status", "skipped"),
@@ -422,7 +456,8 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
                 records = list(metric.records)
                 return reply(observation_answer(records, [], arabic), records, "historical_indicator")
         if payload.simulation is not None and not explicit_web:
-            workbook_answer = await answer_from_workbook(request.app.state.planner, raw_question, history, payload.simulation)
+            file_question = turn.calculation_input or (turn.question if turn.state == "followup" else raw_question)
+            workbook_answer = await answer_from_workbook(request.app.state.planner, file_question, history, payload.simulation)
             if workbook_answer is not None:
                 local = calculated(workbook_answer.text, workbook_answer.limitation, workbook_answer.route)
                 local["route"] = workbook_answer.route
@@ -455,15 +490,18 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
         isolated_topic = public_research_query(wants_public_research)
         factual_request = wants_public_research if practical_request and isolated_topic else ""
         pilot = ""
-        if config.semantic_planner and not explicit_web and not cutoff and not book_list_request(query):
-            scenario = await calculate_scenarios(request.app.state.planner, calculation_input)
+        if not explicit_web and not cutoff and not book_list_request(query):
+            scenario = (assess_investment_offer(calculation_input) or simulate_cash_impact(calculation_input)
+                        or assess_cash_runway(calculation_input))
+            if scenario is None and config.semantic_planner:
+                scenario = await calculate_scenarios(request.app.state.planner, calculation_input)
             if scenario:
                 calculation = (scenario.text, scenario.followup)
                 calculation_operation = scenario.operation
                 public_context = public_context or public_context_lookup(calculation_input, country, independent_analysis=True)
                 if not (wants_public_research or public_context):
                     return calculated(*calculation, calculation_operation)
-            else:
+            elif config.semantic_planner:
                 plan, amounts, evidence_request = await route_turn(request.app.state.planner, calculation_input,
                                                                     calculation_history)
                 if plan:
@@ -635,6 +673,17 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
                                               answer_history, country, lookup=mode in {"look_up", "source_brief"})
 
             web_draft = await supported_web_answer(web_records)
+            if not web_draft.blocks and factual_request:
+                publication = publication_reference(factual_request, research.search_terms if research else "",
+                                                    web_records, arabic)
+                if publication:
+                    paper = web_records[publication.blocks[0].citations[0] - 1]
+                    focused = await supported_web_answer([paper])
+                    if focused.blocks:
+                        web_records = [paper]
+                        web_draft = focused
+                    else:
+                        web_draft = publication
             alternate = public_research_query(research.search_terms) if factual_request and research else ""
             if not web_draft.blocks and alternate and alternate.casefold() != decision.query.casefold():
                 try:

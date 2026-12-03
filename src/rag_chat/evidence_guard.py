@@ -317,7 +317,12 @@ PUBLICATION_STOP = set(words(
 
 
 def publication_terms(text):
-    return {re.sub(r"(?<=[a-z])(?<!s)(?:es|s)$|(?<=ss)es$", "", word) for word in words(text)} - PUBLICATION_STOP
+    terms = set()
+    for word in words(text):
+        word = re.sub(r"(?<=[a-z])ies$", "y", word)
+        word = re.sub(r"(?<=[a-z])(?<!s)s$|(?<=ss)es$", "", word)
+        terms.add(word)
+    return terms - PUBLICATION_STOP
 
 
 def publication_reference(request, search_terms, records, arabic):
@@ -336,26 +341,35 @@ def publication_reference(request, search_terms, records, arabic):
         if not DOI_PATH.match(urlsplit(record["source"]).path):
             continue
         title_terms = publication_terms(record["title"])
+        source_text = f"{record['title']}\n{record['text']}"
+        source_terms = publication_terms(source_text)
         overlap = max((len(topic & title_terms) for topic in topics), default=0)
-        if overlap < 3 or not any(len(topic & title_terms) >= max(3, (len(topic) + 1) // 2) for topic in topics):
+        if not any(len(topic & title_terms) >= 3 and len(topic & source_terms) >= (len(topic) + 1) // 2
+                   for topic in topics):
             continue
         year = str(record.get("published") or "")[:4]
         if not re.fullmatch(r"(?:19|20)\d{2}", year):
             dated = PUBLICATION_DATE.search(record["text"][:1000])
             title_years = set(re.findall(r"(?<!\d)(?:19|20)\d{2}(?!\d)", record["title"]))
             year = dated[1] if dated else next(iter(title_years)) if len(title_years) == 1 else ""
-        if year and (not years or year in years):
-            source_text = f"{record['title']}\n{record['text']}"
-            source_places = set(named_countries(source_text))
-            if re.search(r"\b(?:مصري[ةه]?|egyptian)\b", source_text, re.I):
-                source_places.add("EGY")
-            if requested_places and not requested_places <= source_places:
-                continue
-            matches.append((overlap, year, -index, record["title"]))
+        if years and year not in years:
+            continue
+        source_places = set(named_countries(source_text))
+        if re.search(r"\b(?:مصري[ةه]?|egyptian)\b", source_text, re.I):
+            source_places.add("EGY")
+        if requested_places and not requested_places <= source_places:
+            continue
+        matches.append((overlap, year, -index, record["title"]))
     if not matches:
         return None
     _, year, index, title = max(matches)
-    text = f"دراسة منشورة سنة {year} بعنوان «{title}»." if arabic else f"Published in {year}: “{title}”."
+    if arabic:
+        text = f"دراسة منشورة سنة {year} بعنوان «{title}»." if year else f"دراسة بعنوان «{title}»."
+    else:
+        text = f"Published in {year}: “{title}”." if year else f"Study titled “{title}”."
+    if requested_places:
+        areas = ("، " if arabic else ", ").join(geography_label(code, arabic) for code in sorted(requested_places))
+        text += f" نطاق الدراسة المذكور في المصدر يشمل {areas}." if arabic else f" The source covers {areas}."
     return Draft(status="partial", blocks=[AnswerBlock(text=text, citations=[-index])],
                  limitations=("العنوان ونطاقه موثّقين في المرجع. ما عنديش نتيجة مؤكدة أقدر أنقلها منه."
                               if arabic else "The source establishes the publication and its scope. Its findings are not verified here."))

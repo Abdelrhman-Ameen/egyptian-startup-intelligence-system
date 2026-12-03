@@ -2,6 +2,15 @@
 
 const byId = (id) => document.getElementById(id);
 const question = byId("question");
+const workbookAdd = byId("workbook-add");
+const workbookInput = byId("workbook-input");
+const workbookChip = byId("workbook-chip");
+const workbookStatus = byId("workbook-status");
+const workbookClear = byId("workbook-clear");
+const workbookTypes = {xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", csv: "text/csv"};
+const reviewButton = byId("workbook-review-open");
+const reviewDialog = byId("workbook-review-dialog");
+const reviewFrame = byId("workbook-review-frame");
 const timeline = byId("timeline");
 const sourcesPanel = byId("sources");
 const sourceToggle = byId("source-toggle");
@@ -14,56 +23,111 @@ const searchMessages = {
 let previous = [];
 let pendingClarification = "";
 let current = null;
-let simulation = null;
 let workbookRequest = null;
-const workbookInput = byId("workbook-input");
-const workbookStatus = byId("workbook-status");
-const clearWorkbook = byId("workbook-clear");
+let simulation = null;
+let workbookReview = null;
+let reviewNumber = 0;
 
-function resetWorkbook() {
-  workbookRequest?.abort();
-  workbookRequest = null;
-  simulation = null;
-  workbookInput.value = "";
-  workbookStatus.textContent = "";
-  clearWorkbook.hidden = true;
+function readyWorkbook(name, book) {
+  simulation = book;
+  workbookReview = null;
   previous = [];
   pendingClarification = "";
+  reviewButton.hidden = true;
+  workbookChip.dataset.state = "ready";
+  workbookStatus.replaceChildren("جاهز للمحاكاة · ", element("bdi", name));
+  reviewDialog.close();
+  reviewFrame.removeAttribute("src");
   enableSend();
 }
 
-byId("workbook-add").addEventListener("click", () => workbookInput.click());
-clearWorkbook.addEventListener("click", resetWorkbook);
-workbookInput.addEventListener("change", async () => {
+function clearWorkbook() {
+  workbookRequest?.abort();
+  workbookRequest = null;
+  workbookReview = null;
+  reviewButton.hidden = true;
+  reviewDialog.close();
+  reviewFrame.removeAttribute("src");
+  if (simulation) {
+    previous = [];
+    pendingClarification = "";
+  }
+  simulation = null;
+  workbookInput.value = "";
+  workbookChip.hidden = true;
+  workbookStatus.replaceChildren();
+}
+
+async function attachWorkbook() {
   const file = workbookInput.files[0];
-  if (!file) return;
-  resetWorkbook();
+  if (!file || current) return;
+  clearWorkbook();
+  workbookChip.hidden = false;
+  const format = file.name.toLowerCase().match(/\.(xlsx|csv)$/)?.[1];
+  if (!format) {
+    workbookChip.dataset.state = "error";
+    workbookStatus.textContent = "الملفات المدعومة Excel بصيغة ‎.xlsx‎ وCSV بصيغة ‎.csv‎.";
+    enableSend();
+    return;
+  }
+
   const request = new AbortController();
   workbookRequest = request;
   enableSend();
-  clearWorkbook.hidden = false;
-  workbookStatus.textContent = "بقرأ شيتات الكاش والقوائم…";
+  workbookChip.dataset.state = "loading";
+  workbookStatus.textContent = "بقرأ الملف…";
   try {
-    const response = await fetch("/api/simulation/workbook", {
-      method: "POST", body: file, signal: request.signal,
-      headers: {"Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
+    const query = new URLSearchParams({format, filename: file.name});
+    const response = await fetch("/api/simulation/workbook?" + query, {
+      method: "POST",
+      body: file,
+      headers: {"Content-Type": workbookTypes[format]},
+      signal: request.signal,
     });
     const result = await response.json();
     if (workbookRequest !== request) return;
-    if (!response.ok) throw new Error(result.detail || "ملف Excel ما اتقرأش.");
-    simulation = result.simulation;
-    workbookStatus.textContent = `ملف المحاكاة جاهز • ${file.name}`;
-  } catch (error) {
-    if (workbookRequest === request) {
-      workbookStatus.textContent = error instanceof TypeError ? "تعذّر تحميل الملف." : error.message;
-      clearWorkbook.hidden = true;
+    if (!response.ok) throw new Error(result.detail || "الملف ما اتقراش.");
+    if (result.review) {
+      workbookReview = {number: ++reviewNumber, name: file.name, data: result.review, simulation: result.simulation};
+      workbookChip.dataset.state = "review";
+      workbookStatus.replaceChildren("مستني مراجعة البنود · ", element("bdi", file.name));
+      reviewButton.hidden = false;
+      openWorkbookReview();
+    } else {
+      readyWorkbook(file.name, result.simulation);
     }
+  } catch (error) {
+    if (workbookRequest !== request) return;
+    workbookChip.dataset.state = "error";
+    workbookStatus.textContent = error instanceof TypeError ? "الاتصال بالسيرفر اتقطع. جرّب تاني." : error.message;
   } finally {
     if (workbookRequest === request) {
       workbookRequest = null;
       enableSend();
     }
   }
+}
+
+function openWorkbookReview() {
+  if (!workbookReview || reviewDialog.open) return;
+  if (!reviewFrame.hasAttribute("src")) reviewFrame.src = "/financial-import/?finchat";
+  reviewDialog.showModal();
+}
+
+reviewButton.addEventListener("click", openWorkbookReview);
+reviewFrame.addEventListener("load", () => {
+  if (workbookReview && reviewFrame.hasAttribute("src")) {
+    reviewFrame.contentWindow.postMessage({type: "finchat-workbook-review", number: workbookReview.number,
+                                           review: workbookReview.data}, location.origin);
+  }
+});
+window.addEventListener("message", (event) => {
+  const result = event.data;
+  if (event.origin !== location.origin || event.source !== reviewFrame.contentWindow || !workbookReview ||
+      result?.type !== "finchat-workbook-confirmed" || result.number !== workbookReview.number ||
+      !Array.isArray(result.statements)) return;
+  readyWorkbook(workbookReview.name, {...workbookReview.simulation, statements: result.statements});
+  question.focus();
 });
 
 function element(tag, text = "", className = "") {
@@ -190,9 +254,10 @@ function showAnswer(result, placeholder) {
 }
 
 function enableSend() {
-  byId("send").disabled = current !== null || workbookRequest !== null || !question.value.trim();
+  byId("send").disabled = current !== null || workbookRequest !== null || workbookReview !== null || !question.value.trim();
+  workbookAdd.disabled = workbookClear.disabled = current !== null;
   const counter = byId("length");
-  counter.hidden = question.value.length === 0;
+  counter.hidden = question.value.length < question.maxLength - 150;
   counter.textContent = `${question.value.length} / ${question.maxLength}`;
 }
 
@@ -231,7 +296,7 @@ async function readChatResponse(response, onSearch) {
 async function send(event) {
   event.preventDefault();
   const text = question.value.trim();
-  if (!text || current || workbookRequest) return;
+  if (!text || current || workbookRequest || workbookReview) return;
   const request = new AbortController();
   current = request;
   const context = previous.slice(-3);
@@ -276,11 +341,18 @@ async function send(event) {
 }
 
 byId("ask").addEventListener("submit", send);
+workbookAdd.addEventListener("click", () => workbookInput.click());
+workbookInput.addEventListener("change", attachWorkbook);
+workbookClear.addEventListener("click", () => {
+  clearWorkbook();
+  enableSend();
+  workbookAdd.focus();
+});
 question.addEventListener("input", enableSend);
 question.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
-    if (!current && question.value.trim()) byId("ask").requestSubmit();
+    if (!byId("send").disabled) byId("ask").requestSubmit();
   }
 });
 
@@ -295,6 +367,7 @@ document.querySelectorAll(".suggestion").forEach((button) => {
 byId("reset").addEventListener("click", () => {
   current?.abort();
   current = null;
+  clearWorkbook();
   previous = [];
   pendingClarification = "";
   question.value = "";

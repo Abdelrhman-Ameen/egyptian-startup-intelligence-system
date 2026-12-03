@@ -136,6 +136,45 @@ def test_context_discards_clarifications_that_echo_user_requests():
     assert turn.question == current
 
 
+def test_supplied_details_resume_the_request_without_rewriting_the_figures():
+    original = "هل خطة التوسع دي تستاهل حسب أرقام النشاط؟"
+    current = "إجمالي المصاريف الشهرية ٣٨٠ ألف، منهم ٨٠ ألف للتسويق. والسيولة ٦٠٠ ألف."
+    turn = resolve(current, [original], "المصاريف الشهرية والسيولة الحالية كام؟")
+    assert turn.state == "followup" and not turn.clarification
+    assert turn.calculation_input == f"{original}\n{current}"
+    assert turn.context_update([original], "", raw=current)["previous_questions"] == [turn.calculation_input]
+
+
+def test_pending_clarification_does_not_capture_an_independent_question():
+    original = "هل العرض الحالي مناسب؟"
+    pending = "المصاريف الشهرية كام؟"
+    current = "موضوع جديد. احسب مصاريف الفرع لو الإيجار ٢٠ ألف والمرتبات ٤٠ ألف؟"
+
+    class Planner:
+        async def structured(self, *_):
+            return json.dumps({"action": "standalone", "parent": 0, "question": "", "clarification": ""})
+
+    turn = asyncio.run(resolve_turn(Planner(), current, [original], pending, semantic=True))
+    assert turn.state == "standalone" and turn.question == current and not turn.prior
+
+
+def test_complete_dated_question_bypasses_an_unrelated_pending_clarification():
+    question = "كام كان تضخم أسعار المستهلكين السنوي في مصر سنة 2024 حسب البنك الدولي؟"
+    turn = resolve(question, ["أقبل عرض الاستثمار ولا أستنى؟"], "المصاريف الشهرية كام؟")
+    assert turn.state == "standalone" and turn.question == question and not turn.prior
+
+
+def test_context_does_not_repeat_an_already_pending_clarification():
+    pending = "تقصد الفروع المفتوحة دلوقتي ولا كل الفروع؟"
+
+    class Planner:
+        async def structured(self, *_):
+            return json.dumps({"action": "clarify", "parent": 1, "question": "", "clarification": pending})
+
+    turn = asyncio.run(resolve_turn(Planner(), "المفتوحة دلوقتي", ["عدد الفروع كام؟"], pending, semantic=True))
+    assert turn.question == "المفتوحة دلوقتي" and not turn.clarification
+
+
 def test_calculation_goal_keeps_the_financial_input_already_supplied():
     financial_input = "مصروفاتي 10 الاف دولار"
     question = "لو إيرادي 15 ألف دولار يبقى صافي الإيراد بعد المصروفات كام؟"

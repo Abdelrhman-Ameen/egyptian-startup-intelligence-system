@@ -16,12 +16,20 @@ FEATURES = {
 }
 
 
-def features(book: Workbook, requested, *, year=None, basis=None, overrides=None):
+def select_statement(book: Workbook, *, year=None, basis=None, currency=None, month=None, period_end=None):
     rows = [row for row in book.statements if (year is None or row.period_end.year == year)
-            and (basis is None or row.basis == basis)]
+            and (basis is None or row.basis == basis) and (currency is None or row.currency == currency)
+            and (month is None or row.period_end.month == month) and (period_end is None or row.period_end == period_end)]
     if not rows:
         raise ValueError("مفيش قوائم مالية للفترة المطلوبة في الملف.")
     statement = max(rows, key=lambda row: (row.basis == "actual", row.period_end))
+    if len({row.currency for row in rows if (row.period_end, row.basis) == (statement.period_end, statement.basis)}) > 1:
+        raise ValueError("الفترة دي موجودة بأكتر من عملة. حدد عملة القائمة اللي تحب تستخدمها.")
+    return statement
+
+
+def features(book: Workbook, requested, *, year=None, basis=None, currency=None, month=None, period_end=None, overrides=None):
+    statement = select_statement(book, year=year, basis=basis, currency=currency, month=month, period_end=period_end)
     values = {**statement.amounts, **(overrides or {})}
     if "sales" in (overrides or {}) and "total_sales" not in overrides and values.get("total_sales") == statement.amounts.get("sales"):
         values["total_sales"] = values["sales"]

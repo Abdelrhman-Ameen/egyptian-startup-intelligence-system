@@ -950,6 +950,65 @@ def test_expansion_from_users_figures_and_followup(database):
         assert not library.queries
 
 
+def test_cash_runway_and_company_decisions_use_explicit_operands_without_search(database):
+    client, library = chat_client(database, lambda _: pytest.fail("Unexpected generation"))
+    question = ("طب لو شركتي بتدخل 150 ألف جنيه شهريا ومصاريفها 210 آلاف جنيه، ومعايا سيولة 800 ألف جنيه. "
+                "هل وضعي المالي خطر؟ وإيه أفضل قرارات ممكن أخدها عشان الشركة تستمر؟")
+    with client:
+        answer = client.post("/api/chat", json={"question": question}).json()
+        assert answer["route"] == "calculation" and answer["operation"] == "runway"
+        assert answer["status"] == "answered" and not answer["sources"] and not library.queries
+        assert all(value in answer["blocks"][0]["text"] for value in ("60,000 جنيه شهريًا", "13.33 شهر", "تحصّلها"))
+
+
+def test_equity_offer_uses_cost_total_and_keeps_details_across_replies(database):
+    client, library = chat_client(database, lambda _: pytest.fail("Unexpected generation"))
+    original = "الإيراد بيزيد 10% شهريًا. عندي عرض استثمار بـ5 مليون جنيه مقابل 25% من الشركة. أقبل العرض ولا أستنى؟"
+    cash = "السيولة المتاحة حاليًا 600 ألف جنيه."
+    details = ("الإيرادات الشهرية 300 ألف جنيه، وإجمالي المصاريف الشهرية 380 ألف جنيه. "
+               "منها رواتب 200 ألف جنيه، تسويق 80 ألف جنيه، تطوير 60 ألف جنيه، ومصاريف تشغيلية 40 ألف جنيه.")
+    with client:
+        initial = client.post("/api/chat", json={"question": original}).json()
+        assert initial["status"] == "partial" and "السيولة" in initial["context_update"]["pending_clarification"]
+        updated = client.post("/api/chat", json={"question": cash, **initial["context_update"]}).json()
+        assert updated["status"] == "partial" and "السيولة" not in updated["context_update"]["pending_clarification"]
+        answer = client.post("/api/chat", json={"question": details, **updated["context_update"]}).json()
+        assert answer["status"] == "answered" and answer["operation"] == "investment_offer"
+        assert not answer["context_update"]["pending_clarification"] and not answer["sources"] and not library.queries
+        assert all(value in answer["blocks"][0]["text"] for value in ("80,000 جنيه", "7.5 شهر", "20,000,000", "15,000,000"))
+
+
+def test_csv_upload_review_and_statement_what_if_stay_with_file_values(database):
+    client, library = chat_client(database, lambda _: pytest.fail("Unexpected generation"))
+    table = ("period_start,period_end,basis,currency,unit_multiplier,net_profit,sales,total_costs\n"
+             "2025-01-01,2025-12-31,actual,EGP,1000,20,100,80\n").encode()
+    upload = "/api/simulation/workbook"
+    with client:
+        assert client.post(upload, params={"format": "pdf"}, content=b"%PDF", headers={"Content-Type": "application/pdf"}).status_code == 415
+        assert client.post(upload, params={"filename": "statement.json"}, content=b"{}", headers={"Content-Type": "text/csv"}).status_code == 415
+        parsed = client.post(upload, params={"format": "csv", "filename": "income_statement.csv"},
+                             headers={"Content-Type": "text/csv"}, content=table)
+        assert parsed.status_code == 200, parsed.text
+        review = parsed.json()["review"]
+        mappings = {item["id"]: next(s["field"] for s in item["suggestions"] if s["method"] == "exact_alias")
+                    for sheet in review["statements"] for item in sheet["items"]}
+        body = {"analysis": review, "mappings": mappings, "periods": {}, "reviewed": True}
+        confirmed = client.post(upload + "/confirm", json=body)
+        assert confirmed.status_code == 200, confirmed.text
+        assert client.post(upload + "/confirm", json={**body, "reviewed": False}).status_code == 422
+        simulation = {**parsed.json()["simulation"], **confirmed.json()}
+        query = lambda question: client.post("/api/chat", json={"question": question, "simulation": simulation}).json()
+        observed = query("من الملف كام صافي الربح والمبيعات في 2025؟")
+        assert observed["route"] == "statement", observed
+        assert observed["simulation_result"]["amounts"] == {"sales": "100000", "net_profit": "20000"}
+        changed = query("من الملف لو المبيعات زادت 10٪، كام صافي الربح وإجمالي التكاليف في 2025؟")
+        assert changed["route"] == "statement" and changed["simulation_result"]["amounts"] == {
+            "sales": "110000.00", "net_profit": "30000.00", "total_costs": "80000",
+        }, changed
+        assert simulation["statements"][0]["amounts"]["sales"] == "100000"
+        assert not changed["sources"] and not library.queries
+
+
 def test_semantic_calculation_uses_verified_operands_and_bypasses_search(database):
     requests = []
     def provider(request):

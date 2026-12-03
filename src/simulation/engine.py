@@ -212,8 +212,8 @@ def compare(book: Workbook, operations: list[Operation], *, year=None, basis=Non
                     continue
                 if (operation.amount is None) == (operation.percent is None):
                     raise ValueError("حدد تغيير بالمبلغ أو بالنسبة.")
-                if operation.percent is not None and operation.line not in row:
-                    raise ValueError("بند الحساب اللي هتطبق عليه النسبة مش موجود.")
+                if operation.line not in row and (operation.percent is not None or operation.line not in {"capex", "equity_injections"}):
+                    raise ValueError(f"البند {operation.line} مش موجود في جدول الكاش لشهر {month:%Y-%m}.")
                 current = row.get(operation.line, ZERO)
                 delta = operation.amount if operation.amount is not None else current * operation.percent / HUNDRED
                 row[operation.line] = money(current + delta)

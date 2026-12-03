@@ -9,13 +9,17 @@ from typing import Literal
 
 from pydantic import Field
 
-from ..simulation.engine import Adjustment, Exchange, Hire, Installment, Interest, Reschedule, SupplierPrice, compare
-from ..simulation.features import FEATURES, features
-from ..simulation.models import Record, Workbook
+from ..financial_import.mappings import normalize_label
+from ..financial_import.statements import FIELDS
+from ..simulation.engine import Adjustment, Exchange, Hire, Installment, Interest, Reschedule, SupplierPrice, choose_months, compare
+from ..simulation.features import FEATURES, features, select_statement
+from ..simulation.models import Record, Workbook, money
 from .cash_plan import fmt, normalize
 from .generation import GenerationProblem
 from .planner import collect_amounts
-from .simulation_explicit import explicit_request, is_public_only
+from .simulation_explicit import (
+    CHANGE, MONTH, MONTHS, YEAR, explicit_request, is_public_only, requested_metrics, single_value, split_public, time_basis,
+)
 
 
 InvoicePattern = re.compile(r"\b[A-Z][A-Z0-9]*-(?:AR|AP)-[A-Z0-9-]+\b", re.I)
@@ -56,14 +60,20 @@ StatementField = Literal["net_profit", "sales", "total_sales", "total_assets", "
 
 
 class WorkbookRequest(Record):
-    intent: Literal["rag", "simulation", "features", "mixed"]
+    intent: Literal["rag", "simulation", "features", "statement", "mixed"]
     year: int | None = Field(default=None, ge=2000, le=2100)
-    basis: Literal["actual", "forecast"] | None = None
+    basis: Literal["actual", "forecast", "opening"] | None = None
+    currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+    statement_month: int | None = Field(default=None, ge=1, le=12)
+    statement_end: date | None = None
     actions: list[SelectedAction] = Field(default_factory=list, max_length=8)
     floor: int | None = None
     auto_fund: bool = False
     metric_ids: list[Feature] = Field(default_factory=list, max_length=18)
+    statement_fields: list[StatementField] = Field(default_factory=list, max_length=16)
     statement_changes: dict[StatementField, int] = Field(default_factory=dict, max_length=12)
+    statement_rates: dict[StatementField, int] = Field(default_factory=dict, max_length=12)
+    statement_decreases: list[StatementField] = Field(default_factory=list, max_length=12)
     public_question: str = Field(default="", max_length=260)
     clarification: str = Field(default="", max_length=240)
 
@@ -83,6 +93,9 @@ For each action identify its kind, month, quote ID and direction; put every invo
 For a request about named ratios put each requested identifier into metric_ids.
 simulation = compare changes to the uploaded monthly CASH plan or calculate its balance, shortfall or funding.
 features = compute ratios, profit margins, working capital or Polish Attr numbers from the uploaded statements.
+statement = read financial line-item values in the uploaded statements. Put the requested fields in statement_fields.
+For statement and features, use currency only if the user identified the currency of the requested statement.
+Use statement_month or statement_end when the user asks for a specific monthly period or exact closing date.
 mixed = a company simulation plus an independent request to look up public information. In public_question copy
 only the public research sub-question with no financial figures from the company. Public-only questions about
 Egypt, market research, what interest or inflation was published, or general business advice use rag.
@@ -106,7 +119,8 @@ amount. A split must include every leg amount in the invoice's own currency. Do 
 Feature IDs include Attr3 = working capital/assets, Attr4 = current ratio, Attr23 = net margin, Attr46 = quick ratio,
 Attr7 = EBIT/assets, Attr1 = ROA, Attr2 = liabilities/assets. working_capital is the cash amount, not a ratio.
 Use explicit metric_ids when user asks for particular features. Leave it empty only for all features. Preserve
-a negative value from the quotes. Changes to statement values must be the new explicit absolute amounts.
+a negative value from the quotes. For statement changes use statement_changes for replacement amounts and
+statement_rates for percentage quote IDs. List fields that decrease in statement_decreases.
 Examples of action shape: "cut marketing by quote 4 from May" → kind marketing, month 5, value 4,
 unit amount, direction decrease, recurring true. "USD rises 15 percent" → kind fx, unit percent, direction increase.
 Give no extra prose in clarification. Ask a question ending in a question mark only for essential missing input.
@@ -191,7 +205,6 @@ def _quote_refs(question, history):
 
 
 def _simulation_answer(book, plan, quotes):
-    from ..simulation.engine import choose_months
     year = choose_months(book, plan.year, plan.basis)[0].month.year
     operations = [_action(action, quotes, year, book) for action in plan.actions]
     floor = _amount(quotes, plan.floor, needed=False)
@@ -225,11 +238,14 @@ def _simulation_answer(book, plan, quotes):
 
 
 def _feature_answer(book, plan, quotes):
-    changes = {field: _amount(quotes, ref) for field, ref in plan.statement_changes.items()}
-    statement, computed = features(book, plan.metric_ids, year=plan.year, basis=plan.basis, overrides=changes)
-    baseline = features(book, plan.metric_ids, year=plan.year, basis=plan.basis)[1] if changes else {}
-    label = "فعلي" if statement.basis == "actual" else "توقع"
-    lines = [f"القوائم حتى {statement.period_end.isoformat()} ({label})."]
+    scope = {"year": plan.year, "basis": plan.basis, "currency": plan.currency,
+             "month": plan.statement_month, "period_end": plan.statement_end}
+    statement = select_statement(book, **scope)
+    changes = _statement_changes(statement, plan, quotes)
+    statement, computed = features(book, plan.metric_ids, **scope, overrides=changes)
+    baseline = features(book, plan.metric_ids, **scope)[1] if changes else {}
+    label = BASIS_LABELS[statement.basis]
+    lines = [f"القوائم حتى {statement.period_end.isoformat()} ({label}، {statement.currency})."]
     facts = {}
     for key, item in computed.items():
         value = item["value"]
@@ -241,7 +257,148 @@ def _feature_answer(book, plan, quotes):
         lines.append(f"{key} ({item['label']}) = {readable}{suffix}.")
         facts[key] = {**item, "value": str(value) if value is not None else None,
                       "baseline": str(previous) if previous is not None else None}
-    return "\n".join(lines), {"period": statement.period_end.isoformat(), "basis": statement.basis, "features": facts}
+    return "\n".join(lines), {"period": statement.period_end.isoformat(), "basis": statement.basis,
+                              "currency": statement.currency, "features": facts}
+
+
+BASIS_LABELS = {"actual": "فعلي", "forecast": "توقع", "opening": "افتتاحي"}
+FILE_REFERENCE = re.compile(r"ملف|شيت|قوائم|الجدول|اسكيل|اكسل|\b(?:file|workbook|csv|xlsx|statement)\b")
+FILE_OVERVIEW = re.compile(r"ملخص|محتوي|المتاح|summary|overview|what.*contains")
+STATEMENT_CHANGE = re.compile(r"\b(?:لو|افترض|اذا|if|assuming)\b.*(?:بقي|اصبح|يزيد|زاد|زادت|زيد|زود|قلل|نقص|خفض|قلت|انخفض|decrease|increase)")
+STATEMENT_CONDITION = re.compile(r"\b(?:لو|افترض|اذا|if|assuming)\s+(?P<target>[^،,؟?\n]*?)"
+                                 r"(?P<number>\d[\d,.]*\s*(?:مليون|الاف|الف)?\s*(?:%|٪|جنيه|دولار|يورو|usd|egp|eur)?)")
+
+
+def _file_fields(question, labels):
+    words = normalize_label(question)
+    matches = []
+    for field, phrases in labels.items():
+        for phrase in phrases:
+            label = normalize_label(phrase)
+            for match in re.finditer(rf"(?<!\w)و?{re.escape(label)}(?!\w)", words):
+                matches.append((match.start(), match.end(), field))
+    selected = []
+    for start, end, field in sorted(matches, key=lambda m: (m[0], -(m[1] - m[0]))):
+        if not any(start < last_end and last_start < end for last_start, last_end, _ in selected):
+            selected.append((start, end, field))
+    return list(dict.fromkeys(field for _, _, field in selected))
+
+
+STATEMENT_NAMES = {field: tuple(dict.fromkeys((spec.label, *spec.aliases))) for field, spec in FIELDS.items()}
+CASH_NAMES = {
+    "marketing": ("التسويق", "مصاريف التسويق", "marketing"),
+    "payroll": ("الرواتب", "المرتبات", "payroll"),
+    "rent_and_utilities": ("الايجار والمرافق", "الإيجار", "rent and utilities"),
+    "opening_cash": ("رصيد بداية الشهر", "رصيد أول الشهر", "opening cash"),
+    "closing_cash": ("رصيد آخر الشهر", "رصيد نهاية الشهر", "closing cash"),
+    "receipts": ("إجمالي التحصيل", "total receipts", "total inflows"),
+    "payments": ("إجمالي المدفوعات", "total payments", "total outflows"),
+}
+
+
+def _statement_changes(statement, plan, quotes):
+    changes = {field: _amount(quotes, ref, currency=statement.currency) for field, ref in plan.statement_changes.items()}
+    for field, ref in plan.statement_rates.items():
+        if field in changes or field not in statement.amounts:
+            raise ValueError("لازم البند الأصلي يبقى موجود في الملف، وحدد تغيير واحد لكل بند.")
+        rate = _amount(quotes, ref, units=("percent",), currency=statement.currency)
+        if field in plan.statement_decreases:
+            rate = -abs(rate)
+        if rate < -100:
+            raise ValueError("نسبة التخفيض أكبر من 100٪.")
+        changes[field] = money(statement.amounts[field] * (1 + rate / 100))
+    return changes
+
+
+def _statement_answer(book, plan, quotes):
+    statement = select_statement(book, year=plan.year, basis=plan.basis, currency=plan.currency,
+                                 month=plan.statement_month, period_end=plan.statement_end)
+    changes = _statement_changes(statement, plan, quotes)
+    base = statement.amounts
+    values = {**base, **changes}
+    if changes and "net_profit" in plan.statement_fields and "net_profit" not in changes:
+        if changes.keys() - {"sales", "total_sales", "total_costs"} or not changes.keys() <= base.keys() or "net_profit" not in base:
+            raise ValueError("محتاج صافي الربح والقيم الأصلية للبنود المتغيرة، وتغيير واضح في المبيعات أو إجمالي التكاليف.")
+        if {"sales", "total_sales"} <= changes.keys():
+            raise ValueError("حدد بند مبيعات واحد للتغيير عشان الأثر ما يتحسبش مرتين.")
+        values["net_profit"] = money(base["net_profit"] + sum(((-1 if field == "total_costs" else 1)
+                                      * (value - base[field]) for field, value in changes.items()), Decimal(0)))
+    fields = plan.statement_fields or list(values)
+    lines = [f"من القوائم حتى {statement.period_end.isoformat()} ({BASIS_LABELS[statement.basis]}، {statement.currency})."]
+    output = {field: values.get(field) for field in fields}
+    for field, value in output.items():
+        label = FIELDS[field].label if field in FIELDS else field
+        if value is None:
+            lines.append(f"{label}: البند مش موجود في الفترة دي.")
+        elif field in base and value != base[field]:
+            lines.append(f"{label}: {fmt(base[field])} قبل التغيير، {fmt(value)} بعده.")
+        else:
+            lines.append(f"{label}: {fmt(value)}.")
+    if changes:
+        lines.append("الحسبة غيّرت المدخلات المحددة وثبّتت باقي البنود على قيم الملف، بما فيها الضريبة لو مش ضمن التغيير.")
+    return "\n".join(lines), {"period": statement.period_end.isoformat(), "basis": statement.basis, "currency": statement.currency,
+                              "amounts": {field: str(value) if value is not None else None for field, value in output.items()}}
+
+
+def _direct_file_answer(book, question, quotes):
+    text, public = split_public(question)
+    if not FILE_REFERENCE.search(text) or requested_metrics(text):
+        return None
+    year_match = YEAR.search(text)
+    year = int(year_match[0]) if year_match else None
+    basis = "opening" if "افتتاحي" in text else time_basis(text)
+    date_match = re.search(r"\b20\d{2}-\d{2}-\d{2}\b", text)
+    period_end = date.fromisoformat(date_match[0]) if date_match else None
+    currency_match = re.search(r"\b(?:egp|usd|eur|gbp|sar|aed)\b", text, re.I)
+    currency = currency_match[0].upper() if currency_match else None
+    if FILE_OVERVIEW.search(text) and not CHANGE.search(text):
+        periods = sorted({(row.period_end, row.basis, row.currency) for row in book.statements})
+        lines = [f"في الملف {len(book.months)} صف كاش شهري، و{len(book.invoices)} فاتورة، و{len(periods)} فترة قوائم."]
+        lines.extend(f"{day.isoformat()} ({BASIS_LABELS[source]}، {unit})" for day, source, unit in periods)
+        return WorkbookAnswer("statement", "\n".join(lines), public_question=public)
+
+    month_match = re.search(rf"\b({MONTH})\b", text)
+    month = MONTHS[month_match[0]] if month_match else period_end.month if period_end else None
+    cash_fields = _file_fields(text, CASH_NAMES)
+    if month and cash_fields and not CHANGE.search(text):
+        row = next((row for row in choose_months(book, year, basis) if row.month.month == month), None)
+        if row is None:
+            raise ValueError("الشهر ده مش موجود في جدول الكاش للفترة المطلوبة.")
+        report = next(item for item in compare(book, [], year=row.month.year, basis=row.basis).base.rows if item.month == row.month)
+        amounts = {**row.lines, "opening_cash": report.opening, "closing_cash": report.closing,
+                   "receipts": report.receipts, "payments": report.payments}
+        lines = [f"من ملف الكاش لشهر {row.month:%Y-%m} ({BASIS_LABELS[row.basis]})."]
+        lines.extend(f"{CASH_NAMES[field][0]}: {fmt(amounts[field])} جنيه." if field in amounts else
+                     f"{CASH_NAMES[field][0]}: البند مش موجود للشهر ده." for field in cash_fields)
+        return WorkbookAnswer("statement", "\n".join(lines), facts={"month": f"{row.month:%Y-%m}", "basis": row.basis,
+                              "amounts": {key: str(amounts[key]) if key in amounts else None for key in cash_fields}}, public_question=public)
+
+    fields = _file_fields(text, STATEMENT_NAMES)
+    if not fields or re.search(r"\battr\d+|هامش|نسبه|ratio|margin|نسب بولند", text):
+        return None
+    changes, rates, decreases = {}, {}, []
+    if STATEMENT_CHANGE.search(text):
+        condition = STATEMENT_CONDITION.search(text)
+        if not condition or len([q for q in quotes if q["turn"] == 1 and not YEAR.fullmatch(str(q["value"]))]) != 1:
+            return None
+        targets = _file_fields(condition["target"], STATEMENT_NAMES)
+        ref = single_value(condition["number"], quotes)
+        if len(targets) != 1 or ref is None:
+            return None
+        field = targets[0]
+        if quotes[ref - 1]["unit"] == "percent":
+            rates[field] = ref
+            if re.search(r"خفض|قلل|نقص|قلت|انخفض|decreas", condition["target"]):
+                decreases.append(field)
+        elif re.search(r"بقي|بقت|اصبح|اصبحت|تبقي|يوصل|to\s*$", condition["target"]):
+            changes[field] = ref
+        else:
+            return None
+    plan = WorkbookRequest(intent="statement", year=year, basis=basis, currency=currency, statement_fields=fields,
+                           statement_changes=changes, statement_rates=rates, statement_decreases=decreases,
+                           statement_month=month, statement_end=period_end)
+    answer, facts = _statement_answer(book, plan, quotes)
+    return WorkbookAnswer("statement", answer, facts=facts, public_question=public)
 
 
 def _extraction_schema():
@@ -259,24 +416,35 @@ async def answer_from_workbook(generator, question, history, book: Workbook):
     quotes = _quote_refs(question, history)
     context = {"question": question, "previous_questions": history[-2:],
                "quotes": [{**quote, "id": n, "value": str(quote["value"])} for n, quote in enumerate(quotes, 1)],
-               "statement_periods": [[item.period_end.isoformat(), item.basis] for item in book.statements],
+               "statement_periods": [[item.period_end.isoformat(), item.basis, item.currency] for item in book.statements],
                "cash_years": sorted({(item.month.year, item.basis) for item in book.months})}
     try:
         direct = explicit_request(normalized, quotes)
+        if not direct or direct["intent"] != "features":
+            if answer := _direct_file_answer(book, normalized, quotes):
+                return answer
         if direct:
             plan = WorkbookRequest.model_validate(direct)
         else:
             raw = await generator.structured(ROUTER, json.dumps(context, ensure_ascii=False), _extraction_schema())
             plan = WorkbookRequest.model_validate_json(raw)
-    except (GenerationProblem, ValueError):
+    except GenerationProblem:
         return WorkbookAnswer("clarification", limitation="تقصد نحسب من ملف الشركة ولا نبحث عن معلومة عامة؟")
+    except ValueError as exc:
+        return WorkbookAnswer("statement", limitation=str(exc) if re.search(r"[ء-ي]", str(exc)) else
+                              "محتاج تفاصيل أوضح عن البند والفترة في الملف.")
     if plan.intent == "rag":
+        if FILE_REFERENCE.search(normalized):
+            return WorkbookAnswer("statement", limitation="حدد اسم البند أو الفترة اللي تحب تعرفها من الملف.")
         return None
-    route = "features" if plan.intent == "features" else "simulation"
+    route = plan.intent if plan.intent in {"features", "statement"} else "simulation"
     if plan.clarification:
         return WorkbookAnswer(route, limitation=plan.clarification)
     try:
-        text, data = _feature_answer(book, plan, quotes) if route == "features" else _simulation_answer(book, plan, quotes)
+        if route == "statement" and STATEMENT_CHANGE.search(normalized) and not (plan.statement_changes or plan.statement_rates):
+            raise ValueError("حدد البند والمبلغ أو النسبة اللي عايز تغيّرها في القائمة.")
+        handler = {"features": _feature_answer, "statement": _statement_answer, "simulation": _simulation_answer}[route]
+        text, data = handler(book, plan, quotes)
     except (ValueError, IndexError) as exc:
         message = str(exc) if re.search(r"[ء-ي]", str(exc)) else "محتاج أراجع معاك المدخلات عشان أحسب النتيجة."
         return WorkbookAnswer(route, limitation=message)

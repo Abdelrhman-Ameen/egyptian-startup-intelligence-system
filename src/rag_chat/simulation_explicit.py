@@ -85,9 +85,14 @@ def is_public_only(text):
     )
 
 
-def _features(text, quotes):
+def requested_metrics(text):
     requested = [f"Attr{item}" for item in re.findall(r"(?<![A-Za-z0-9])attr\s*(1|2|3|4|7|9|10|23|40|46|51|58|63)\b", text, re.I)]
     requested += [key for key, pattern in METRICS.items() if re.search(pattern, text, re.I)]
+    return list(dict.fromkeys(requested))
+
+
+def _features(text, quotes):
+    requested = requested_metrics(text)
     if not requested and not re.search(r"(?:نسب|ميزات|خصائص).{0,20}(?:بولند|بولندا|poland)|poland.{0,15}(?:features|ratios)", text, re.I):
         return None
     if PUBLIC_OPEN.search(text) and not re.search(r"الملف|ملف|قوائم|شرك", text):
@@ -103,7 +108,7 @@ def _features(text, quotes):
                 changes[field] = ref
     if not changes and re.search(r"\bلو\b.{0,50}\b(?:بقي|اصبح|زيدنا|خفضنا|زودنا)\b", text):
         return None
-    return {"intent": "features", "metric_ids": list(dict.fromkeys(requested)), "statement_changes": changes}
+    return {"intent": "features", "metric_ids": requested, "statement_changes": changes}
 
 
 def _invoice(text, quotes):

@@ -1,3 +1,4 @@
+import asyncio
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -5,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from src.financial_import.readers import read_xlsx
+from src.rag_chat.simulation_route import answer_from_workbook
 from src.simulation.engine import Adjustment, Exchange, Hire, Installment, Interest, Reschedule, SupplierPrice, compare
 from src.simulation.features import features
 from src.simulation.models import money
@@ -63,3 +65,16 @@ def test_feature_overrides_do_not_modify_original_statement(inputs):
     _, changed = features(book, ["Attr23"], year=2025, overrides={"net_profit": Decimal(100_000)})
     assert changed["Attr23"]["value"] == Decimal(100_000) / statement.amounts["sales"]
     assert features(book, ["Attr23"], year=2025)[1]["Attr23"] == snapshot["Attr23"]
+
+
+def test_uploaded_statement_routes_ratio_requests_before_raw_values(inputs):
+    book, _ = inputs
+    result = asyncio.run(answer_from_workbook(None, "من قوائم 2025 الفعلية اطلع رأس المال العامل وغطاء الفائدة EBIT على مصروف الفائدة.", [], book))
+    assert result.route == "features"
+    assert set(result.facts["features"]) == {"working_capital", "interest_coverage"}
+
+    revised = asyncio.run(answer_from_workbook(None, "من القوائم الفعلية 2025 عايز قيمة الـAttr1 لو إجمالي الأصول بقى ٥ مليون جنيه وصافي الربح ثابت.", [], book))
+    assert revised.route == "features"
+    feature = revised.facts["features"]["Attr1"]
+    statement, _ = features(book, ["Attr1"], year=2025, basis="actual")
+    assert Decimal(feature["value"]) == statement.amounts["net_profit"] / Decimal(5_000_000)

@@ -17,19 +17,22 @@ class FinancialField:
 
 
 FIELDS = {
-    "net_profit": FinancialField("Net profit", ("net profit", "net income", "profit for the year", "net profit after tax", "earnings for the year", "صافي الخسارة", "صافي الربح بعد الضريبة", "الأرباح النهائية بعد الضريبة")),
-    "sales": FinancialField("Sales", ("sales", "sales revenue", "turnover from trading", "صافي إيراد النشاط", "إيرادات المبيعات")),
+    "net_profit": FinancialField("Net profit", ("net profit", "net income", "profit for the year", "net profit after tax", "earnings for the year", "صافي الربح", "صافي الخسارة", "صافي الربح بعد الضريبة", "الأرباح النهائية بعد الضريبة")),
+    "sales": FinancialField("Sales", ("sales", "sales revenue", "revenue", "turnover from trading", "المبيعات", "الإيرادات", "صافي إيراد النشاط", "إيرادات المبيعات")),
     "total_sales": FinancialField("Total sales", ("total sales", "aggregate turnover", "المبيعات بالكامل", "اجمالي المبيعات")),
     "total_assets": FinancialField("Total assets", ("total assets", "assets in total", "اجمالي الأصول", "مجموع أصول الشركة")),
-    "total_liabilities": FinancialField("Total liabilities", ("total liabilities", "total obligations", "إجمالي الخصوم", "اجمالي الخصوم")),
-    "current_assets": FinancialField("Current assets", ("current assets", "assets realizable within a year", "short term assets", "أصول قصيرة الأجل")),
-    "short_term_liabilities": FinancialField("Current liabilities", ("short term liabilities", "current liabilities", "obligations due within 12 months", "الالتزامات المتداولة", "الخصوم المتداولة", "الديون والالتزامات المستحقة خلال سنة")),
-    "ebit": FinancialField("EBIT", ("earnings before interest and taxes", "operating earnings excluding interest and tax", "operating profit before interest and tax", "ebit", "الربح قبل الفوائد والضرائب", "ربح التشغيل قبل الفائدة والضريبة")),
-    "equity": FinancialField("Equity", ("equity", "total equity", "shareholders equity", "owners funds", "owners’ funds", "صافي حقوق الملكية", "إجمالي حقوق الملكية", "حقوق المساهمين")),
+    "total_liabilities": FinancialField("Total liabilities", ("total liabilities", "total obligations", "إجمالي الالتزامات", "إجمالي الخصوم", "اجمالي الخصوم")),
+    "current_assets": FinancialField("Current assets", ("current assets", "assets realizable within a year", "short term assets", "الأصول المتداولة", "أصول قصيرة الأجل")),
+    "short_term_liabilities": FinancialField("Current liabilities", ("short term liabilities", "current liabilities", "obligations due within 12 months", "الالتزامات قصيرة الأجل", "الالتزامات المتداولة", "الخصوم المتداولة", "الديون والالتزامات المستحقة خلال سنة")),
+    "ebit": FinancialField("EBIT", ("earnings before interest and taxes", "operating earnings excluding interest and tax", "operating profit before interest and tax", "operating profit before finance costs", "ebit", "الربح قبل الفوائد والضرائب", "ربح التشغيل قبل الفائدة والضريبة")),
+    "equity": FinancialField("Equity", ("equity", "total equity", "shareholders equity", "owners funds", "owners’ funds", "حقوق الملكية", "صافي حقوق الملكية", "إجمالي حقوق الملكية", "حقوق المساهمين")),
     "inventory": FinancialField("Inventory", ("inventory", "inventories", "stock on hand", "مخزون", "بضاعة آخر المدة")),
     "receivables": FinancialField("Receivables", ("receivables", "trade receivables", "accounts receivable", "amounts due from customers", "الذمم المدينة", "مستحقات على العملاء")),
     "total_costs": FinancialField("Total costs", ("total costs", "combined costs", "aggregate costs and expenses", "اجمالي التكاليف", "مجموع التكاليف والمصروفات")),
     "cash_balance": FinancialField("Cash and cash equivalents", ("cash and cash equivalents", "cash balance", "cash and near-cash assets", "closing cash", "رصيد آخر الفترة", "النقدية وما في حكمها")),
+    "cost_of_sales": FinancialField("Cost of sales", ("cost of goods sold", "cogs", "تكلفة المبيعات")),
+    "gross_profit": FinancialField("Gross profit", ("gross income", "مجمل الربح", "إجمالي الربح")),
+    "interest_expense": FinancialField("Interest expense", ("interest costs", "finance costs", "مصروف الفائدة", "مصروف الفوائد")),
 }
 
 # Keep source definitions explicit and keep any uncomputable ratio visible.

@@ -12,11 +12,18 @@ from .statements import FIELDS, RATIOS, accounting_warnings, calculate_features,
 
 
 SCALE_OPTIONS = {1, 1000, 1000000}
+
+
+class NoStatementsFound(ValueError):
+    pass
+
+
 _BASIS_NAMES = {
     "actual": "actual", "actuals": "actual", "reported": "actual", "realized": "actual",
     "forecast": "forecast", "projected": "forecast", "projection": "forecast", "budget": "forecast",
     "opening": "opening", "opening balance": "opening", "beginning": "opening",
-    "closing": "closing", "historical": "historical",
+    "closing": "closing", "historical": "actual", "sample actual": "actual", "base plan": "forecast",
+    "فعلي": "actual", "توقع": "forecast", "تقديري": "forecast", "افتتاحي": "opening",
 }
 _CURRENCIES = {
     "EGP": ("egp", "egyptian pound", "egyptian pounds", "جنيه مصري", "جنيه مصرى"),
@@ -221,7 +228,7 @@ def _title_metadata(rows: list[list], header_index: int) -> dict:
 
 def _statement_type(name: str, rows: list[list], header_index: int | None, filename: str = "") -> str | None:
     normalized = normalize_label(name)
-    if any(word in normalized for word in ("monthly", "schedule", "invoice", "scenario", "operation", "explanation", "notes", "read me", "assumption", "metadata", "cover", "تشغيلي", "شهري", "ملاحظات", "شرح")):
+    if any(word in normalized for word in ("monthly", "schedule", "invoice", "scenario", "operation", "explanation", "notes", "read me", "assumption", "metadata", "cover", "overview", "تشغيلي", "شهري", "ملاحظات", "شرح")):
         return None
     if any(word in normalized for word in ("balance", "position", "مركز مالي")):
         return "balance_sheet"
@@ -398,7 +405,11 @@ def _period_header(value: object) -> dict | None:
     if basis in {"actual", "forecast", "opening", "closing", "historical"}:
         return {"basis": basis}
     end = _date_value(value)
-    return {"period_end": end} if end else None
+    if not end:
+        return None
+    label = normalize_label(value)
+    basis = next((basis for term, basis in _BASIS_NAMES.items() if re.search(rf"\b{re.escape(term)}$", label)), None)
+    return {"period_end": end, "basis": basis}
 
 
 def _analyze_period_columns(statement: dict, rows: list[list], header_index: int, header: list[str], kinds: dict, title: dict) -> None:
@@ -418,6 +429,8 @@ def _analyze_period_columns(statement: dict, rows: list[list], header_index: int
     for row_index, row in enumerate(rows[header_index + 1:], start=header_index + 1):
         label = _text(_cell(row, label_col))
         kind = _header_kind(label)
+        if not label and all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", _text(_cell(row, col))) for col in period_cols):
+            kind = "end"
         if kind in {"start", "end", "basis", "currency", "scale", "year"}:
             metadata_rows[kind] = row
 
@@ -454,7 +467,7 @@ def _analyze_period_columns(statement: dict, rows: list[list], header_index: int
             _add_item(statement, item_by_label, label, period_by_col[column], _cell(row, column), f"{_column_letter(column)}{row_index + 1}")
 
 
-def analyze_workbook(sheets: list[dict], filename: str) -> dict:
+def analyze_workbook(sheets: list[dict], filename: str, *, encoder=None) -> dict:
     """Return candidate line items and metadata for explicit user review."""
     statements = []
     ignored = []
@@ -491,12 +504,12 @@ def analyze_workbook(sheets: list[dict], filename: str) -> dict:
         statements.append(statement)
 
     labels = [item["label"] for statement in statements for item in statement["items"]]
-    suggestions, model = suggest_mappings(labels)
+    suggestions, model = suggest_mappings(labels, encoder=encoder)
     for statement in statements:
         for item in statement["items"]:
             item["suggestions"] = suggestions.get(item["label"], [])
     if not statements:
-        raise ValueError("No clear income statement, balance sheet, or cash flow statement was found. Check the sheet names and header rows.")
+        raise NoStatementsFound("No clear income statement, balance sheet, or cash flow statement was found. Check the sheet names and header rows.")
     stem = re.sub(r"\.[^.]+$", "", filename)
     stem = re.sub(r"[_ -]+0\d[_ -].*$", "", stem)
     company = re.sub(r"[_-]+", " ", stem).strip()

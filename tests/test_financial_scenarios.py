@@ -126,3 +126,15 @@ def test_relevant_doi_fallback_reports_metadata_without_assuming_results():
     assert draft.status == "partial"
     assert not publication_reference(request.replace("مصرية", "أردنية"),
                                      "Jordan dairy delivery transport temperatures", [paper], True)
+
+
+def test_doi_fallback_uses_a_matching_abstract_without_guessing_publication_year():
+    paper = {"title": "Transport Temperatures in Dairy Delivery",
+             "source": "https://doi.org/10.5555/example.2025", "published": None,
+             "text": "A 2024 field trial of delivery temperatures for refrigerated dairy in Egypt."}
+    request = "دور على دراسة مصرية عن درجات الحرارة أثناء نقل الألبان"
+    terms = "Egyptian refrigerated dairy delivery vehicle temperature field trial"
+    draft = publication_reference(request, terms, [paper], True)
+    assert draft.blocks[0].citations == [1]
+    assert all(year not in draft.blocks[0].text for year in ("2024", "2025"))
+    assert not publication_reference(f"{request} منشورة عام 2025", terms, [paper], True)

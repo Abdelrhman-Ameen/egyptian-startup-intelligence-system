@@ -61,7 +61,7 @@ def _passage_vectors():
 
     model = _embedding_model()
     passages = [
-        "passage: " + _DESCRIPTIONS[field] + " " + " ".join(FIELDS[field].aliases)
+        "passage: " + _DESCRIPTIONS.get(field, FIELDS[field].label) + " " + " ".join(FIELDS[field].aliases)
         for field in FIELDS
     ]
     vectors = model.encode(passages, normalize_embeddings=True, convert_to_numpy=True)
@@ -77,24 +77,27 @@ def model_status() -> dict:
     return {"id": MODEL_ID, "available": True, "method": "multilingual_e5_small"}
 
 
-def suggest_mappings(labels: list[str], limit: int = 3) -> tuple[dict[str, list[dict]], dict]:
+def suggest_mappings(labels: list[str], limit: int = 3, *, encoder=None) -> tuple[dict[str, list[dict]], dict]:
     """Suggest fields without confirming or applying any mapping."""
     unique = list(dict.fromkeys(label.strip() for label in labels if label.strip()))
     model = None
     passages = None
     model_error = False
     try:
-        model = _embedding_model()
-        if model is None:
-            raise RuntimeError("embedding model unavailable")
-        passages = _passage_vectors()
         import numpy as np
-
-        queries = model.encode(
-            ["query: " + label for label in unique],
-            normalize_embeddings=True,
-            convert_to_numpy=True,
-        )
+        if not unique:
+            return {}, {"id": MODEL_ID, "available": False, "method": "no_items"}
+        if encoder is not None:
+            passages = encoder.encode([_DESCRIPTIONS.get(field, spec.label) + " " + " ".join(spec.aliases)
+                                       for field, spec in FIELDS.items()])
+            queries = np.concatenate([encoder.encode(unique[start:start + 32], query=True)
+                                      for start in range(0, len(unique), 32)])
+        else:
+            model = _embedding_model()
+            if model is None:
+                raise RuntimeError("embedding model unavailable")
+            passages = _passage_vectors()
+            queries = model.encode(["query: " + label for label in unique], normalize_embeddings=True, convert_to_numpy=True)
         similarities = np.asarray(queries) @ passages.T
     except Exception:
         model_error = True
