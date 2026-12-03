@@ -23,6 +23,8 @@ Open [the local chat](http://127.0.0.1:8000/). Add `--port 8001` to the serve co
 
 ## What happens to a question
 
+The paperclip accepts Excel (`.xlsx`) and CSV financial files. When FinChat asks for a review, confirm the mapped fields and period details before asking about the file. Python reads the reviewed values locally for line-item questions, ratios and cash scenarios. See [financial file formats and examples](../simulation/README.md).
+
 The local semantic planner reads the question, recent turns and a numbered list of amounts found verbatim in the input. It selects calculation, research or both. Python validates the operand references and applies the calculation. A computed block uses the user's figures and has no external citation. A mixed answer keeps the computed result and attaches references to the research blocks. Missing, incompatible or ambiguous figures trigger a targeted follow-up.
 
 Focused research covers small shops, food outlets and local services in Egypt. The retail cards in the knowledge base cover demand, location, pricing, inventory, cash, payments, channels, regulation, tax, staffing, customers, food operations and suppliers. Published Egyptian data offers local context. Cross-market operating methods come with their applicability limits. Wider questions still use the general index.

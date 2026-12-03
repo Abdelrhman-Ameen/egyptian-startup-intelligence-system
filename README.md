@@ -8,11 +8,18 @@ The diagram below shows the target architecture. The [project documentation (PDF
 
 The first dataset analysis is in the [Spain Technology Ventures EDA notebook](notebooks/01_spain_technology_ventures_eda.ipynb). It covers 175 companies, missing values, class imbalance, and exploratory model comparisons using 150 known outcomes. The [scripts and setup instructions](scripts/README.md) reproduce the analysis. These results describe a historical Spanish sample; they do not establish prediction accuracy for Egyptian startups.
 
-## Try the cash-flow simulation
+## Run FinChat
 
-Upload one of the synthetic company workbooks in FinChat. Ask what happens when you change spending, an invoice date, the exchange rate, or the cost of a loan. The chat shows how the scenario changes each month’s closing cash and any funding gap. It can also calculate financial ratios from the same workbook.
+Start the local app using the [FinChat setup](src/rag_chat/README.md). In the chat, attach a financial `.xlsx` or `.csv` file, review the mapped values if prompted, then ask about a statement, calculate a ratio, or run a cash-flow scenario. The simulator uses the file as the baseline and applies the requested changes. You can also type figures directly into the chat.
 
-See the [simulation guide](src/simulation/README.md) and [live tests](tests/simulation_live/README.md).
+| Working component | Location |
+| --- | --- |
+| Financial import and normalization | [`src/financial_import`](src/financial_import/) |
+| Cash-flow simulation and statement ratios | [`src/simulation`](src/simulation/) |
+| Chat, routing, and retrieval | [`src/rag_chat`](src/rag_chat/) |
+| Synthetic spreadsheets and live tests | [`data/financial-examples`](data/financial-examples/) and [`tests/simulation_live`](tests/simulation_live/) |
+
+The running app prepares ratios for the planned financial distress model. The architecture below also shows the planned prediction and explanation paths.
 
 ## How it works
 
@@ -103,6 +110,8 @@ The final model choices will depend on the data and evaluation results.
 | `feature/simulation-engine` | What-if scenarios |
 | `feature/explainable-ai` | Prediction explanations |
 | `feature/rag-system` | Document processing, retrieval, and market answers |
+| `financial-excel-import` | Spreadsheet normalization and review |
+| `feature/finchat-integration` | FinChat with retrieval, financial import, and simulation |
 | `feature/egypt-context` | Egyptian economic and sector data |
 | `feature/result-fusion` | Combining model results and retrieved evidence |
 | `feature/llm-interface` | Chat interface and response generation |
@@ -111,10 +120,10 @@ The final model choices will depend on the data and evaluation results.
 Work on the branch for your component, then open a pull request into `develop`. Once the integrated work is ready, merge it into `main`.
 
 ```bash
-git switch feature/rag-system
+git switch feature/finchat-integration
 ```
 
-The local chatbot setup and tests are on the RAG branch.
+The integration branch contains the runnable app and its acceptance suite.
 
 ## Next steps
 

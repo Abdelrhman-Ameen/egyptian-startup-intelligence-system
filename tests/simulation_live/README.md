@@ -2,24 +2,23 @@
 
 The tests upload three synthetic company spreadsheets through FinChat’s workbook endpoint, then send Egyptian Arabic questions through the regular chat endpoint. Each test has an expected route and independently checked output. Questions cover cash calculations, statement ratios, public retrieval, mixed requests, and cases that need clarification.
 
-## Release results
+## Integration acceptance suite
 
-| Set | Correct route | Correct answer |
-| --- | ---: | ---: |
-| One | 10/10 | 10/10 |
-| Two | 10/10 | 10/10 |
-| Three | 10/10 | 10/10 |
-| Four | 10/10 | 10/10 |
+The suite has 50 cases. [run.py](run.py) defines 40 chat cases and their expected routes and answers. [integration.py](integration.py) adds six alternate Excel layouts, a CSV statement what-if, a CSV cash-flow scenario, file rejection checks, and a financing follow-up. Each alternate layout must produce the same source values and scenario totals.
 
-Sets one to three were used to find and verify fixes. Set four was written after those fixes and ran without subsequent code changes. These scores apply to the tested questions. They are not a general accuracy estimate.
+Answer credit requires the right route and all expected amounts, dates, ratios, evidence, or clarifications for the case. The suite exercises public retrieval against the local index. Run `python -m pytest -q` separately for the code-level tests.
 
-Answer credit requires the right route and all expected amounts, dates, ratios, evidence, or clarifications for the case. Missing a requested month or applying the right formula to the wrong set of cash flows fails the answer. The full questions and criteria are in [run.py](run.py).
-
-The Python test suite also passed **147 tests**. Its workbook reconciliation tests compare ending cash, minimum cash, first threshold breach, and the funding gap with **27 expected scenarios** across the three workbooks. The text-only regression checks passed for the split-payment report, related cases with and without the pasted answer table, and an inconsistent installment total. An Edge smoke test verified upload, the calculated response, and workbook removal through the UI.
+The December 3, 2026 run passed 50/50 with local Qwen 3.5 9B and the prepared knowledge base. Three ratio queries failed on the first run because basic statement lookup intercepted them. Giving recognized ratios priority fixed all three. The Python suite passed 186 tests.
 
 ## Reproduce
 
-With FinChat running, run each set from the repository root. Use the port for your local instance.
+With FinChat running and its local knowledge base prepared, run the suite from the repository root. Use the port for your instance. The command exits with a nonzero status when a case fails.
+
+```powershell
+python tests/simulation_live/integration.py --port 8012 --output .local/finchat-acceptance.jsonl
+```
+
+Run one of the original groups on its own to investigate a failure.
 
 ```powershell
 python tests/simulation_live/run.py --port 8012 --set one --output simulation-one.jsonl
