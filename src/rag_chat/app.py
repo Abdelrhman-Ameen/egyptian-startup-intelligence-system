@@ -24,8 +24,11 @@ from scripts.rag_library import COUNTRY_TERMS, connect_readonly
 
 from ..financial_import.readers import ImportProblem, MAX_UPLOAD
 from ..financial_import.app import app as financial_import_app
+from ..prediction import compute_survival_and_growth, predict_distress
+from ..simulation.features import select_statement
 from ..simulation.models import Workbook
 from ..simulation.workbook import prepare_upload, reviewed_statements
+from .dashboard_api import build_dashboard_router
 from .simulation_route import answer_from_workbook
 from .simulation_text import (
     assess_cash_runway, assess_investment_offer, extend_cash_impact, resume_cash_impact, simulate_cash_impact,
@@ -62,6 +65,15 @@ CHAT_DEADLINE = 45
 CHAT_EVENTS = "application/x-ndjson"
 FOLLOWUP = re.compile(r"^\s*(?:طب\s|طيب\s|وبالنسبه|وبالنسبة|وإيه|وايه|وده\s|أقصد|اقصد|قصدي|يعني قصدي|i mean\b|to clarify\b|what about|and what)", re.I)
 YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
+RISK_QUERY = re.compile(
+    r"(?:مخاطر|الخطر|احتمال\s+(?:ال)?إفلاس|تعثر|حلل\s+شركت|تحليل\s+الشرك|تقييم\s+المخاطر|shap|"
+    r"bankruptcy|distress|risk\s*score|explain.*risk|why.*risk|analyze.*(?:startup|company))",
+    re.I,
+)
+MARKET_FUSION_QUERY = re.compile(
+    r"(?:سوق|السوق|قطاع|القطاع|قارن|مقارن|اقتصاد|تضخم|فائدة|مصر|market|sector|compare|economy|macro)",
+    re.I,
+)
 ERRORS = {
     "api_key_missing": (503, "ضيف مفتاح Gemini في الإعدادات المحلية وشغّل السيرفر من جديد."),
     "provider_credentials": (503, "راجع مفتاح Gemini وصلاحية استخدامه."),
@@ -93,6 +105,12 @@ def frontend_page(directory: Path) -> str:
     for asset in sorted(directory.rglob("*")):
         if asset.is_file() and asset != entry:
             version.update(asset.relative_to(directory).as_posix().encode())
+            version.update(asset.read_bytes())
+    shared_web = directory.parent.parent / "financial_import" / "web"
+    for name in ("language.js", "language.css"):
+        asset = shared_web / name
+        if asset.is_file():
+            version.update(f"financial_import/web/{name}".encode())
             version.update(asset.read_bytes())
     return entry.read_text(encoding="utf-8").replace("__ASSET_VERSION__", version.hexdigest()[:16])
 
@@ -245,6 +263,7 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
     api.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     api.mount("/assets", StaticFiles(directory=WEB), name="assets")
     api.mount("/financial-import", financial_import_app, name="financial-import")
+    api.include_router(build_dashboard_router())
 
     @api.middleware("http")
     async def response_headers(request: Request, call_next):
@@ -256,13 +275,18 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             "default-src 'self'; script-src 'self'; style-src 'self'; "
             f"img-src 'self' data:; frame-ancestors {frame_ancestors}; base-uri 'none'; form-action 'self'"
         )
-        if request.url.path == "/" or request.url.path.startswith(("/api/", "/financial-import/")):
+        if request.url.path in {"/", "/dashboard", "/chat", "/simulator", "/market", "/profile"} or request.url.path.startswith(("/api/", "/financial-import/")):
             response.headers["Cache-Control"] = "no-store"
         elif request.url.path.startswith("/assets/"):
             response.headers["Cache-Control"] = "no-cache"
         return response
 
     @api.get("/")
+    @api.get("/dashboard")
+    @api.get("/chat")
+    @api.get("/simulator")
+    @api.get("/market")
+    @api.get("/profile")
     def homepage():
         return HTMLResponse(frontend_page(WEB))
 
@@ -406,7 +430,8 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             answer.headers["X-Request-ID"] = request_id
             return answer
         financial = answer["route"] in {"calculation", "calculation_and_retrieval", "cash_plan",
-                                        "simulation", "features", "statement", "simulation_and_retrieval"}
+                                        "simulation", "features", "statement", "simulation_and_retrieval",
+                                        "prediction", "prediction_and_retrieval"}
         asks = answer["route"] == "clarification" or (financial and answer["limitations"].endswith(("؟", "?")))
         followup = answer["limitations"][:250] if asks else ""
         answer["context_update"] = turn.context_update(previous, followup, raw=(resumed or payload.question) if financial else "")
@@ -456,6 +481,57 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
                 records = list(metric.records)
                 return reply(observation_answer(records, [], arabic), records, "historical_indicator")
         if payload.simulation is not None and not explicit_web:
+            if RISK_QUERY.search(raw_question) and payload.simulation.statements:
+                try:
+                    stmt = select_statement(payload.simulation)
+                except ValueError:
+                    stmt = None
+                if stmt is not None:
+                    pred = await run_in_threadpool(predict_distress, stmt.amounts, top_k=5)
+                    sg = await run_in_threadpool(compute_survival_and_growth, payload.simulation, stmt.amounts)
+                    if pred.get("available"):
+                        top_lines = []
+                        for drv in pred.get("top_drivers", [])[:4]:
+                            arrow = "يرفع الخطر" if drv["direction"] == "increases_risk" else "يقلل الخطر"
+                            top_lines.append(f"• {drv['label_ar'] if arabic else drv['label_en']}: {drv['value']} ({arrow} · SHAP {drv['shap_value']:+.3f})")
+                        surv_txt = (
+                            f"درجة استقرار السيولة: {sg['survival']['score']}/100 ({sg['survival']['status_ar']})"
+                            if sg["survival"]["available"] else "مؤشر السيولة يحتاج جدول كاش شهري"
+                        )
+                        growth_txt = (
+                            f"مؤشر صحة النمو: {sg['growth']['score']}/100 ({sg['growth']['status_ar']})"
+                            if sg["growth"]["available"] else ""
+                        )
+                        if arabic:
+                            summary_text = (
+                                f"تحليل المخاطر (LightGBM): احتمال التعثر المالي خلال سنة {pred['probability_pct']}% "
+                                f"— المستوى: {pred['risk_label_ar']} (عتبة التنبيه {pred['threshold']*100:.0f}%).\n"
+                                f"{surv_txt}." + (f" {growth_txt}." if growth_txt else "") + "\n"
+                                "أهم العوامل المؤثرة (SHAP):\n" + "\n".join(top_lines)
+                            )
+                            limit_note = (
+                                f"تم احتساب {pred['computed_features']} من أصل {pred['total_features']} نسبة مالية من قائمة {stmt.period_end.isoformat()}، "
+                                "واستكمال باقي النسب بوسيط البيانات المرجعية."
+                            )
+                        else:
+                            summary_text = (
+                                f"Distress Risk (LightGBM): {pred['probability_pct']}% ({pred['risk_label_en']}, threshold {pred['threshold']*100:.0f}%).\n"
+                                f"Top SHAP drivers:\n" + "\n".join(top_lines)
+                            )
+                            limit_note = f"Computed {pred['computed_features']}/{pred['total_features']} ratios from {stmt.period_end.isoformat()} statements."
+                        fused = calculated(summary_text, limit_note, "prediction")
+                        fused["prediction_result"] = {"prediction": pred, "survival": sg["survival"], "growth": sg["growth"]}
+                        if MARKET_FUSION_QUERY.search(raw_question):
+                            market_query = "بيئة الأعمال والمخاطر والتمويل للشركات في مصر" if arabic else "Egypt startup business environment and market risks"
+                            public_input = ChatInput(question=market_query, country=payload.country)
+                            public_answer = await answer_turn(request, public_input, ResolvedTurn(market_query, False), [], report_search)
+                            if isinstance(public_answer, dict) and public_answer.get("blocks"):
+                                public_answer["route"] = "prediction_and_retrieval"
+                                public_answer["blocks"] = fused["blocks"] + public_answer["blocks"]
+                                public_answer["prediction_result"] = fused["prediction_result"]
+                                public_answer["limitations"] = " ".join(filter(None, (limit_note, public_answer.get("limitations", ""))))
+                                return public_answer
+                        return fused
             file_question = turn.calculation_input or (turn.question if turn.state == "followup" else raw_question)
             workbook_answer = await answer_from_workbook(request.app.state.planner, file_question, history, payload.simulation)
             if workbook_answer is not None:
