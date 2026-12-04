@@ -12,6 +12,23 @@ let finalData = null;
 let ratioDefinitions = {};
 let requestRun = 0;
 let embeddedReviewNumber = null;
+const t = (ar, en) => window.ESISLocale?.t(ar, en) ?? en;
+const ratioLabels = {
+  "Net profit / total assets": ["صافي الربح / إجمالي الأصول", "Net profit / total assets"],
+  "Total liabilities / total assets": ["إجمالي الالتزامات / إجمالي الأصول", "Total liabilities / total assets"],
+  "Working capital / total assets": ["رأس المال العامل / إجمالي الأصول", "Working capital / total assets"],
+  "Current assets / current liabilities": ["الأصول المتداولة / الالتزامات المتداولة", "Current assets / current liabilities"],
+  "EBIT / total assets": ["EBIT / إجمالي الأصول", "EBIT / total assets"],
+  "Sales / total assets": ["المبيعات / إجمالي الأصول", "Sales / total assets"],
+  "Equity / total assets": ["حقوق الملكية / إجمالي الأصول", "Equity / total assets"],
+  "Net profit / sales": ["صافي الربح / المبيعات", "Net profit / sales"],
+  "(Current assets - inventory - receivables) / current liabilities": ["(الأصول المتداولة - المخزون - الذمم المدينة) / الالتزامات المتداولة", "(Current assets - inventory - receivables) / current liabilities"],
+  "(Current assets - inventory) / current liabilities": ["(الأصول المتداولة - المخزون) / الالتزامات المتداولة", "(Current assets - inventory) / current liabilities"],
+  "Current liabilities / total assets": ["الالتزامات المتداولة / إجمالي الأصول", "Current liabilities / total assets"],
+  "Total costs / total sales": ["إجمالي التكاليف / إجمالي المبيعات", "Total costs / total sales"],
+  "Sales / current liabilities": ["المبيعات / الالتزامات المتداولة", "Sales / current liabilities"],
+};
+
 
 function node(tag, value = "") {
   const element = document.createElement(tag);
@@ -22,6 +39,12 @@ function node(tag, value = "") {
 function status(id, message, error = false) {
   $(id).textContent = message;
   $(id).classList.toggle("error", error);
+}
+
+function localizeWarning(message) {
+  const sheetWarning = /^Sheet '(.+)' was identified as a financial statement, but no readable amounts and periods were found\.$/.exec(message);
+  if (sheetWarning) return t("تم تحديد الورقة " + sheetWarning[1] + " كقائمة مالية، لكن لم تُعثر على مبالغ وفترات قابلة للقراءة.", message);
+  return message;
 }
 
 function safeCell(value) {
@@ -54,17 +77,17 @@ function invalidateResult() {
 
 function typeLabel(type) {
   return {
-    income_statement: "Income statement",
-    balance_sheet: "Balance sheet",
-    cash_flow_statement: "Cash flow statement",
+    income_statement: t("قائمة الدخل", "Income statement"),
+    balance_sheet: t("الميزانية العمومية", "Balance sheet"),
+    cash_flow_statement: t("قائمة التدفقات النقدية", "Cash flow statement"),
   }[type] ?? type;
 }
 
 function layoutLabel(layout) {
   return {
-    periods_as_rows: "Periods in rows",
-    periods_as_columns: "Periods in columns",
-    long: "Long format",
+    periods_as_rows: t("الفترات في صفوف", "Periods in rows"),
+    periods_as_columns: t("الفترات في أعمدة", "Periods in columns"),
+    long: t("تنسيق طولي", "Long format"),
   }[layout] ?? layout;
 }
 
@@ -83,21 +106,21 @@ function renderPeriods() {
       const start = document.createElement("input");
       start.type = "date";
       start.value = period.period_start ?? "";
-      start.setAttribute("aria-label", "Period start for " + statement.sheet);
+      start.setAttribute("aria-label", t("بداية الفترة لـ " + statement.sheet, "Period start for " + statement.sheet));
 
       const end = document.createElement("input");
       end.type = "date";
       end.value = period.period_end ?? "";
       end.required = true;
-      end.setAttribute("aria-label", "Period end for " + statement.sheet);
+      end.setAttribute("aria-label", t("نهاية الفترة لـ " + statement.sheet, "Period end for " + statement.sheet));
 
       const basis = document.createElement("input");
       basis.type = "text";
       basis.value = period.basis ?? "";
-      basis.placeholder = "actual / forecast / opening";
+      basis.placeholder = t("فعلي / متوقع / افتتاحي", "actual / forecast / opening");
       basis.maxLength = 40;
       basis.required = true;
-      basis.setAttribute("aria-label", "Period basis for " + statement.sheet);
+      basis.setAttribute("aria-label", t("أساس الفترة لـ " + statement.sheet, "Period basis for " + statement.sheet));
 
       const currency = document.createElement("input");
       currency.type = "text";
@@ -107,10 +130,10 @@ function renderPeriods() {
       currency.pattern = "[A-Za-z]{3}";
       currency.dir = "ltr";
       currency.required = true;
-      currency.setAttribute("aria-label", "Period currency for " + statement.sheet);
+      currency.setAttribute("aria-label", t("عملة الفترة لـ " + statement.sheet, "Period currency for " + statement.sheet));
       if (currency.dataset.defaulted === "true") {
         currency.className = "assumed-value";
-        currency.title = "Default value — verify against the source file";
+        currency.title = t("قيمة افتراضية — تحقق منها بمقارنتها بالملف المصدر", "Default value — verify against the source file");
       }
 
       const scale = document.createElement("select");
@@ -118,10 +141,10 @@ function renderPeriods() {
       scale.value = period.scale ? String(period.scale) : $("default-scale").value;
       scale.dataset.defaulted = period.scale ? "false" : "true";
       scale.required = true;
-      scale.setAttribute("aria-label", "Unit multiplier for " + statement.sheet);
+      scale.setAttribute("aria-label", t("معامل الوحدة لـ " + statement.sheet, "Unit multiplier for " + statement.sheet));
       if (scale.dataset.defaulted === "true") {
         scale.className = "assumed-value";
-        scale.title = "Default value — verify against the source file";
+        scale.title = t("قيمة افتراضية — تحقق منها بمقارنتها بالملف المصدر", "Default value — verify against the source file");
       }
 
       for (const control of [start, end, basis, currency, scale]) {
@@ -156,14 +179,14 @@ function renderMappings() {
   for (const statement of analysis.statements) {
     const details = document.createElement("details");
     details.open = true;
-    const summary = node("summary", `${statement.source_filename} · ${statement.sheet} — ${typeLabel(statement.statement_type)} (${statement.items.length} items)`);
+    const summary = node("summary", t(statement.source_filename + " · " + statement.sheet + " — " + typeLabel(statement.statement_type) + " (" + statement.items.length + " بند)", statement.source_filename + " · " + statement.sheet + " — " + typeLabel(statement.statement_type) + " (" + statement.items.length + " items)"));
     details.append(summary);
     const scroll = node("div");
     scroll.className = "scroll mapping-scroll";
     const table = node("table");
     const thead = node("thead");
     const headings = node("tr");
-    for (const label of ["Source line item", "Values and periods", "Model suggestion", "Standardized item"]) headings.append(node("th", label));
+    for (const label of [t("البند في الملف المصدر", "Source line item"), t("القيم والفترات", "Values and periods"), t("اقتراح النموذج", "Model suggestion"), t("البند الموحد", "Standardized item")]) headings.append(node("th", label));
     thead.append(headings);
     table.append(thead);
     const body = node("tbody");
@@ -171,7 +194,7 @@ function renderMappings() {
       const row = node("tr");
       row.append(node("td", item.label));
       const valuesCell = node("td", String(item.values.length));
-      const samples = item.values.slice(0, 3).map((value) => `${value.amount ?? "Formula value unavailable"} (${value.source_cell})`).join(", ");
+      const samples = item.values.slice(0, 3).map((value) => `${value.amount ?? t("القيمة الحسابية غير متاحة", "Formula value unavailable")} (${value.source_cell})`).join(", ");
       if (samples) valuesCell.append(node("small", samples));
       row.append(valuesCell);
       const suggestions = item.suggestions ?? [];
@@ -179,16 +202,16 @@ function renderMappings() {
       if (suggestions.length) {
         const first = suggestions[0];
         const score = `${Math.round(first.score * 100)}%`;
-        const method = first.method === "exact_alias" ? "Exact name match" : first.method === "embedding" ? "multilingual-e5-small" : "Text similarity";
+        const method = first.method === "exact_alias" ? t("مطابقة اسم دقيقة", "Exact name match") : first.method === "embedding" ? "multilingual-e5-small" : t("تشابه نصي", "Text similarity");
         suggestionCell.append(node("span", `${fields[first.field]?.label ?? first.field} · ${score}`), node("small", method));
       } else {
-        suggestionCell.textContent = "No clear suggestion. Choose an item manually or skip this line.";
+        suggestionCell.textContent = t("لا يوجد اقتراح واضح. اختر بندًا يدويًا أو تخط هذا السطر.", "No clear suggestion. Choose an item manually or skip this line.");
       }
       row.append(suggestionCell);
 
       const selector = document.createElement("select");
-      selector.setAttribute("aria-label", "Map " + item.label);
-      choice(selector, [["", "Skip item"], ...Object.entries(fields).map(([key, spec]) => [key, spec.label])]);
+      selector.setAttribute("aria-label", t("اربط " + item.label, "Map " + item.label));
+      choice(selector, [["", t("تخط البند", "Skip item")], ...Object.entries(fields).map(([key, spec]) => [key, spec.label])]);
       const exact = suggestions.filter((candidate) => candidate.method === "exact_alias");
       if (exact.length === 1) selector.value = exact[0].field;
       selector.addEventListener("change", invalidateResult);
@@ -209,16 +232,16 @@ function renderReview() {
   $("review").hidden = false;
   const periodsCount = analysis.statements.reduce((total, item) => total + item.periods.length, 0);
   const lineCount = analysis.statements.reduce((total, item) => total + item.items.length, 0);
-  $("analysis-summary").textContent = `Analyzed ${analysis.files.length} files, detected ${analysis.statements.length} financial statements and ${periodsCount} statement-period entries, and found ${lineCount} line items for review.`;
+  $("analysis-summary").textContent = t("تم تحليل " + analysis.files.length + " ملفات، واكتشاف " + analysis.statements.length + " قوائم مالية و" + periodsCount + " فترات، وتحديد " + lineCount + " بندًا للمراجعة.", "Analyzed " + analysis.files.length + " files, detected " + analysis.statements.length + " financial statements and " + periodsCount + " statement-period entries, and found " + lineCount + " line items for review.");
   $("company-name").value = analysis.company ?? "";
   const models = analysis.models;
   const e5Available = models.length > 0 && models.every((model) => model.available);
   status("model-status", e5Available
-    ? "Mapping suggestions use multilingual-e5-small locally. Review each suggestion before confirming."
-    : "multilingual-e5-small is unavailable in this environment. Known-name matches and text-similarity suggestions are shown; you can also map items manually.");
-  $("analysis-warnings").textContent = analysis.warnings.join(" ");
+    ? t("اقتراحات الربط تستخدم multilingual-e5-small محليًا. راجع كل اقتراح قبل الاعتماد.", "Mapping suggestions use multilingual-e5-small locally. Review each suggestion before confirming.")
+    : t("موديل multilingual-e5-small غير متاح في هذه البيئة. تظهر المطابقات المعروفة واقتراحات التشابه النصي، ويمكنك ربط البنود يدويًا.", "multilingual-e5-small is unavailable in this environment. Known-name matches and text-similarity suggestions are shown; you can also map items manually."));
+  $("analysis-warnings").textContent = analysis.warnings.map(localizeWarning).join(" ");
   $("ignored-details").hidden = !analysis.ignored_sheets.length;
-  $("ignored-summary").textContent = `Ignored non-financial sheets (${analysis.ignored_sheets.length})`;
+  $("ignored-summary").textContent = t("تم تجاهل أوراق غير مالية (" + analysis.ignored_sheets.length + ")", "Ignored non-financial sheets (" + analysis.ignored_sheets.length + ")");
   $("ignored-sheets").textContent = analysis.ignored_sheets.join(" · ");
   renderPeriods();
   renderMappings();
@@ -238,19 +261,19 @@ $("upload-form").addEventListener("submit", async (event) => {
   const files = Array.from($("file").files);
   if (!files.length) return;
   if (files.length > maxBatchFiles) {
-    status("upload-status", `Upload no more than ${maxBatchFiles} files in one batch.`, true);
+    status("upload-status", t("ارفع " + maxBatchFiles + " ملفات أو أقل في الدفعة الواحدة.", "Upload no more than " + maxBatchFiles + " files in one batch."), true);
     return;
   }
   const invalid = files.find((file) => !/\.(xlsx|csv)$/i.test(file.name) || file.size > 2 * 1024 * 1024);
   if (invalid) {
-    status("upload-status", `The file ${invalid.name} must be XLSX or CSV and no larger than 2 MB.`, true);
+    status("upload-status", t("يجب أن يكون الملف " + invalid.name + " بصيغة XLSX أو CSV وألا يتجاوز 2 ميجابايت.", "The file " + invalid.name + " must be XLSX or CSV and no larger than 2 MB."), true);
     return;
   }
   const run = ++requestRun;
   $("preview-button").disabled = true;
   $("review").hidden = true;
   $("results").hidden = true;
-  status("upload-status", `Analyzing ${files.length} files...`);
+  status("upload-status", t("جارٍ تحليل " + files.length + " ملفات...", "Analyzing " + files.length + " files..."));
   try {
     if (!Object.keys(fields).length) fields = await request("/fields");
     const statements = [];
@@ -264,7 +287,7 @@ $("upload-form").addEventListener("submit", async (event) => {
       const format = file.name.split(".").at(-1).toLowerCase();
       const query = new URLSearchParams({format, filename: file.name});
       if (format === "csv" && $("separator").value) query.set("separator", $("separator").value);
-      status("upload-status", `Analyzing file ${index + 1} of ${files.length}: ${file.name}`);
+      status("upload-status", t("جارٍ تحليل الملف " + (index + 1) + " من " + files.length + ": " + file.name, "Analyzing file " + (index + 1) + " of " + files.length + ": " + file.name));
       const result = await request("/prepare?" + query, {
         method: "POST", headers: {"Content-Type": "application/octet-stream"}, body: file,
       });
@@ -289,9 +312,9 @@ $("upload-form").addEventListener("submit", async (event) => {
     };
     renderReview();
     if (companies.size > 1) {
-      status("analysis-warnings", `The files appear to contain different company names (${[...companies].join(", ")}). Enter one company name only if all files belong to the same company; otherwise analyze each company separately.`, true);
+      status("analysis-warnings", t("يبدو أن الملفات تحتوي على أسماء شركات مختلفة (" + [...companies].join(", ") + "). أدخل اسمًا موحدًا فقط إذا كانت الملفات تخص الشركة نفسها؛ وإلا فحلل كل شركة على حدة.", "The files appear to contain different company names (" + [...companies].join(", ") + "). Enter one company name only if all files belong to the same company; otherwise analyze each company separately."), true);
     }
-    status("upload-status", "Analysis complete. Review periods and mappings, then confirm the result.");
+    status("upload-status", t("اكتمل التحليل. راجع الفترات والربط ثم اعتمد النتيجة.", "Analysis complete. Review periods and mappings, then confirm the result."));
   } catch (error) {
     if (run === requestRun) status("upload-status", error.message, true);
   } finally {
@@ -307,18 +330,18 @@ $("apply-defaults").addEventListener("click", () => {
       period.currency.value = currency;
       period.currency.dataset.defaulted = "true";
       period.currency.classList.add("assumed-value");
-      period.currency.title = "Default value — verify against the source file";
+      period.currency.title = t("قيمة افتراضية — تحقق منها بمقارنتها بالملف المصدر", "Default value — verify against the source file");
     }
     if (!period.scale.value || period.scale.dataset.defaulted === "true") {
       period.scale.value = scale;
       period.scale.dataset.defaulted = "true";
       period.scale.classList.add("assumed-value");
-      period.scale.title = "Default value — verify against the source file";
+      period.scale.title = t("قيمة افتراضية — تحقق منها بمقارنتها بالملف المصدر", "Default value — verify against the source file");
     }
   }
   $("reviewed").checked = false;
   invalidateResult();
-  status("confirm-status", "Undetected currency and unit values were updated from the defaults. Verify them before confirming.");
+  status("confirm-status", t("تم تحديث العملات والوحدات غير المكتشفة بالقيم الافتراضية. تحقق منها قبل الاعتماد.", "Undetected currency and unit values were updated from the defaults. Verify them before confirming."));
 });
 
 $("company-name").addEventListener("input", invalidateResult);
@@ -332,9 +355,7 @@ function renderDataframe(result) {
   const head = node("tr");
   const ratioKeys = new Set(Object.keys(ratioDefinitions));
   for (const column of columns) {
-    const label = ratioKeys.has(column)
-      ? `${column} · ${ratioDefinitions[column]}`
-      : fields[column]?.label ?? ({period_start: "Period start", period_end: "Period end", basis: "Basis", currency: "Currency", unit_scale: "Output unit", source_statements: "Source statements", source_scale_multipliers: "Source unit multipliers", missing_inputs: "Missing ratios and inputs", warnings: "Warnings", company: "Company"}[column] ?? column);
+    const label = ratioKeys.has(column) ? column + " · " + t(...(ratioLabels[ratioDefinitions[column]] ?? [ratioDefinitions[column], ratioDefinitions[column]])) : (fields[column]?.label ?? column);
     head.append(node("th", label));
   }
   $("result-head").replaceChildren(head);
@@ -347,10 +368,10 @@ function renderDataframe(result) {
         value = Object.entries(value).map(([ratio, issue]) => {
           const missing = (issue.fields ?? []).map((field) => fields[field]?.label ?? field);
           const parts = [];
-          if (missing.length) parts.push("Missing: " + missing.join(", "));
-          if (issue.zero_denominator) parts.push("Zero denominator: " + (fields[issue.zero_denominator]?.label ?? issue.zero_denominator));
-          if (issue.period_alignment) parts.push("Periods do not align");
-          return `${ratio}: ${parts.join("; ")}`;
+          if (missing.length) parts.push(t("بنود ناقصة: " + missing.join(", "), "Missing: " + missing.join(", ")));
+          if (issue.zero_denominator) parts.push(t("مقام يساوي صفرًا: " + (fields[issue.zero_denominator]?.label ?? issue.zero_denominator), "Zero denominator: " + (fields[issue.zero_denominator]?.label ?? issue.zero_denominator)));
+          if (issue.period_alignment) parts.push(t("الفترات غير متطابقة", "Periods do not align"));
+          return ratio + ": " + parts.join("; ");
         }).join(" | ");
       } else if (column === "warnings" && Array.isArray(value)) {
         value = value.join(" | ");
@@ -366,7 +387,7 @@ function renderDataframe(result) {
   $("result-body").replaceWith(body);
   body.id = "result-body";
   $("results").hidden = false;
-  $("result-summary").textContent = `Created ${finalData.data.length} rows and ${columns.length} columns, including standardized financial items, all 13 Poland ratios, and explanations for ratios that could not be calculated.`;
+  $("result-summary").textContent = t("تم إنشاء " + finalData.data.length + " صفًا و" + columns.length + " عمودًا، تشمل البنود المالية الموحدة ونسب بولندا الـ13 وتوضيحات النسب التي تعذر حسابها.", "Created " + finalData.data.length + " rows and " + columns.length + " columns, including standardized financial items, all 13 Poland ratios, and explanations for ratios that could not be calculated.");
 }
 
 $("confirm-button").addEventListener("click", async () => {
@@ -374,13 +395,13 @@ $("confirm-button").addEventListener("click", async () => {
   $("results").hidden = true;
   if (!analysis) return;
   if (!$("reviewed").checked) {
-    status("confirm-status", "Review the data and check the confirmation box before generating the dataset.", true);
+    status("confirm-status", t("راجع البيانات وحدد مربع التأكيد قبل إنشاء مجموعة البيانات.", "Review the data and check the confirmation box before generating the dataset."), true);
     return;
   }
   const periodPayload = {};
   for (const item of periodControls) {
     if (!item.end.value || !item.basis.value.trim() || !/^[A-Za-z]{3}$/.test(item.currency.value.trim()) || !item.scale.value) {
-      status("confirm-status", "Complete the period end date, basis, currency, and unit multiplier for every entry.", true);
+      status("confirm-status", t("أكمل تاريخ نهاية الفترة والأساس والعملة ومعامل الوحدة لكل سجل.", "Complete the period end date, basis, currency, and unit multiplier for every entry."), true);
       return;
     }
     periodPayload[item.id] = {
@@ -399,7 +420,7 @@ $("confirm-button").addEventListener("click", async () => {
   };
   body.analysis.company = $("company-name").value.trim();
   if (!body.analysis.company) {
-    status("confirm-status", "Enter a company name before standardizing the data.", true);
+    status("confirm-status", t("أدخل اسم الشركة قبل توحيد البيانات.", "Enter a company name before standardizing the data."), true);
     return;
   }
   const button = $("confirm-button");
@@ -428,7 +449,10 @@ $("confirm-button").addEventListener("click", async () => {
       return;
     }
     renderDataframe(result);
-    status("confirm-status", "Standardization is complete. Available ratios have been calculated.");
+    status("confirm-status", t("اكتمل التوحيد وحُسبت النسب المتاحة.", "Standardization is complete. Available ratios have been calculated."));
+    if (window.parent !== window) {
+      window.parent.postMessage({type: "esis-import-dataframe", company: body.analysis.company, result}, location.origin);
+    }
   } catch (error) {
     status("confirm-status", error.message, true);
   } finally {

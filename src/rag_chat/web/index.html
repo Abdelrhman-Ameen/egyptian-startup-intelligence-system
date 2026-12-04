@@ -1,127 +1,688 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>FinChat | ESIS</title>
+  <title>FinVision · FinChat | ESIS</title>
   <link rel="icon" type="image/svg+xml" href="/assets/finchat.svg?v=__ASSET_VERSION__">
   <script src="/assets/theme.js?v=__ASSET_VERSION__"></script>
   <link rel="stylesheet" href="/assets/fonts/plex.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/assets/chat.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="/assets/dashboard.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="/financial-import/financial-import-assets/language.css?v=__ASSET_VERSION__">
+  <script src="/financial-import/financial-import-assets/language.js?v=__ASSET_VERSION__"></script>
   <script src="/assets/chat.js?v=__ASSET_VERSION__" defer></script>
+  <script src="/assets/dashboard.js?v=__ASSET_VERSION__" defer></script>
 </head>
-<body>
-  <header class="top">
-    <div class="top-inner">
-      <a class="brand" href="/">
-        <img class="brand-mark" src="/assets/finchat.svg?v=__ASSET_VERSION__" width="40" height="40" alt="">
-        <span class="brand-name" lang="en" dir="ltr">FinChat</span>
-      </a>
+<body class="app-body">
+  <header class="top app-topbar">
+    <div class="top-inner app-topbar-inner">
+      <div class="brand-cluster">
+        <button type="button" id="nav-drawer-toggle" class="icon-btn mobile-only" aria-label="Menu" aria-expanded="false">☰</button>
+        <a class="brand" href="/" data-nav="dashboard">
+          <img class="brand-mark" src="/assets/finchat.svg?v=__ASSET_VERSION__" width="40" height="40" alt="">
+          <div class="brand-titles">
+            <span class="brand-name" lang="en" dir="ltr">FinVision · FinChat</span>
+            <span class="brand-sub">Egyptian Startup Intelligence System</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="company-ribbon" id="company-ribbon">
+        <span class="company-badge" id="active-company-label">No financial file loaded</span>
+        <div class="company-quick-actions">
+          <button type="button" class="pill-btn" id="global-upload-btn">Upload Excel / CSV</button>
+          <input id="global-upload-input" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+          <select id="sample-picker" class="sample-select" aria-label="Load sample company">
+            <option value="">Load a sample company…</option>
+            <option value="company_a">Company A (stable)</option>
+            <option value="company_b">Company B (cash pressure)</option>
+            <option value="company_c">Company C (elevated risk)</option>
+          </select>
+        </div>
+      </div>
+
       <div class="top-actions">
-        <div class="theme-picker" role="group" aria-label="مظهر الواجهة">
-          <button type="button" data-theme-value="light" aria-label="الوضع الفاتح" aria-pressed="false">
-            <span class="theme-symbol sun" aria-hidden="true">☼</span><span class="theme-label">فاتح</span>
+        <button type="button" id="language-toggle" class="language-toggle" aria-label="Switch language">العربية</button>
+        <p id="availability" class="availability top-status" role="status" data-state="pending">
+          <span id="availability-text">Checking system…</span>
+        </p>
+        <div class="theme-picker" role="group" aria-label="Appearance">
+          <button type="button" data-theme-value="light" aria-label="Light theme" aria-pressed="false">
+            <span class="theme-symbol sun" aria-hidden="true">☼</span><span class="theme-label">Light</span>
           </button>
-          <button type="button" data-theme-value="dark" aria-label="الوضع الداكن" aria-pressed="false">
-            <span class="theme-symbol moon" aria-hidden="true">◐</span><span class="theme-label">داكن</span>
+          <button type="button" data-theme-value="dark" aria-label="Dark theme" aria-pressed="false">
+            <span class="theme-symbol moon" aria-hidden="true">◐</span><span class="theme-label">Dark</span>
           </button>
         </div>
-        <button type="button" id="reset" class="new-chat"><span aria-hidden="true">＋</span> محادثة جديدة</button>
       </div>
     </div>
   </header>
-  <main class="desk">
-    <section class="chat" aria-labelledby="chat-title">
-      <header class="chat-bar">
-        <div class="chat-heading">
-          <h1 id="chat-title">المحادثة</h1>
-          <p id="availability" class="availability" role="status" data-state="pending">
-            <span id="availability-text">بنتأكد إن البحث جاهز…</span>
-          </p>
+
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Main navigation">
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">◈</span>
+          <span class="nav-text">Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="chat">
+          <span class="nav-icon" aria-hidden="true">✦</span>
+          <span class="nav-text">FinChat assistant</span>
+        </button>
+        <button type="button" class="nav-item" data-view="simulator">
+          <span class="nav-icon" aria-hidden="true">⇄</span>
+          <span class="nav-text">Scenario simulator</span>
+        </button>
+        <button type="button" class="nav-item" data-view="import">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span class="nav-text">Financial statements</span>
+        </button>
+        <button type="button" class="nav-item" data-view="market">
+          <span class="nav-icon" aria-hidden="true">◔</span>
+          <span class="nav-text">Market intelligence</span>
+        </button>
+        <button type="button" class="nav-item" data-view="profile">
+          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <span class="nav-text">Company profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card" id="sidebar-summary">
+        <div class="sidebar-card-head">Current assessment</div>
+        <div class="sidebar-metric">
+          <span>Distress risk (ML)</span>
+          <strong id="sidebar-risk-val" dir="ltr">—</strong>
         </div>
-        <button type="button" id="source-toggle" class="source-toggle" aria-controls="sources" aria-expanded="false">المصادر <span id="mobile-source-count" hidden></span></button>
-      </header>
-      <div class="timeline" id="timeline">
-        <section id="welcome" class="welcome">
-          <header class="welcome-head">
-            <h2>إيه القرار اللي بتدرسه؟</h2>
-            <p>اسأل عن السوق المصري أو عن قرار بتفكر فيه. هتلاقي المراجع جنب الرد عشان تقدر تراجعها.</p>
-          </header>
-          <div class="suggestions" aria-label="أسئلة ممكن تبدأ بيها">
-            <button type="button" class="suggestion">
-              <span class="topic expansion">توسّع</span>
-              <span class="suggestion-text">أدرس إيه قبل ما أفتح فرع جديد؟</span>
-              <span class="suggestion-arrow" aria-hidden="true">↖</span>
-            </button>
-            <button type="button" class="suggestion">
-              <span class="topic finance">تمويل</span>
-              <span class="suggestion-text">فيه دراسة مصرية قارنت القرض بالمنحة؟</span>
-              <span class="suggestion-arrow" aria-hidden="true">↖</span>
-            </button>
-            <button type="button" class="suggestion">
-              <span class="topic economy">اقتصاد</span>
-              <span class="suggestion-text">كام كان التضخم السنوي في مصر في 2024؟</span>
-              <span class="suggestion-arrow" aria-hidden="true">↖</span>
-            </button>
-          </div>
-        </section>
-        <div id="messages" aria-live="polite" aria-relevant="additions text"></div>
-      </div>
-      <form id="ask" class="composer">
-        <div class="composer-box">
-          <label for="question" class="sr-only">سؤالك</label>
-          <textarea id="question" rows="1" maxlength="900" dir="auto" placeholder="اكتب سؤالك…" required></textarea>
-          <div id="workbook-chip" class="workbook-chip" hidden>
-            <p id="workbook-status" role="status"></p>
-            <button id="workbook-review-open" type="button" hidden>راجع الملف</button>
-            <button id="workbook-clear" type="button" aria-label="إزالة المرفق">×</button>
-          </div>
-          <div class="composer-actions">
-            <button id="workbook-add" type="button" aria-label="إرفاق ملف Excel أو CSV" title="إرفاق ملف Excel أو CSV">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.5 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l9.2-9.2a3.25 3.25 0 0 1 4.6 4.6l-9.1 9.1a1.5 1.5 0 0 1-2.1-2.1l8.3-8.3"/>
-              </svg>
-            </button>
-            <input id="workbook-input" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
-            <div class="composer-submit">
-              <span id="length" class="input-length" dir="ltr" hidden></span>
-              <button id="send" type="submit">إرسال
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M19 12H5m6-6-6 6 6 6"/>
-                </svg>
-              </button>
-            </div>
-          </div>
+        <div class="sidebar-metric">
+          <span>Liquidity stability</span>
+          <strong id="sidebar-surv-val" dir="ltr">—</strong>
         </div>
-        <div class="composer-note">
-          <span>تقدر تكتب أرقام افتراضية وتجرب قرار.</span>
-          <span class="keys"><kbd>Shift</kbd> + <kbd>Enter</kbd> لسطر جديد</span>
+        <div class="sidebar-metric">
+          <span>Business growth</span>
+          <strong id="sidebar-growth-val" dir="ltr">—</strong>
         </div>
-      </form>
-    </section>
-    <aside id="sources" class="sources" aria-labelledby="sources-title">
-      <header class="sources-head">
-        <h2 id="sources-title"><span class="index-mark" aria-hidden="true"></span> المصادر</h2>
-        <span id="source-count" class="source-count" hidden></span>
-        <button type="button" id="source-close" class="source-close" aria-label="إغلاق المصادر">×</button>
-      </header>
-      <div class="source-content">
-        <div id="empty-sources" class="source-empty">
-          <span class="reference-sheet" aria-hidden="true"><span></span></span>
-          <p>مصادر الإجابة هتظهر هنا.</p>
-          <small>اضغط على رقم الاستشهاد في الرد عشان تشوف المرجع والجزء المستخدم منه.</small>
-        </div>
-        <div id="source-list"></div>
       </div>
     </aside>
-  </main>
+
+    <div class="app-workspace">
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view-dashboard" class="app-view active" aria-labelledby="dash-title">
+        <div class="view-head">
+          <div>
+            <h1 id="dash-title">لوحة التحكم الذكية</h1>
+            <p class="view-subtitle">نظرة موحدة على مخاطر التعثر (LightGBM + SHAP)، التدفق النقدي، استمرارية السيولة، والسياق الاقتصادي المصري.</p>
+          </div>
+          <div class="view-head-actions">
+            <button type="button" class="btn-secondary" data-jump="simulator">جرب سيناريو What-If</button>
+            <button type="button" class="btn-primary" data-jump="chat">اسأل FinChat عن شركتك</button>
+          </div>
+        </div>
+
+        <div id="dash-onboarding" class="onboarding-banner">
+          <div class="onboarding-copy">
+            <h2>ابدأ بتحميل بيانات شركتك أو جرّب شركة جاهزة</h2>
+            <p>ارفع ملف Excel/CSV مالي أو اختر إحدى الشركات التجريبية لعرض توقع المخاطر بالذكاء الاصطناعي وتفسير SHAP وخطة الكاش.</p>
+          </div>
+          <div class="onboarding-visual" aria-hidden="true">
+            <svg viewBox="0 0 360 210" fill="none">
+              <defs>
+                <linearGradient id="home-chart-line" x1="34" y1="164" x2="324" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#65D6C4"/>
+                  <stop offset="1" stop-color="#A7D6FF"/>
+                </linearGradient>
+                <linearGradient id="home-chart-fill" x1="174" y1="38" x2="174" y2="180" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#67D8C4" stop-opacity=".28"/>
+                  <stop offset="1" stop-color="#67D8C4" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <circle class="home-chart-orbit" cx="267" cy="82" r="65"/>
+              <circle class="home-chart-orbit home-chart-orbit-inner" cx="267" cy="82" r="43"/>
+              <path d="M22 172H338M22 128H338M22 84H338M22 40H338" class="home-chart-grid"/>
+              <path d="M23 166C58 161 68 133 98 143C124 152 130 113 160 119C188 125 193 91 222 103C252 116 269 57 294 69C315 78 321 50 338 38V180H23V166Z" fill="url(#home-chart-fill)"/>
+              <path d="M23 166C58 161 68 133 98 143C124 152 130 113 160 119C188 125 193 91 222 103C252 116 269 57 294 69C315 78 321 50 338 38" stroke="url(#home-chart-line)" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="222" cy="103" r="5" fill="#9AF0D9"/>
+              <circle cx="294" cy="69" r="5" fill="#9AF0D9"/>
+              <circle cx="338" cy="38" r="6" fill="#C2E8FF"/>
+              <path d="M47 96V79M59 96V68M71 96V57" class="home-chart-bars"/>
+            </svg>
+          </div>
+          <div class="onboarding-actions">
+            <button type="button" class="btn-primary" data-sample="company_a">تحميل Company A (stable)</button>
+            <button type="button" class="btn-secondary" data-sample="company_b">Company B (cash pressure)</button>
+            <button type="button" class="btn-secondary" data-sample="company_c">Company C (elevated risk)</button>
+            <button type="button" class="btn-ghost" data-jump="profile">أدخل أرقام يدوية</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <article class="kpi-card kpi-risk">
+            <div class="kpi-top">
+              <span class="kpi-label">احتمال التعثر المالي (LightGBM)</span>
+              <span class="kpi-pill" id="kpi-risk-badge">غير محسوب</span>
+            </div>
+            <div class="kpi-gauge-row">
+              <div class="gauge-wrap" id="risk-gauge"></div>
+              <div class="kpi-meta">
+                <strong class="kpi-big" id="kpi-risk-pct" dir="ltr">—</strong>
+                <small id="kpi-risk-sub">عتبة التنبيه: 46%</small>
+              </div>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">استمرارية السيولة (Runway Survival)</span>
+              <span class="kpi-pill" id="kpi-surv-badge">—</span>
+            </div>
+            <strong class="kpi-big" id="kpi-surv-score" dir="ltr">—</strong>
+            <p class="kpi-foot" id="kpi-surv-note" dir="auto">أفق الكاش المتاح وتغطية حد الأمان</p>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">مؤشر صحة النمو (Growth Health)</span>
+              <span class="kpi-pill" id="kpi-growth-badge">—</span>
+            </div>
+            <strong class="kpi-big" id="kpi-growth-score" dir="ltr">—</strong>
+            <p class="kpi-foot" id="kpi-growth-note" dir="auto">الهوامش والعائد وتطور التحصيل</p>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">رصيد الكاش النهائي المتوقع</span>
+              <span class="kpi-pill" id="kpi-cash-badge">—</span>
+            </div>
+            <strong class="kpi-big" id="kpi-cash-end" dir="ltr">—</strong>
+            <p class="kpi-foot" id="kpi-cash-note" dir="auto">صافي التدفقات خلال الخطة</p>
+          </article>
+        </div>
+
+        <div class="dash-charts-grid">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>منحنى التدفق النقدي الشهري</h2>
+                <p>رصيد نهاية كل شهر مقارنة بحد الأمان النقدي</p>
+              </div>
+              <span class="panel-tag" id="cashflow-period-tag">—</span>
+            </div>
+            <div class="chart-box" id="dash-cashflow-chart">
+              <p class="empty-hint">حمّل ملف تدفقات نقدية أو شركة تجريبية لعرض الرسم البياني.</p>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>تفسير الذكاء الاصطناعي (SHAP Drivers)</h2>
+                <p>أكثر النسب المالية تأثيرًا في رفع أو خفض احتمال التعثر</p>
+              </div>
+              <span class="panel-tag" id="shap-coverage-tag">—</span>
+            </div>
+            <div class="shap-box" id="dash-shap-chart">
+              <p class="empty-hint">بمجرد توافر القوائم المالية تظهر هنا عوامل SHAP بالتفصيل.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="dash-bottom-grid">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>المؤشرات والنسب المالية الرئيسية</h2>
+                <p>نسب بولندا الـ 13 ومؤشرات السيولة والربحية المحسوبة من القوائم</p>
+              </div>
+              <span class="panel-tag" id="stmt-period-tag">—</span>
+            </div>
+            <div class="ratios-grid" id="dash-ratios-grid">
+              <p class="empty-hint">لا توجد قوائم مالية محملة بعد.</p>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>ملخص السياق الاقتصادي المصري</h2>
+                <p>أحدث المؤشرات المنشورة من قاعدة المعرفة المحلية</p>
+              </div>
+              <button type="button" class="link-btn" data-jump="market">استعراض الكل ←</button>
+            </div>
+            <div class="econ-mini-list" id="dash-econ-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. FINCHAT VIEW -->
+      <section id="view-chat" class="app-view" aria-labelledby="chat-title">
+        <main class="desk">
+          <section class="chat" aria-labelledby="chat-title">
+            <header class="chat-bar">
+              <div class="chat-heading">
+                <h1 id="chat-title">المساعد الذكي FinChat</h1>
+                <p class="chat-sub-hint">اسأل عن السوق المصري، اطلب تحليل مخاطر شركتك بـ SHAP، أو جرب سيناريوهات الكاش.</p>
+              </div>
+              <div class="chat-bar-actions">
+                <button type="button" id="reset" class="new-chat"><span aria-hidden="true">＋</span> محادثة جديدة</button>
+                <button type="button" id="source-toggle" class="source-toggle" aria-controls="sources" aria-expanded="false">المصادر <span id="mobile-source-count" hidden></span></button>
+              </div>
+            </header>
+            <div class="timeline" id="timeline">
+              <section id="welcome" class="welcome">
+                <header class="welcome-head">
+                  <h2>إيه القرار اللي بتدرسه؟</h2>
+                  <p>اسأل عن السوق المصري أو اطلب تحليل مخاطر شركتك وربطه بالواقع الاقتصادي. المراجع تظهر بوضوح جنب الرد.</p>
+                </header>
+                <div class="suggestions" aria-label="أسئلة ممكن تبدأ بيها">
+                  <button type="button" class="suggestion">
+                    <span class="topic expansion">توسّع</span>
+                    <span class="suggestion-text">أدرس إيه قبل ما أفتح فرع جديد؟</span>
+                    <span class="suggestion-arrow" aria-hidden="true">↖</span>
+                  </button>
+                  <button type="button" class="suggestion">
+                    <span class="topic finance">مخاطر + سوق</span>
+                    <span class="suggestion-text">حلل مخاطر شركتي بـ SHAP وقارنها ببيئة السوق في مصر</span>
+                    <span class="suggestion-arrow" aria-hidden="true">↖</span>
+                  </button>
+                  <button type="button" class="suggestion">
+                    <span class="topic economy">اقتصاد</span>
+                    <span class="suggestion-text">كام كان التضخم السنوي في مصر في 2024؟</span>
+                    <span class="suggestion-arrow" aria-hidden="true">↖</span>
+                  </button>
+                </div>
+              </section>
+              <div id="messages" aria-live="polite" aria-relevant="additions text"></div>
+            </div>
+            <form id="ask" class="composer">
+              <div class="composer-box">
+                <label for="question" class="sr-only">سؤالك</label>
+                <textarea id="question" rows="1" maxlength="900" dir="auto" placeholder="اكتب سؤالك…" required></textarea>
+                <div id="workbook-chip" class="workbook-chip" hidden>
+                  <p id="workbook-status" role="status"></p>
+                  <button id="workbook-review-open" type="button" hidden>راجع الملف</button>
+                  <button id="workbook-clear" type="button" aria-label="إزالة المرفق">×</button>
+                </div>
+                <div class="composer-actions">
+                  <button id="workbook-add" type="button" aria-label="إرفاق ملف Excel أو CSV" title="إرفاق ملف Excel أو CSV">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20.5 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l9.2-9.2a3.25 3.25 0 0 1 4.6 4.6l-9.1 9.1a1.5 1.5 0 0 1-2.1-2.1l8.3-8.3"/>
+                    </svg>
+                  </button>
+                  <input id="workbook-input" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+                  <div class="composer-submit">
+                    <span id="length" class="input-length" dir="ltr" hidden></span>
+                    <button id="send" type="submit">إرسال
+                      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12H5m6-6-6 6 6 6"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="composer-note">
+                <span>تقدر تكتب أرقام افتراضية، أو ترفع ملفك، أو تطلب تحليل مخاطر SHAP.</span>
+                <span class="keys"><kbd>Shift</kbd> + <kbd>Enter</kbd> لسطر جديد</span>
+              </div>
+            </form>
+          </section>
+          <aside id="sources" class="sources" aria-labelledby="sources-title">
+            <header class="sources-head">
+              <h2 id="sources-title"><span class="index-mark" aria-hidden="true"></span> المصادر</h2>
+              <span id="source-count" class="source-count" hidden></span>
+              <button type="button" id="source-close" class="source-close" aria-label="إغلاق المصادر">×</button>
+            </header>
+            <div class="source-content">
+              <div id="empty-sources" class="source-empty">
+                <span class="reference-sheet" aria-hidden="true"><span></span></span>
+                <p>مصادر الإجابة هتظهر هنا.</p>
+                <small>اضغط على رقم الاستشهاد في الرد عشان تشوف المرجع والجزء المستخدم منه.</small>
+              </div>
+              <div id="source-list"></div>
+            </div>
+          </aside>
+        </main>
+      </section>
+
+      <!-- 3. SIMULATOR VIEW -->
+      <section id="view-simulator" class="app-view" aria-labelledby="sim-title">
+        <div class="view-head">
+          <div>
+            <h1 id="sim-title">محاكي السيناريوهات (What-If)</h1>
+            <p class="view-subtitle">ركّب قرارات متعددة (خفض مصاريف، تعيين، تغير دولار، فائدة، جدولة فاتورة) وشوف الأثر الفوري على الكاش والتمويل ومخاطر التعثر.</p>
+          </div>
+          <div class="view-head-actions">
+            <button type="button" class="btn-secondary" id="sim-clear-ops">مسح كل القرارات</button>
+            <button type="button" class="btn-primary" id="sim-run-btn">تشغيل المحاكاة</button>
+          </div>
+        </div>
+
+        <div class="sim-layout">
+          <article class="panel-card sim-controls">
+            <h2>إضافة قرار للسيناريو</h2>
+            <div class="form-grid">
+              <label>
+                <span>نوع القرار</span>
+                <select id="sim-op-kind">
+                  <option value="adjustment">تعديل بند كاش (تسويق/رواتب/مبيعات/إيجار)</option>
+                  <option value="hire">تعيين موظف جديد</option>
+                  <option value="exchange">تغير سعر الصرف (USD/EGP)</option>
+                  <option value="interest">تغير سعر الفائدة (نقاط مئوية)</option>
+                  <option value="supplier_price">تغير أسعار الموردين (%)</option>
+                  <option value="reschedule">إعادة جدولة فاتورة</option>
+                </select>
+              </label>
+
+              <label id="sim-month-wrap">
+                <span>بداية التطبيق (الشهر)</span>
+                <select id="sim-op-month"></select>
+              </label>
+
+              <label id="sim-line-wrap">
+                <span>البند النقدي</span>
+                <select id="sim-op-line">
+                  <option value="marketing">التسويق (Marketing)</option>
+                  <option value="payroll">الرواتب (Payroll)</option>
+                  <option value="local_customer_receipts">تحصيل العملاء المحلي</option>
+                  <option value="rent_and_utilities">الإيجار والمرافق</option>
+                  <option value="local_supplier_payments">مدفوعات الموردين</option>
+                  <option value="other_operating_payments">مصاريف تشغيل أخرى</option>
+                  <option value="capex">إنفاق رأسمالي (CapEx)</option>
+                  <option value="equity_injections">ضخ رأسمال / استثمار</option>
+                </select>
+              </label>
+
+              <label id="sim-mode-wrap">
+                <span>طريقة التعديل</span>
+                <select id="sim-op-mode">
+                  <option value="percent">نسبة مئوية (%)</option>
+                  <option value="amount">مبلغ ثابت (ج.م)</option>
+                </select>
+              </label>
+
+              <label id="sim-value-wrap">
+                <span id="sim-value-label">القيمة (سالب للخفض، موجب للزيادة)</span>
+                <input type="number" id="sim-op-value" step="any" value="-20" dir="ltr">
+              </label>
+
+              <label id="sim-recurring-wrap" class="checkbox-row">
+                <input type="checkbox" id="sim-op-recurring" checked>
+                <span>تطبيق شهري متكرر من شهر البداية</span>
+              </label>
+
+              <label id="sim-exposure-wrap" hidden>
+                <span>تأثير الدولار على</span>
+                <select id="sim-op-exposure">
+                  <option value="both">التحصيل والمدفوعات معًا</option>
+                  <option value="expenses">المدفوعات فقط</option>
+                  <option value="income">التحصيلات فقط</option>
+                </select>
+              </label>
+
+              <label id="sim-equip-wrap" hidden>
+                <span>تكلفة تجهيزات لمرة واحدة (ج.م)</span>
+                <input type="number" id="sim-op-equip" min="0" step="100" value="0" dir="ltr">
+              </label>
+
+              <label id="sim-invoice-wrap" hidden>
+                <span>اختر الفاتورة</span>
+                <select id="sim-op-invoice"></select>
+              </label>
+
+              <label id="sim-invoice-month-wrap" hidden>
+                <span>شهر السداد الجديد</span>
+                <select id="sim-op-invoice-month"></select>
+              </label>
+            </div>
+
+            <div class="sim-add-row">
+              <button type="button" class="btn-secondary" id="sim-add-op-btn">＋ أضف للسيناريو</button>
+              <label class="checkbox-row">
+                <input type="checkbox" id="sim-auto-fund">
+                <span>تطبيق التمويل المقترح تلقائيًا</span>
+              </label>
+            </div>
+
+            <div class="sim-ops-list" id="sim-ops-list">
+              <p class="empty-hint">لم تضف قرارات بعد. أضف قرارًا أو اختر سيناريو سريع:</p>
+            </div>
+
+            <div class="preset-row">
+              <button type="button" class="pill-btn" data-preset="cut-marketing">خفض التسويق 20%</button>
+              <button type="button" class="pill-btn" data-preset="fx-shock">ارتفاع الدولار 15%</button>
+              <button type="button" class="pill-btn" data-preset="hire">تعيين موظف (15 ألف)</button>
+            </div>
+          </article>
+
+          <div class="sim-results">
+            <div class="sim-kpis">
+              <article class="kpi-card">
+                <span class="kpi-label">الكاش النهائي (الأساس ← السيناريو)</span>
+                <strong class="kpi-mid" id="sim-end-cash" dir="ltr">—</strong>
+                <p class="kpi-foot" id="sim-end-delta">—</p>
+              </article>
+              <article class="kpi-card">
+                <span class="kpi-label">التمويل المطلوب لتفادي العجز</span>
+                <strong class="kpi-mid" id="sim-funding-need" dir="ltr">—</strong>
+                <p class="kpi-foot" id="sim-first-below">—</p>
+              </article>
+              <article class="kpi-card">
+                <span class="kpi-label">أثر السيناريو على Distress risk (ML)</span>
+                <strong class="kpi-mid" id="sim-risk-delta" dir="ltr">—</strong>
+                <p class="kpi-foot" id="sim-risk-note">يتطلب قوائم مالية مع جدول الكاش</p>
+              </article>
+            </div>
+
+            <article class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h2>مقارنة مسار الكاش: الأساس مقابل السيناريو</h2>
+                  <p>الخط المتقطع = الخطة الأصلية · الخط المتصل = بعد القرارات</p>
+                </div>
+              </div>
+              <div class="chart-box" id="sim-compare-chart">
+                <p class="empty-hint">حمّل ملف تدفق نقدي واضغط «تشغيل المحاكاة».</p>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-head">
+                <h2>جدول المقارنة الشهرية</h2>
+              </div>
+              <div class="table-wrap" id="sim-table-wrap">
+                <p class="empty-hint">لا توجد بيانات محاكاة بعد.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FINANCIAL IMPORT VIEW -->
+      <section id="view-import" class="app-view" aria-labelledby="import-title">
+        <div class="view-head">
+          <div>
+            <h1 id="import-title">استيراد ومراجعة القوائم المالية</h1>
+            <p class="view-subtitle">تحليل ملفات Excel/CSV ذاتيًا، ربط البنود عربي/إنجليزي، ومزامنة البيانات مباشرة مع الداشبورد وFinChat.</p>
+          </div>
+          <div class="view-head-actions">
+            <a class="btn-secondary" href="/financial-import/api/financial-statements/template.csv" download>تحميل قالب CSV</a>
+          </div>
+        </div>
+        <div class="import-frame-card">
+          <iframe id="standalone-import-frame" title="استيراد القوائم المالية" src="/financial-import/"></iframe>
+        </div>
+      </section>
+
+      <!-- 5. MARKET & ECONOMIC INTEL VIEW -->
+      <section id="view-market" class="app-view" aria-labelledby="market-title">
+        <div class="market-page">
+          <header class="market-hero">
+            <div class="market-hero-copy">
+              <span class="market-kicker">MACRO &amp; MARKET RESEARCH</span>
+              <h1 id="market-title">Egypt Market Intelligence</h1>
+              <p>Explore economic indicators, trusted reports, and open financial references in one searchable library.</p>
+              <div class="market-hero-meta">
+                <span><i aria-hidden="true"></i> Curated public sources</span>
+                <span>Built for Egyptian businesses</span>
+              </div>
+            </div>
+            <div class="market-hero-art" aria-hidden="true">
+              <div class="market-orbit market-orbit-one"></div>
+              <div class="market-orbit market-orbit-two"></div>
+              <svg viewBox="0 0 360 190" role="presentation">
+                <defs>
+                  <linearGradient id="marketLine" x1="0" x2="1">
+                    <stop offset="0" stop-color="#62d6c4"></stop>
+                    <stop offset="1" stop-color="#9ec5ff"></stop>
+                  </linearGradient>
+                </defs>
+                <path class="market-chart-area" d="M12 150 C48 142 56 122 88 132 S128 115 153 108 S199 120 221 85 S268 96 287 55 S326 62 348 25 L348 180 L12 180 Z"></path>
+                <path class="market-chart-line" d="M12 150 C48 142 56 122 88 132 S128 115 153 108 S199 120 221 85 S268 96 287 55 S326 62 348 25"></path>
+                <circle cx="287" cy="55" r="5"></circle>
+                <circle cx="348" cy="25" r="6"></circle>
+              </svg>
+              <span class="market-art-label">EGYPT · INSIGHT</span>
+            </div>
+          </header>
+
+          <div class="market-toolbar">
+            <label class="market-search-wrap" for="market-search">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+              <input type="search" id="market-search" class="market-search" placeholder="Search inflation, interest rates, funding, or an industry…" autocomplete="off">
+              <span class="market-search-hint">Search</span>
+            </label>
+            <div class="market-filter-block">
+              <span class="market-filter-label">Browse sources</span>
+              <div class="filter-pills" role="group" aria-label="Source collection">
+                <button type="button" class="pill-btn active" data-market-cat="all" aria-pressed="true">All sources</button>
+                <button type="button" class="pill-btn" data-market-cat="egypt" aria-pressed="false">Egypt indicators</button>
+                <button type="button" class="pill-btn" data-market-cat="books" aria-pressed="false">Books &amp; open references</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="market-results-head">
+            <div>
+              <span class="market-kicker market-kicker-muted">RESEARCH LIBRARY</span>
+              <h2>Explore the evidence</h2>
+              <p id="market-results-meta" role="status" aria-live="polite">Loading sources…</p>
+            </div>
+            <span class="market-live-badge"><i aria-hidden="true"></i> Public-source catalogue</span>
+          </div>
+
+          <div class="market-grid" id="market-cards-grid" aria-live="polite" aria-busy="true">
+            <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PROFILE & SETTINGS VIEW -->
+      <section id="view-profile" class="app-view" aria-labelledby="profile-title">
+        <div class="view-head">
+          <div>
+            <h1 id="profile-title">بروفايل الشركة وإدخال البيانات السريع</h1>
+            <p class="view-subtitle">حدّد بيانات مشروعك، أو أدخل أرقامك المالية الأساسية مباشرة لتشغيل موديل LightGBM وSHAP فورًا بدون ملف Excel.</p>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <article class="panel-card">
+            <h2>بيانات الشركة الناشئة</h2>
+            <form id="profile-form" class="form-grid">
+              <label>
+                <span>اسم الشركة</span>
+                <input type="text" id="prof-name" value="شركتي الناشئة">
+              </label>
+              <label>
+                <span>القطاع</span>
+                <select id="prof-sector">
+                  <option value="retail_food">تجزئة ومطاعم / أغذية</option>
+                  <option value="fintech">تكنولوجيا مالية (FinTech)</option>
+                  <option value="ecommerce">تجارة إلكترونية</option>
+                  <option value="saas">برمجيات / SaaS</option>
+                  <option value="manufacturing">صناعة وتوريد</option>
+                  <option value="services">خدمات</option>
+                </select>
+              </label>
+              <label>
+                <span>المرحلة</span>
+                <select id="prof-stage">
+                  <option value="idea">فكرة / قبل الإطلاق</option>
+                  <option value="early_revenue" selected>إيرادات مبكرة</option>
+                  <option value="growth">نمو وتوسع</option>
+                </select>
+              </label>
+              <label>
+                <span>عدد الفريق</span>
+                <input type="number" id="prof-team" min="1" value="8" dir="ltr">
+              </label>
+              <label>
+                <span>سنة التأسيس</span>
+                <input type="number" id="prof-year" min="1990" max="2030" value="2024" dir="ltr">
+              </label>
+              <label>
+                <span>التعرض للعملة الأجنبية (USD)</span>
+                <select id="prof-fx">
+                  <option value="low">منخفض</option>
+                  <option value="medium" selected>متوسط</option>
+                  <option value="high">مرتفع (استيراد / تكاليف دولارية)</option>
+                </select>
+              </label>
+              <label>
+                <span>حد الأمان للكاش (اختياري - ج.م)</span>
+                <input type="number" id="prof-floor" min="0" step="1000" placeholder="مثلاً 50000" dir="ltr">
+              </label>
+              <label class="full-span">
+                <span>ملاحظات استراتيجية</span>
+                <textarea id="prof-notes" rows="2" placeholder="مثلاً: خطة فتح فرع جديد أو الاعتماد على موردين محليين…"></textarea>
+              </label>
+              <div class="full-span form-actions">
+                <button type="submit" class="btn-primary">حفظ البروفايل وتحديث اللوحة</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel-card">
+            <h2>إدخال أرقام مالية سريعة (بديل مؤقت لملف Excel)</h2>
+            <p class="panel-desc">تُستخدم عند عدم وجود قائمة مالية مرفوعة لحساب نسب بولندا ومؤشر خطر التعثر فورًا.</p>
+            <form id="manual-fin-form" class="form-grid">
+              <label><span>المبيعات / الإيرادات</span><input type="number" step="any" id="mf-sales" placeholder="1200000" dir="ltr"></label>
+              <label><span>صافي الربح (أو الخسارة بالسالب)</span><input type="number" step="any" id="mf-net_profit" placeholder="140000" dir="ltr"></label>
+              <label><span>مجمل الربح</span><input type="number" step="any" id="mf-gross_profit" placeholder="420000" dir="ltr"></label>
+              <label><span>الربح التشغيلي (EBIT)</span><input type="number" step="any" id="mf-ebit" placeholder="190000" dir="ltr"></label>
+              <label><span>إجمالي الأصول</span><input type="number" step="any" id="mf-total_assets" placeholder="950000" dir="ltr"></label>
+              <label><span>الأصول المتداولة</span><input type="number" step="any" id="mf-current_assets" placeholder="520000" dir="ltr"></label>
+              <label><span>إجمالي الالتزامات</span><input type="number" step="any" id="mf-total_liabilities" placeholder="430000" dir="ltr"></label>
+              <label><span>الالتزامات قصيرة الأجل</span><input type="number" step="any" id="mf-short_term_liabilities" placeholder="260000" dir="ltr"></label>
+              <label><span>حقوق الملكية</span><input type="number" step="any" id="mf-equity" placeholder="520000" dir="ltr"></label>
+              <label><span>النقدية وما في حكمها</span><input type="number" step="any" id="mf-cash_balance" placeholder="180000" dir="ltr"></label>
+              <label><span>المخزون</span><input type="number" step="any" id="mf-inventory" placeholder="120000" dir="ltr"></label>
+              <label><span>الذمم المدينة (العملاء)</span><input type="number" step="any" id="mf-receivables" placeholder="150000" dir="ltr"></label>
+              <label><span>إجمالي التكاليف</span><input type="number" step="any" id="mf-total_costs" placeholder="1020000" dir="ltr"></label>
+              <label><span>مصروف الفائدة</span><input type="number" step="any" id="mf-interest_expense" placeholder="25000" dir="ltr"></label>
+              <div class="full-span form-actions">
+                <button type="submit" class="btn-primary">احسب المخاطر وSHAP الآن</button>
+                <button type="button" class="btn-ghost" id="mf-clear-btn">تفريغ</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel-card full-span" id="system-diagnostics-card">
+            <h2>حالة المحركات وقاعدة المعرفة</h2>
+            <div class="diag-grid" id="diag-grid">
+              <p class="empty-hint">جارٍ التحميل…</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+
   <dialog id="workbook-review-dialog" class="workbook-review-dialog" aria-labelledby="workbook-review-title">
     <header>
-      <h2 id="workbook-review-title">راجع القوائم المالية</h2>
-      <form method="dialog"><button aria-label="إغلاق المراجعة">×</button></form>
+      <h2 id="workbook-review-title">راجع بنود القوائم المالية والفترات</h2>
+      <button type="button" id="workbook-review-close" aria-label="إغلاق المراجعة">×</button>
     </header>
-    <iframe id="workbook-review-frame" title="مراجعة البنود والفترات"></iframe>
+    <iframe id="workbook-review-frame" title="مراجعة بنود القوائم المالية"></iframe>
   </dialog>
 </body>
 </html>

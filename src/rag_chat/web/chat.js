@@ -1,6 +1,7 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
+const t = (ar, en) => window.ESISLocale?.t(ar, en) ?? en;
 const question = byId("question");
 const workbookAdd = byId("workbook-add");
 const workbookInput = byId("workbook-input");
@@ -28,20 +29,24 @@ let simulation = null;
 let workbookReview = null;
 let reviewNumber = 0;
 
-function readyWorkbook(name, book) {
+function readyWorkbook(name, book, {silent = false} = {}) {
   simulation = book;
   workbookReview = null;
   previous = [];
   pendingClarification = "";
   reviewButton.hidden = true;
+  workbookChip.hidden = false;
   workbookChip.dataset.state = "ready";
   workbookStatus.replaceChildren("جاهز للمحاكاة · ", element("bdi", name));
   reviewDialog.close();
   reviewFrame.removeAttribute("src");
   enableSend();
+  if (!silent) {
+    window.dispatchEvent(new CustomEvent("esis:workbook-changed", {detail: {name, simulation: book}}));
+  }
 }
 
-function clearWorkbook() {
+function clearWorkbook({silent = false} = {}) {
   workbookRequest?.abort();
   workbookRequest = null;
   workbookReview = null;
@@ -56,7 +61,16 @@ function clearWorkbook() {
   workbookInput.value = "";
   workbookChip.hidden = true;
   workbookStatus.replaceChildren();
+  if (!silent) {
+    window.dispatchEvent(new CustomEvent("esis:workbook-changed", {detail: {name: "", simulation: null}}));
+  }
 }
+
+window.ESIS_CHAT = {
+  setWorkbook: (name, book) => readyWorkbook(name, book, {silent: true}),
+  clearWorkbook: () => clearWorkbook({silent: true}),
+  getWorkbook: () => simulation,
+};
 
 async function attachWorkbook() {
   const file = workbookInput.files[0];
@@ -228,6 +242,20 @@ function showAnswer(result, placeholder) {
   placeholder.removeAttribute("role");
   placeholder.className = "message answer";
   placeholder.replaceChildren();
+  const routeLabels = {
+    prediction: "تحليل المخاطر ML + SHAP",
+    prediction_and_retrieval: "دمج ML + SHAP + بحث السوق (RAG)",
+    simulation: "محاكاة التدفقات النقدية",
+    simulation_and_retrieval: "دمج المحاكاة + بحث السوق (RAG)",
+    features: "النسب والمؤشرات المالية",
+    statement: "قراءة القوائم المالية",
+    retrieval: "بحث قاعدة المعرفة (RAG)",
+    historical_indicator: "مؤشر اقتصادي مؤرخ",
+    web_search: "بحث ويب موثق",
+  };
+  if (routeLabels[result.route]) {
+    placeholder.append(element("span", routeLabels[result.route], "route-badge"));
+  }
   for (const block of result.blocks) {
     const numbers = new Set(block.citations);
     const text = block.text.replace(/\s*\[\s*(\d+)\s*\]/g, (marker, number) =>
@@ -243,6 +271,16 @@ function showAnswer(result, placeholder) {
       paragraph.append(button);
     }
     placeholder.append(paragraph);
+  }
+  if (result.prediction_result?.prediction?.available) {
+    const p = result.prediction_result.prediction;
+    const s = result.prediction_result.survival;
+    const g = result.prediction_result.growth;
+    const card = element("div", "", "inline-pred-card");
+    card.append(element("span", t("احتمال التعثر: " + p.probability_pct + "% (" + p.risk_label_ar + ")", "Distress risk: " + p.probability_pct + "% (" + (p.risk_label_en || p.risk_label_ar) + ")")));
+    if (s?.available) card.append(element("span", t("السيولة: " + s.score + "/100", "Liquidity: " + s.score + "/100")));
+    if (g?.available) card.append(element("span", t("النمو: " + g.score + "/100", "Growth: " + g.score + "/100")));
+    placeholder.append(card);
   }
   if (result.limitations) {
     const limit = element("p", result.limitations, "limit");
@@ -379,6 +417,8 @@ byId("reset").addEventListener("click", () => {
   question.focus();
 });
 
+byId("workbook-review-close")?.addEventListener("click", () => reviewDialog.close());
+
 enableSend();
 fetch("/api/status")
   .then((response) => {
@@ -386,6 +426,8 @@ fetch("/api/status")
     return response.json();
   })
   .then((status) => {
+    window.ESIS_STATUS = status;
+    window.dispatchEvent(new CustomEvent("esis:status-loaded", {detail: status}));
     const availability = byId("availability");
     const text = byId("availability-text");
     availability.title = status.model;
