@@ -10,10 +10,12 @@
   <link rel="stylesheet" href="/assets/fonts/plex.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/assets/chat.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/assets/dashboard.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="/assets/auth.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/financial-import/financial-import-assets/language.css?v=__ASSET_VERSION__">
   <script src="/financial-import/financial-import-assets/language.js?v=__ASSET_VERSION__"></script>
   <script src="/assets/chat.js?v=__ASSET_VERSION__" defer></script>
   <script src="/assets/dashboard.js?v=__ASSET_VERSION__" defer></script>
+  <script src="/assets/auth.js?v=__ASSET_VERSION__" defer></script>
 </head>
 <body class="app-body">
   <header class="top app-topbar">
@@ -44,6 +46,10 @@
       </div>
 
       <div class="top-actions">
+        <div class="account-box" id="account-box" hidden>
+          <span class="account-name" id="account-name"></span>
+          <button type="button" id="logout-btn" class="account-logout">Log out</button>
+        </div>
         <button type="button" id="language-toggle" class="language-toggle" aria-label="Switch language">العربية</button>
         <p id="availability" class="availability top-status" role="status" data-state="pending">
           <span id="availability-text">Checking system…</span>
@@ -263,6 +269,7 @@
                 <p class="chat-sub-hint">اسأل عن السوق المصري، اطلب تحليل مخاطر شركتك بـ SHAP، أو جرب سيناريوهات الكاش.</p>
               </div>
               <div class="chat-bar-actions">
+                <select id="saved-chats" class="sample-select saved-chats" aria-label="محادثات محفوظة" hidden></select>
                 <button type="button" id="reset" class="new-chat"><span aria-hidden="true">＋</span> محادثة جديدة</button>
                 <button type="button" id="source-toggle" class="source-toggle" aria-controls="sources" aria-expanded="false">المصادر <span id="mobile-source-count" hidden></span></button>
               </div>

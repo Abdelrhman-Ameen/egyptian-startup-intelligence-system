@@ -249,6 +249,13 @@
     ["تم تحديد الورقة ","Sheet '"],[" كقائمة مالية، لكن لم تُعثر على مبالغ وفترات قابلة للقراءة.","' was identified as a financial statement, but no readable amounts and periods were found."],
     ["المصدر المالي الموحد","Standardized financial statements"],["التحليل المالي الموحد","Standardized financial analysis"]
   );
+  pairs.push(
+    ["تسجيل الدخول","Log in"],["تسجيل الخروج","Log out"],["إنشاء حساب","Create account"],
+    ["سجّل الدخول عشان تحفظ بيانات شركتك ومحادثاتك.","Log in to keep your company data and chats."],
+    ["الاسم","Name"],["البريد الإلكتروني","Email"],["كلمة المرور","Password"],["8 حروف على الأقل","At least 8 characters"],
+    ["معندكش حساب؟ اعمل حساب جديد","No account? Create one"],["عندك حساب؟ سجّل الدخول","Have an account? Log in"],
+    ["محادثات محفوظة","Saved chats"],["محادثات محفوظة…","Saved chats…"]
+  );
   pairs.forEach(([first,second])=>{const arabic=/[\u0600-\u06ff]/.test(first),otherArabic=/[\u0600-\u06ff]/.test(second);if(arabic)add(first,second);else if(otherArabic)add(second,first);else add(first,second);});
   function readStoredLanguage() {
     try {
