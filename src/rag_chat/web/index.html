@@ -98,15 +98,15 @@
       <div class="sidebar-card" id="sidebar-summary">
         <div class="sidebar-card-head">Current assessment</div>
         <div class="sidebar-metric">
-          <span>Distress risk (ML)</span>
+          <span>Distress risk</span>
           <strong id="sidebar-risk-val" dir="ltr">—</strong>
         </div>
         <div class="sidebar-metric">
-          <span>Liquidity stability</span>
+          <span>Cash runway</span>
           <strong id="sidebar-surv-val" dir="ltr">—</strong>
         </div>
         <div class="sidebar-metric">
-          <span>Business growth</span>
+          <span>Growth health</span>
           <strong id="sidebar-growth-val" dir="ltr">—</strong>
         </div>
       </div>
@@ -114,11 +114,11 @@
 
     <div class="app-workspace">
       <!-- 1. DASHBOARD VIEW -->
-      <section id="view-dashboard" class="app-view active" aria-labelledby="dash-title">
+      <section id="view-dashboard" class="app-view active" aria-labelledby="dash-title" data-empty="true">
         <div class="view-head">
           <div>
             <h1 id="dash-title">لوحة التحكم الذكية</h1>
-            <p class="view-subtitle">نظرة موحدة على مخاطر التعثر (LightGBM + SHAP)، التدفق النقدي، استمرارية السيولة، والسياق الاقتصادي المصري.</p>
+            <p class="view-subtitle">مخاطر التعثر والكاش والسيولة في مكان واحد، في سياق الاقتصاد المصري.</p>
           </div>
           <div class="view-head-actions">
             <button type="button" class="btn-secondary" data-jump="simulator">جرب سيناريو What-If</button>
@@ -129,42 +129,23 @@
         <div id="dash-onboarding" class="onboarding-banner">
           <div class="onboarding-copy">
             <h2>ابدأ بتحميل بيانات شركتك أو جرّب شركة جاهزة</h2>
-            <p>ارفع ملف Excel/CSV مالي أو اختر إحدى الشركات التجريبية لعرض توقع المخاطر بالذكاء الاصطناعي وتفسير SHAP وخطة الكاش.</p>
-          </div>
-          <div class="onboarding-visual" aria-hidden="true">
-            <svg viewBox="0 0 360 210" fill="none">
-              <defs>
-                <linearGradient id="home-chart-line" x1="34" y1="164" x2="324" y2="38" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#65D6C4"/>
-                  <stop offset="1" stop-color="#A7D6FF"/>
-                </linearGradient>
-                <linearGradient id="home-chart-fill" x1="174" y1="38" x2="174" y2="180" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#67D8C4" stop-opacity=".28"/>
-                  <stop offset="1" stop-color="#67D8C4" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <circle class="home-chart-orbit" cx="267" cy="82" r="65"/>
-              <circle class="home-chart-orbit home-chart-orbit-inner" cx="267" cy="82" r="43"/>
-              <path d="M22 172H338M22 128H338M22 84H338M22 40H338" class="home-chart-grid"/>
-              <path d="M23 166C58 161 68 133 98 143C124 152 130 113 160 119C188 125 193 91 222 103C252 116 269 57 294 69C315 78 321 50 338 38V180H23V166Z" fill="url(#home-chart-fill)"/>
-              <path d="M23 166C58 161 68 133 98 143C124 152 130 113 160 119C188 125 193 91 222 103C252 116 269 57 294 69C315 78 321 50 338 38" stroke="url(#home-chart-line)" stroke-width="4" stroke-linecap="round"/>
-              <circle cx="222" cy="103" r="5" fill="#9AF0D9"/>
-              <circle cx="294" cy="69" r="5" fill="#9AF0D9"/>
-              <circle cx="338" cy="38" r="6" fill="#C2E8FF"/>
-              <path d="M47 96V79M59 96V68M71 96V57" class="home-chart-bars"/>
-            </svg>
+            <p>ارفع ملف Excel/CSV مالي أو جرّب شركة تجريبية عشان تشوف توقع المخاطر وأسبابه وخطة الكاش.</p>
           </div>
           <div class="onboarding-actions">
-            <button type="button" class="btn-primary" data-sample="company_a">تحميل Company A (stable)</button>
-            <button type="button" class="btn-secondary" data-sample="company_b">Company B (cash pressure)</button>
-            <button type="button" class="btn-secondary" data-sample="company_c">Company C (elevated risk)</button>
+            <button type="button" class="btn-primary" data-sample="company_a">جرّب الشركة التجريبية A</button>
+            <button type="button" class="btn-secondary" data-upload>ارفع ملف Excel / CSV</button>
             <button type="button" class="btn-ghost" data-jump="profile">أدخل أرقام يدوية</button>
           </div>
+          <p class="onboarding-more">
+            <span>أو جرّب:</span>
+            <button type="button" class="link-btn" data-sample="company_b">Company B (cash pressure)</button>
+            <button type="button" class="link-btn" data-sample="company_c">Company C (elevated risk)</button>
+          </p>
         </div>
         <div class="kpi-grid">
           <article class="kpi-card kpi-risk">
             <div class="kpi-top">
-              <span class="kpi-label">احتمال التعثر المالي (LightGBM)</span>
+              <span class="kpi-label">احتمال التعثر المالي</span>
               <span class="kpi-pill" id="kpi-risk-badge">غير محسوب</span>
             </div>
             <div class="kpi-gauge-row">
@@ -178,7 +159,7 @@
 
           <article class="kpi-card">
             <div class="kpi-top">
-              <span class="kpi-label">استمرارية السيولة (Runway Survival)</span>
+              <span class="kpi-label">استمرارية السيولة</span>
               <span class="kpi-pill" id="kpi-surv-badge">—</span>
             </div>
             <strong class="kpi-big" id="kpi-surv-score" dir="ltr">—</strong>
@@ -187,7 +168,7 @@
 
           <article class="kpi-card">
             <div class="kpi-top">
-              <span class="kpi-label">مؤشر صحة النمو (Growth Health)</span>
+              <span class="kpi-label">صحة النمو</span>
               <span class="kpi-pill" id="kpi-growth-badge">—</span>
             </div>
             <strong class="kpi-big" id="kpi-growth-score" dir="ltr">—</strong>
@@ -221,23 +202,27 @@
           <article class="panel-card">
             <div class="panel-head">
               <div>
-                <h2>تفسير الذكاء الاصطناعي (SHAP Drivers)</h2>
-                <p>أكثر النسب المالية تأثيرًا في رفع أو خفض احتمال التعثر</p>
+                <h2>إيه اللي بيحرك المخاطر؟</h2>
+                <p>أكتر النسب المالية تأثيرًا في رفع أو خفض احتمال التعثر</p>
               </div>
               <span class="panel-tag" id="shap-coverage-tag">—</span>
             </div>
             <div class="shap-box" id="dash-shap-chart">
               <p class="empty-hint">بمجرد توافر القوائم المالية تظهر هنا عوامل SHAP بالتفصيل.</p>
             </div>
+            <details class="how-it-works">
+              <summary>إزاي بنحسب المخاطر؟</summary>
+              <p>موديل LightGBM متدرب على بيانات شركات حقيقية بيقدّر احتمال التعثر من النسب المالية، وتفسير SHAP بيوضح كل نسبة رفعت النتيجة أو قللتها قد إيه.</p>
+            </details>
           </article>
         </div>
 
         <div class="dash-bottom-grid">
-          <article class="panel-card">
+          <article class="panel-card" id="ratios-panel">
             <div class="panel-head">
               <div>
                 <h2>المؤشرات والنسب المالية الرئيسية</h2>
-                <p>نسب بولندا الـ 13 ومؤشرات السيولة والربحية المحسوبة من القوائم</p>
+                <p>النسب اللي بيستخدمها موديل المخاطر، ومؤشرات السيولة والربحية من قوائمك</p>
               </div>
               <span class="panel-tag" id="stmt-period-tag">—</span>
             </div>
@@ -359,7 +344,7 @@
           </div>
           <div class="view-head-actions">
             <button type="button" class="btn-secondary" id="sim-clear-ops">مسح كل القرارات</button>
-            <button type="button" class="btn-primary" id="sim-run-btn">تشغيل المحاكاة</button>
+            <button type="button" class="btn-primary" id="sim-run-btn" disabled>تشغيل المحاكاة</button>
           </div>
         </div>
 
@@ -381,7 +366,7 @@
 
               <label id="sim-month-wrap">
                 <span>بداية التطبيق (الشهر)</span>
-                <select id="sim-op-month"></select>
+                <select id="sim-op-month"><option value="">حمّل بيانات الكاش الأول</option></select>
               </label>
 
               <label id="sim-line-wrap">
@@ -407,7 +392,7 @@
               </label>
 
               <label id="sim-value-wrap">
-                <span id="sim-value-label">القيمة (سالب للخفض، موجب للزيادة)</span>
+                <span id="sim-value-label">النسبة % (بالسالب للتخفيض، مثلًا ‎-20)</span>
                 <input type="number" id="sim-op-value" step="any" value="-20" dir="ltr">
               </label>
 
@@ -473,7 +458,7 @@
                 <p class="kpi-foot" id="sim-first-below">—</p>
               </article>
               <article class="kpi-card">
-                <span class="kpi-label">أثر السيناريو على Distress risk (ML)</span>
+                <span class="kpi-label">أثر السيناريو على احتمال التعثر</span>
                 <strong class="kpi-mid" id="sim-risk-delta" dir="ltr">—</strong>
                 <p class="kpi-foot" id="sim-risk-note">يتطلب قوائم مالية مع جدول الكاش</p>
               </article>
@@ -522,40 +507,17 @@
       <!-- 5. MARKET & ECONOMIC INTEL VIEW -->
       <section id="view-market" class="app-view" aria-labelledby="market-title">
         <div class="market-page">
-          <header class="market-hero">
-            <div class="market-hero-copy">
-              <span class="market-kicker">MACRO &amp; MARKET RESEARCH</span>
+          <div class="view-head">
+            <div>
               <h1 id="market-title">Egypt Market Intelligence</h1>
-              <p>Explore economic indicators, trusted reports, and open financial references in one searchable library.</p>
-              <div class="market-hero-meta">
-                <span><i aria-hidden="true"></i> Curated public sources</span>
-                <span>Built for Egyptian businesses</span>
-              </div>
+              <p class="view-subtitle">Explore economic indicators, trusted reports, and open financial references in one searchable library.</p>
             </div>
-            <div class="market-hero-art" aria-hidden="true">
-              <div class="market-orbit market-orbit-one"></div>
-              <div class="market-orbit market-orbit-two"></div>
-              <svg viewBox="0 0 360 190" role="presentation">
-                <defs>
-                  <linearGradient id="marketLine" x1="0" x2="1">
-                    <stop offset="0" stop-color="#62d6c4"></stop>
-                    <stop offset="1" stop-color="#9ec5ff"></stop>
-                  </linearGradient>
-                </defs>
-                <path class="market-chart-area" d="M12 150 C48 142 56 122 88 132 S128 115 153 108 S199 120 221 85 S268 96 287 55 S326 62 348 25 L348 180 L12 180 Z"></path>
-                <path class="market-chart-line" d="M12 150 C48 142 56 122 88 132 S128 115 153 108 S199 120 221 85 S268 96 287 55 S326 62 348 25"></path>
-                <circle cx="287" cy="55" r="5"></circle>
-                <circle cx="348" cy="25" r="6"></circle>
-              </svg>
-              <span class="market-art-label">EGYPT · INSIGHT</span>
-            </div>
-          </header>
+          </div>
 
           <div class="market-toolbar">
             <label class="market-search-wrap" for="market-search">
               <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
               <input type="search" id="market-search" class="market-search" placeholder="Search inflation, interest rates, funding, or an industry…" autocomplete="off">
-              <span class="market-search-hint">Search</span>
             </label>
             <div class="market-filter-block">
               <span class="market-filter-label">Browse sources</span>
@@ -569,11 +531,9 @@
 
           <div class="market-results-head">
             <div>
-              <span class="market-kicker market-kicker-muted">RESEARCH LIBRARY</span>
               <h2>Explore the evidence</h2>
               <p id="market-results-meta" role="status" aria-live="polite">Loading sources…</p>
             </div>
-            <span class="market-live-badge"><i aria-hidden="true"></i> Public-source catalogue</span>
           </div>
 
           <div class="market-grid" id="market-cards-grid" aria-live="polite" aria-busy="true">
@@ -587,7 +547,7 @@
         <div class="view-head">
           <div>
             <h1 id="profile-title">بروفايل الشركة وإدخال البيانات السريع</h1>
-            <p class="view-subtitle">حدّد بيانات مشروعك، أو أدخل أرقامك المالية الأساسية مباشرة لتشغيل موديل LightGBM وSHAP فورًا بدون ملف Excel.</p>
+            <p class="view-subtitle">حدّد بيانات مشروعك، أو أدخل أرقامك المالية الأساسية عشان تحسب المخاطر فورًا من غير ملف Excel.</p>
           </div>
         </div>
 
@@ -650,35 +610,35 @@
 
           <article class="panel-card">
             <h2>إدخال أرقام مالية سريعة (بديل مؤقت لملف Excel)</h2>
-            <p class="panel-desc">تُستخدم عند عدم وجود قائمة مالية مرفوعة لحساب نسب بولندا ومؤشر خطر التعثر فورًا.</p>
+            <p class="panel-desc">تُستخدم لو مفيش قائمة مالية مرفوعة، عشان نحسب النسب المالية واحتمال التعثر فورًا.</p>
             <form id="manual-fin-form" class="form-grid">
-              <label><span>المبيعات / الإيرادات</span><input type="number" step="any" id="mf-sales" placeholder="1200000" dir="ltr"></label>
-              <label><span>صافي الربح (أو الخسارة بالسالب)</span><input type="number" step="any" id="mf-net_profit" placeholder="140000" dir="ltr"></label>
-              <label><span>مجمل الربح</span><input type="number" step="any" id="mf-gross_profit" placeholder="420000" dir="ltr"></label>
-              <label><span>الربح التشغيلي (EBIT)</span><input type="number" step="any" id="mf-ebit" placeholder="190000" dir="ltr"></label>
-              <label><span>إجمالي الأصول</span><input type="number" step="any" id="mf-total_assets" placeholder="950000" dir="ltr"></label>
-              <label><span>الأصول المتداولة</span><input type="number" step="any" id="mf-current_assets" placeholder="520000" dir="ltr"></label>
-              <label><span>إجمالي الالتزامات</span><input type="number" step="any" id="mf-total_liabilities" placeholder="430000" dir="ltr"></label>
-              <label><span>الالتزامات قصيرة الأجل</span><input type="number" step="any" id="mf-short_term_liabilities" placeholder="260000" dir="ltr"></label>
-              <label><span>حقوق الملكية</span><input type="number" step="any" id="mf-equity" placeholder="520000" dir="ltr"></label>
-              <label><span>النقدية وما في حكمها</span><input type="number" step="any" id="mf-cash_balance" placeholder="180000" dir="ltr"></label>
-              <label><span>المخزون</span><input type="number" step="any" id="mf-inventory" placeholder="120000" dir="ltr"></label>
-              <label><span>الذمم المدينة (العملاء)</span><input type="number" step="any" id="mf-receivables" placeholder="150000" dir="ltr"></label>
-              <label><span>إجمالي التكاليف</span><input type="number" step="any" id="mf-total_costs" placeholder="1020000" dir="ltr"></label>
-              <label><span>مصروف الفائدة</span><input type="number" step="any" id="mf-interest_expense" placeholder="25000" dir="ltr"></label>
+              <label><span>المبيعات / الإيرادات</span><input type="number" step="any" id="mf-sales" placeholder="مثلًا 1,200,000" dir="ltr"></label>
+              <label><span>صافي الربح (أو الخسارة بالسالب)</span><input type="number" step="any" id="mf-net_profit" placeholder="مثلًا 140,000" dir="ltr"></label>
+              <label><span>مجمل الربح</span><input type="number" step="any" id="mf-gross_profit" placeholder="مثلًا 420,000" dir="ltr"></label>
+              <label><span>الربح التشغيلي (EBIT)</span><input type="number" step="any" id="mf-ebit" placeholder="مثلًا 190,000" dir="ltr"></label>
+              <label><span>إجمالي الأصول</span><input type="number" step="any" id="mf-total_assets" placeholder="مثلًا 950,000" dir="ltr"></label>
+              <label><span>الأصول المتداولة</span><input type="number" step="any" id="mf-current_assets" placeholder="مثلًا 520,000" dir="ltr"></label>
+              <label><span>إجمالي الالتزامات</span><input type="number" step="any" id="mf-total_liabilities" placeholder="مثلًا 430,000" dir="ltr"></label>
+              <label><span>الالتزامات قصيرة الأجل</span><input type="number" step="any" id="mf-short_term_liabilities" placeholder="مثلًا 260,000" dir="ltr"></label>
+              <label><span>حقوق الملكية</span><input type="number" step="any" id="mf-equity" placeholder="مثلًا 520,000" dir="ltr"></label>
+              <label><span>النقدية وما في حكمها</span><input type="number" step="any" id="mf-cash_balance" placeholder="مثلًا 180,000" dir="ltr"></label>
+              <label><span>المخزون</span><input type="number" step="any" id="mf-inventory" placeholder="مثلًا 120,000" dir="ltr"></label>
+              <label><span>الذمم المدينة (العملاء)</span><input type="number" step="any" id="mf-receivables" placeholder="مثلًا 150,000" dir="ltr"></label>
+              <label><span>إجمالي التكاليف</span><input type="number" step="any" id="mf-total_costs" placeholder="مثلًا 1,020,000" dir="ltr"></label>
+              <label><span>مصروف الفائدة</span><input type="number" step="any" id="mf-interest_expense" placeholder="مثلًا 25,000" dir="ltr"></label>
               <div class="full-span form-actions">
-                <button type="submit" class="btn-primary">احسب المخاطر وSHAP الآن</button>
+                <button type="submit" class="btn-primary">احسب المخاطر الآن</button>
                 <button type="button" class="btn-ghost" id="mf-clear-btn">تفريغ</button>
               </div>
             </form>
           </article>
 
-          <article class="panel-card full-span" id="system-diagnostics-card">
-            <h2>حالة المحركات وقاعدة المعرفة</h2>
+          <details class="panel-card full-span diag-details" id="system-diagnostics-card">
+            <summary><h2>حالة المحركات وقاعدة المعرفة</h2></summary>
             <div class="diag-grid" id="diag-grid">
               <p class="empty-hint">جارٍ التحميل…</p>
             </div>
-          </article>
+          </details>
         </div>
       </section>
     </div>
