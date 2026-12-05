@@ -993,8 +993,16 @@
       notes: $("prof-notes").value.trim(),
     };
     saveJson(PROFILE_KEY, state.profile);
+    window.dispatchEvent(new CustomEvent("esis:profile-saved", { detail: state.profile }));
     refreshDashboard();
     setView("dashboard");
+  });
+
+  window.addEventListener("esis:profile-remote", (e) => {
+    state.profile = { ...state.profile, ...e.detail };
+    saveJson(PROFILE_KEY, state.profile);
+    hydrateProfileForms();
+    refreshDashboard();
   });
 
   $("manual-fin-form")?.addEventListener("submit", (e) => {
