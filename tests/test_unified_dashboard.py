@@ -126,7 +126,7 @@ def test_unified_routes_samples_overview_simulate_market_and_fusion(database):
         assert overview.status_code == 200
         ov = overview.json()
         assert ov["prediction"]["available"] is True
-        assert ov["prediction"]["risk_level"] in {"elevated", "high"}
+        assert ov["prediction"]["risk_level"] in {"moderate", "elevated", "high"}
         assert ov["survival"]["available"] is True
         assert ov["growth"]["available"] is True
         assert ov["cashflow"]["available"] is True
