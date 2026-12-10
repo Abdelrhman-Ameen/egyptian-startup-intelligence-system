@@ -21,6 +21,7 @@
   }
 
   function showAccount(user) {
+    $("account-avatar").textContent = (user.name || "?").trim().charAt(0).toUpperCase();
     $("account-name").textContent = user.name;
     $("account-name").title = user.email;
     $("account-box").hidden = false;

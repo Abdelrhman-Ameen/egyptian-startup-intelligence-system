@@ -9,88 +9,103 @@
   <script src="/assets/theme.js?v=__ASSET_VERSION__"></script>
   <link rel="stylesheet" href="/assets/fonts/plex.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/assets/tokens.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="/assets/controls.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/assets/chat.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/assets/dashboard.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/assets/auth.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/financial-import/financial-import-assets/language.css?v=__ASSET_VERSION__">
   <script src="/financial-import/financial-import-assets/language.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/select.js?v=__ASSET_VERSION__" defer></script>
   <script src="/assets/chat.js?v=__ASSET_VERSION__" defer></script>
   <script src="/assets/dashboard.js?v=__ASSET_VERSION__" defer></script>
   <script src="/assets/auth.js?v=__ASSET_VERSION__" defer></script>
 </head>
 <body class="app-body">
-  <header class="top app-topbar">
-    <div class="top-inner app-topbar-inner">
-      <div class="brand-cluster">
-        <button type="button" id="nav-drawer-toggle" class="icon-btn mobile-only" aria-label="Menu" aria-expanded="false">☰</button>
-        <a class="brand" href="/" data-nav="dashboard">
-          <img class="brand-mark" src="/assets/finchat.svg?v=__ASSET_VERSION__" width="40" height="40" alt="">
-          <div class="brand-titles">
-            <span class="brand-name" lang="en" dir="ltr">FinVision · FinChat</span>
-            <span class="brand-sub">Egyptian Startup Intelligence System</span>
-          </div>
-        </a>
-      </div>
-
-      <div class="company-ribbon" id="company-ribbon">
-        <span class="company-badge" id="active-company-label">No financial file loaded</span>
-        <div class="company-quick-actions">
-          <button type="button" class="pill-btn" id="global-upload-btn">Upload Excel / CSV</button>
-          <input id="global-upload-input" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
-          <select id="sample-picker" class="sample-select" aria-label="Load sample company">
-            <option value="">Load a sample company…</option>
-            <option value="company_a">Company A (stable)</option>
-            <option value="company_b">Company B (cash pressure)</option>
-            <option value="company_c">Company C (elevated risk)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="top-actions">
-        <div class="account-box" id="account-box" hidden>
-          <span class="account-name" id="account-name"></span>
-          <button type="button" id="logout-btn" class="account-logout">Log out</button>
-        </div>
-        <button type="button" id="language-toggle" class="language-toggle" aria-label="Switch language">العربية</button>
-        <p id="availability" class="availability top-status" role="status" data-state="pending">
-          <span id="availability-text">Checking system…</span>
-        </p>
-        <div class="theme-picker" role="group" aria-label="Appearance">
-          <button type="button" data-theme-value="light" aria-label="Light theme" aria-pressed="false">
-            <span class="theme-symbol sun" aria-hidden="true">☼</span><span class="theme-label">Light</span>
-          </button>
-          <button type="button" data-theme-value="dark" aria-label="Dark theme" aria-pressed="false">
-            <span class="theme-symbol moon" aria-hidden="true">◐</span><span class="theme-label">Dark</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
   <div class="app-shell">
     <aside class="app-sidebar" id="app-sidebar" aria-label="Main navigation">
+      <a class="brand" href="/" data-nav="dashboard">
+        <img class="brand-mark" src="/assets/finchat.svg?v=__ASSET_VERSION__" width="36" height="36" alt="">
+        <span class="brand-titles">
+          <span class="brand-name" lang="en" dir="ltr">FinVision · FinChat</span>
+          <span class="brand-sub">Egyptian Startup Intelligence System</span>
+        </span>
+      </a>
+
       <nav class="nav-list">
         <button type="button" class="nav-item active" data-view="dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg>
           <span class="nav-text">Overview</span>
         </button>
         <button type="button" class="nav-item" data-view="chat">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>
           <span class="nav-text">FinChat assistant</span>
         </button>
         <button type="button" class="nav-item" data-view="simulator">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg>
           <span class="nav-text">Scenario room</span>
         </button>
         <button type="button" class="nav-item" data-view="import">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>
           <span class="nav-text">Financial statements</span>
         </button>
         <button type="button" class="nav-item" data-view="market">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V7M17 16v-7"/></svg>
           <span class="nav-text">Market intelligence</span>
         </button>
         <button type="button" class="nav-item" data-view="profile">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V8l7-4 7 4v12M9 20v-5h6v5M9 10h.01M15 10h.01"/></svg>
           <span class="nav-text">Company profile</span>
         </button>
       </nav>
 
+      <div class="sidebar-foot">
+        <div class="account-box" id="account-box" hidden>
+          <span class="account-avatar" id="account-avatar" aria-hidden="true"></span>
+          <span class="account-name" id="account-name"></span>
+          <button type="button" id="logout-btn" class="account-logout">Log out</button>
+        </div>
+        <div class="pref-row">
+          <button type="button" id="language-toggle" class="language-toggle" aria-label="Switch language">العربية</button>
+          <div class="theme-picker" role="group" aria-label="Appearance">
+            <button type="button" data-theme-value="light" aria-label="Light theme" aria-pressed="false">
+              <span class="theme-symbol sun" aria-hidden="true">☼</span>
+            </button>
+            <button type="button" data-theme-value="dark" aria-label="Dark theme" aria-pressed="false">
+              <span class="theme-symbol moon" aria-hidden="true">◐</span>
+            </button>
+          </div>
+        </div>
+        <p id="availability" class="availability top-status" role="status" data-state="pending">
+          <span id="availability-text">Checking system…</span>
+        </p>
+      </div>
     </aside>
+
+    <div class="app-main">
+      <header class="app-topbar">
+        <button type="button" id="nav-drawer-toggle" class="icon-btn mobile-only" aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="company-ribbon" id="company-ribbon">
+          <div class="company-current">
+            <span class="company-mark" aria-hidden="true"></span>
+            <span class="company-badge" id="active-company-label">No financial file loaded</span>
+          </div>
+          <div class="company-quick-actions">
+            <select id="sample-picker" class="sample-select" aria-label="Load sample company">
+              <option value="">Load a sample company…</option>
+              <option value="company_a">Company A (stable)</option>
+              <option value="company_b">Company B (cash pressure)</option>
+              <option value="company_c">Company C (elevated risk)</option>
+            </select>
+            <button type="button" class="btn-primary" id="global-upload-btn">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>
+              <span>Upload Excel / CSV</span>
+            </button>
+            <input id="global-upload-input" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+          </div>
+        </div>
+      </header>
 
     <div class="app-workspace">
       <!-- 1. DASHBOARD VIEW -->
@@ -355,7 +370,7 @@
                 <input type="number" id="sim-op-value" step="any" value="-20" dir="ltr">
               </label>
 
-              <label id="sim-recurring-wrap" class="checkbox-row">
+              <label id="sim-recurring-wrap" class="checkbox-row switch-row">
                 <input type="checkbox" id="sim-op-recurring" checked>
                 <span>تطبيق شهري متكرر من شهر البداية</span>
               </label>
@@ -387,7 +402,7 @@
 
             <div class="sim-add-row">
               <button type="button" class="btn-secondary" id="sim-add-op-btn">＋ أضف للسيناريو</button>
-              <label class="checkbox-row">
+              <label class="checkbox-row switch-row">
                 <input type="checkbox" id="sim-auto-fund">
                 <span>تطبيق التمويل المقترح تلقائيًا</span>
               </label>
@@ -617,6 +632,7 @@
           </details>
         </div>
       </section>
+    </div>
     </div>
   </div>
 
