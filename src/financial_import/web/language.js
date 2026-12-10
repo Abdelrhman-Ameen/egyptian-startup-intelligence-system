@@ -292,6 +292,18 @@
     ["مثلًا 25,000","e.g. 25,000"],
     ["شركة أ — شركة مستقرة بسيولة قوية","Company A — Healthy Liquidity & Growth"],["شركة ب — ضغط سيولة متوسط","Company B — Tight Cash & Watchlist"],["شركة ج — مخاطر مالية مرتفعة","Company C — Elevated Distress Risk"],["مفتاح Gemini محتاج إعداد","Gemini key needs setup"],["Gemini · جاهز","Gemini · ready"],["جاهز للمحاكاة ·","Ready to simulate ·"],["استيراد القوائم المالية","Import financial statements"],["مثلاً 50000","e.g. 50,000"],["استعراض الكل ←","View all →"],["مجمل الربح ÷ المبيعات","Gross profit / sales"],["مثلاً: خطة فتح فرع جديد أو الاعتماد على موردين محليين…","e.g. plans to open a new branch or rely on local suppliers…"]
   );
+  pairs.push(
+    ["لوحة التحكم","Dashboard"],["الكاش والمخاطر بتاعة شركتك في صفحة واحدة.","Your company's cash and risk on one page."],
+    ["جرّب سيناريو","Try a scenario"],["اسأل FinChat","Ask FinChat"],
+    ["الكاش آخر الخطة","Cash at plan end"],["أقل رصيد كاش","Lowest cash"],["تمويل يرجّعك للحد الأدنى","Funding to get back to the minimum"],["احتمال التعثر (تقديري)","Distress risk (estimate)"],
+    ["الموديل متدرب على شركات بولندية، مش مصرية. خد الرقم كمؤشر تقريبي، مش حكم نهائي.","The model was trained on Polish companies, not Egyptian ones. Treat the number as a rough guide, not a verdict."],
+    ["موديل LightGBM متدرب على القوائم المالية لشركات بولندية بيقدّر احتمال التعثر خلال سنة من النسب المالية. تفسير SHAP بيوضح كل نسبة رفعت النتيجة أو قللتها قد إيه. السوق المصري مختلف، فالرقم تقريبي.","A LightGBM model trained on the financial statements of Polish companies estimates the chance of distress within a year from financial ratios. SHAP shows how much each ratio pushed the result up or down. The Egyptian market is different, so the number is a rough guide."],
+    ["غرفة السيناريوهات","Scenario room"],["غيّر قرار أو أكتر وشوف الكاش هيبقى إزاي جنب الوضع الحالي.","Change one or more decisions and see your cash next to the current plan."],
+    ["امسح القرارات","Clear decisions"],["شغّل السيناريو","Run scenario"],["القرارات","Decisions"],
+    ["الوضع الحالي","Current plan"],["السيناريو","Scenario"],["حمّل شركة وضيف قرار عشان تشوف الفرق.","Load a company and add a decision to see the difference."],
+    ["مسار الكاش","Cash path"],["رصيد نهاية كل شهر في الوضع الحالي والسيناريو","Month-end cash in the current plan and the scenario"],
+    ["الفرق بين الوضع الحالي والسيناريو","Current plan vs scenario"],["الجدول الشهري","Monthly table"]
+  );
   pairs.forEach(([first,second])=>{const arabic=/[\u0600-\u06ff]/.test(first),otherArabic=/[\u0600-\u06ff]/.test(second);if(arabic)add(first,second);else if(otherArabic)add(second,first);else add(first,second);});
   function readStoredLanguage() {
     try {
