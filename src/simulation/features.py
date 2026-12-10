@@ -28,6 +28,16 @@ def select_statement(book: Workbook, *, year=None, basis=None, currency=None, mo
     return statement
 
 
+
+def statement_for_months(book: Workbook, months):
+    year, basis = months[0].month.year, months[0].basis
+    for period in ({"year": year, "basis": basis}, {"year": year}):
+        try:
+            return select_statement(book, **period)
+        except ValueError:
+            continue
+    return None
+
 def features(book: Workbook, requested, *, year=None, basis=None, currency=None, month=None, period_end=None, overrides=None):
     statement = select_statement(book, year=year, basis=basis, currency=currency, month=month, period_end=period_end)
     values = {**statement.amounts, **(overrides or {})}

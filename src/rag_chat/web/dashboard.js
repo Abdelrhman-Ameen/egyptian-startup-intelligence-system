@@ -5,6 +5,11 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const PROFILE_KEY = "esis.profile.v1";
   const MANUAL_KEY = "esis.manual_financials.v1";
+  const CASH_STATUS = {
+    deficit: ["عجز", "Deficit", "danger"],
+    below_floor: ["تحت الحد الأدنى", "Below minimum", "warn"],
+    covered: ["مغطى", "Covered", "ok"],
+  };
   const ROUTES = ["dashboard", "chat", "simulator", "import", "market", "profile"];
   const t = (ar, en) => window.ESISLocale?.t(ar, en) ?? en;
   const ARABIC = /[؀-ۿ]/;
@@ -221,11 +226,18 @@
     }
   }
 
+  function clearManualFinancials() {
+    state.manualFinancials = {};
+    saveJson(MANUAL_KEY, {});
+    document.querySelectorAll("#manual-fin-form input").forEach((inp) => { inp.value = ""; });
+  }
+
   function applySimulation(name, book, { fromChat = false } = {}) {
     state.companyName = name;
     state.simulation = book;
     state.operations = [];
     state.simResult = null;
+    if (book) clearManualFinancials();
     updateCompanyBanner();
     if (!fromChat && window.ESIS_CHAT) {
       if (book) window.ESIS_CHAT.setWorkbook(name, book);
@@ -335,35 +347,19 @@
   });
 
   // --- Dashboard Rendering ---
-  function renderRiskGauge(container, pct, tone) {
-    container.replaceChildren();
-    const r = 27;
-    const circ = 2 * Math.PI * r;
-    const val = pct === null || pct === undefined ? 0 : Math.max(0, Math.min(100, pct));
-    const offset = circ - (val / 100) * circ;
-    const colorMap = { ok: "#10b981", warn: "#f59e0b", danger: "#f43f5e", neutral: "#94a3b8" };
-    const stroke = colorMap[tone] || colorMap.neutral;
+  const monthLabel = (iso) => (iso ? iso.slice(0, 7) : null);
 
-    const svg = svgEl("svg", { viewBox: "0 0 68 68", width: "68", height: "68" });
-    svg.append(svgEl("circle", { cx: 34, cy: 34, r, fill: "none", stroke: "var(--line)", "stroke-width": 7 }));
-    if (pct !== null && pct !== undefined) {
-      const arc = svgEl("circle", {
-        cx: 34, cy: 34, r, fill: "none", stroke, "stroke-width": 7,
-        class: "gauge-arc",
-        "stroke-dasharray": circ.toFixed(2), "stroke-dashoffset": circ.toFixed(2),
-        "stroke-linecap": "round", transform: "rotate(-90 34 34)",
-      });
-      svg.append(arc);
-      requestAnimationFrame(() => {
-        arc.setAttribute("stroke-dashoffset", offset.toFixed(2));
-      });
-    }
-    container.append(svg);
+  function axisLabel(val) {
+    const abs = Math.abs(val);
+    if (abs >= 1e6) return `${(val / 1e6).toFixed(1).replace(/\.0$/, "")}M`;
+    if (abs >= 1000) return `${Math.round(val / 1000)}k`;
+    return String(Math.round(val));
   }
 
   function renderCashflowChart(container, rows, compareRows = null) {
     container.replaceChildren();
-    if (!rows || !rows.length) {
+    container.chartData = rows && rows.length ? [rows, compareRows] : null;
+    if (!container.chartData) {
       container.append(el("p", "حمّل ملف تدفقات نقدية أو شركة تجريبية لعرض الرسم البياني.", "empty-hint"));
       return;
     }
@@ -371,7 +367,9 @@
     tooltip.dataset.visible = "false";
     container.append(tooltip);
 
-    const W = 640, H = 230, padL = 56, padR = 16, padT = 18, padB = 34;
+    const W = Math.max(320, Math.round(container.clientWidth || 640));
+    const H = W < 520 ? 220 : 260;
+    const padL = 48, padR = 12, padT = 16, padB = 28;
     const allVals = rows.map((r) => r.closing);
     if (compareRows) compareRows.forEach((r) => allVals.push(r.closing));
     rows.forEach((r) => { if (r.floor !== null) allVals.push(r.floor); });
@@ -380,60 +378,54 @@
     const span = maxV - minV || 1;
     const xAt = (i) => padL + (i / Math.max(1, rows.length - 1)) * (W - padL - padR);
     const yAt = (v) => padT + (1 - (v - minV) / span) * (H - padT - padB);
+    const line = (list) => list.map((r, i) => `${xAt(i).toFixed(1)},${yAt(r.closing).toFixed(1)}`).join(" ");
 
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "svg-chart", role: "img", "aria-label": t("منحنى الكاش الشهري", "Monthly cash chart") });
 
-    // Grid & Y labels
     for (let step = 0; step <= 4; step++) {
       const val = minV + (span * step) / 4;
       const y = yAt(val);
-      svg.append(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "var(--line)", "stroke-dasharray": "3 3" }));
-      const lbl = svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 10 });
-      lbl.textContent = (Math.abs(val) >= 1000 ? `${Math.round(val / 1000)}k` : Math.round(val));
+      svg.append(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "var(--line)" }));
+      const lbl = svgEl("text", { x: padL - 8, y: y + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 11 });
+      lbl.textContent = axisLabel(val);
       svg.append(lbl);
     }
 
-    if (minV < 0 && maxV > 0) {
-      svg.append(svgEl("line", { x1: padL, y1: yAt(0), x2: W - padR, y2: yAt(0), stroke: "#94a3b8", "stroke-width": 1.2 }));
+    if (minV < 0) {
+      svg.append(svgEl("line", { x1: padL, y1: yAt(0), x2: W - padR, y2: yAt(0), stroke: "var(--line-strong)", "stroke-width": 1.5 }));
     }
 
     const floorVal = rows.find((r) => r.floor !== null)?.floor;
     if (floorVal !== undefined && floorVal !== null) {
       const fy = yAt(floorVal);
-      svg.append(svgEl("line", { x1: padL, y1: fy, x2: W - padR, y2: fy, stroke: "#f59e0b", "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
+      svg.append(svgEl("line", { x1: padL, y1: fy, x2: W - padR, y2: fy, stroke: "var(--warn)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
     }
 
-    const basePts = rows.map((r, i) => `${xAt(i).toFixed(1)},${yAt(r.closing).toFixed(1)}`);
-    if (!compareRows) {
-      const areaPts = `${xAt(0).toFixed(1)},${yAt(minV).toFixed(1)} ${basePts.join(" ")} ${xAt(rows.length - 1).toFixed(1)},${yAt(minV).toFixed(1)}`;
-      svg.append(svgEl("polygon", { points: areaPts, fill: "#3a5a80", opacity: "0.14" }));
-      svg.append(svgEl("polyline", { points: basePts.join(" "), fill: "none", stroke: "#2563eb", "stroke-width": 2.6, "stroke-linejoin": "round", class: "svg-draw-line" }));
-    } else {
-      svg.append(svgEl("polyline", { points: basePts.join(" "), fill: "none", stroke: "#94a3b8", "stroke-width": 2.1, "stroke-dasharray": "5 4" }));
-      const scenPts = compareRows.map((r, i) => `${xAt(i).toFixed(1)},${yAt(r.closing).toFixed(1)}`);
-      svg.append(svgEl("polyline", { points: scenPts.join(" "), fill: "none", stroke: "#10b981", "stroke-width": 2.8, "stroke-linejoin": "round", class: "svg-draw-line" }));
+    if (compareRows) {
+      svg.append(svgEl("polyline", { points: line(compareRows), fill: "none", stroke: "var(--scenario)", "stroke-width": 2.5, "stroke-linejoin": "round" }));
     }
+    svg.append(svgEl("polyline", { points: line(rows), fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round", ...(compareRows ? { "stroke-dasharray": "6 4" } : {}) }));
 
     const activeRows = compareRows || rows;
-    const stepEvery = Math.max(1, Math.ceil(rows.length / 8));
+    const stepEvery = Math.max(1, Math.ceil(rows.length / (W < 520 ? 4 : 8)));
     activeRows.forEach((r, i) => {
       const cx = xAt(i), cy = yAt(r.closing);
-      const below = r.floor !== null && r.closing < r.floor;
-      const dot = svgEl("circle", { cx, cy, r: 3.6, class: "svg-dot", fill: below ? "#f43f5e" : (compareRows ? "#10b981" : "#2563eb") });
+      const fill = r.closing < 0 ? "var(--danger)" : (r.floor !== null && r.closing < r.floor ? "var(--warn)" : (compareRows ? "var(--scenario)" : "var(--accent)"));
+      const dot = svgEl("circle", { cx, cy, r: 3.5, class: "svg-dot", fill, stroke: "var(--surface)", "stroke-width": 1.5 });
+      const text = compareRows
+        ? t(r.label + ": الحالي " + fmtMoney(rows[i].closing) + " · السيناريو " + fmtMoney(r.closing), r.label + ": current " + fmtMoney(rows[i].closing) + " · scenario " + fmtMoney(r.closing))
+        : `${r.label}: ${fmtMoney(r.closing)}`;
       const title = svgEl("title");
-      title.textContent = `${r.label}: ${fmtMoney(r.closing)}`;
+      title.textContent = text;
       dot.append(title);
       dot.addEventListener("pointerenter", () => {
-        const diff = compareRows ? r.closing - rows[i].closing : null;
-        tooltip.textContent = diff !== null
-          ? `${r.label}: ${fmtMoney(r.closing)} (${diff >= 0 ? "+" : ""}${fmtMoney(diff)})`
-          : `${r.label}: ${fmtMoney(r.closing)}`;
+        tooltip.textContent = text;
         tooltip.dataset.visible = "true";
       });
       dot.addEventListener("pointerleave", () => { tooltip.dataset.visible = "false"; });
       svg.append(dot);
       if (i % stepEvery === 0 || i === rows.length - 1) {
-        const xl = svgEl("text", { x: cx, y: H - 10, "text-anchor": "middle", fill: "var(--muted)", "font-size": 10 });
+        const xl = svgEl("text", { x: cx, y: H - 8, "text-anchor": "middle", fill: "var(--muted)", "font-size": 11 });
         xl.textContent = r.label.slice(2);
         svg.append(xl);
       }
@@ -441,20 +433,26 @@
 
     container.append(svg);
     const legend = el("div", "", "chart-legend");
-    if (compareRows) {
-      const s1 = el("span"); s1.append(el("span", "", "legend-dot"), "السيناريو المعدل"); s1.firstChild.style.background = "#10b981";
-      const s2 = el("span"); s2.append(el("span", "", "legend-dot"), "الخطة الأصلية"); s2.firstChild.style.background = "#94a3b8";
-      legend.append(s1, s2);
-    } else {
-      const s1 = el("span"); s1.append(el("span", "", "legend-dot"), "رصيد نهاية الشهر"); s1.firstChild.style.background = "#2563eb";
-      legend.append(s1);
-    }
-    if (floorVal !== undefined && floorVal !== null) {
-      const sf = el("span"); sf.append(el("span", "", "legend-dot"), t("حد الأمان (" + fmtMoney(floorVal) + ")", "Safety floor (" + fmtMoney(floorVal) + ")")); sf.firstChild.style.background = "#f59e0b";
-      legend.append(sf);
-    }
+    const key = (label, kind) => {
+      const item = el("span");
+      item.append(el("span", "", `legend-dot ${kind}`), label);
+      legend.append(item);
+    };
+    key(compareRows ? t("الوضع الحالي", "Current") : t("رصيد نهاية الشهر", "Month-end cash"), "");
+    if (compareRows) key(t("السيناريو", "Scenario"), "is-scenario");
+    if (floorVal !== undefined && floorVal !== null) key(t("الحد الأدنى (" + fmtMoney(floorVal) + ")", "Minimum (" + fmtMoney(floorVal) + ")"), "is-floor");
     container.append(legend);
   }
+
+  const chartResize = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) {
+      if (!target.chartData || !contentRect.width) continue;
+      if (Math.abs((target.chartWidth || 0) - contentRect.width) < 24) continue;
+      target.chartWidth = contentRect.width;
+      renderCashflowChart(target, ...target.chartData);
+    }
+  });
+  ["dash-cashflow-chart", "sim-compare-chart"].forEach((id) => $(id) && chartResize.observe($(id)));
 
   function renderShapDrivers(container, pred) {
     container.replaceChildren();
@@ -466,9 +464,8 @@
       return;
     }
     const maxAbs = Math.max(0.05, ...pred.top_drivers.map((d) => Math.abs(d.shap_value)));
-    pred.top_drivers.forEach((d, idx) => {
+    pred.top_drivers.forEach((d) => {
       const row = el("div", "", "shap-row");
-      row.style.animationDelay = `${idx * 45}ms`;
       const label = el("div", "", "shap-label");
       const name = d.label_en ? t(d.label_ar, d.label_en) : d.label_ar;
       const title = el("span", name);
@@ -478,7 +475,6 @@
       const track = el("div", "", "shap-track");
       const fill = el("div", "", `shap-fill ${d.shap_value >= 0 ? "pos" : "neg"}`);
       fill.style.width = `${Math.max(6, (Math.abs(d.shap_value) / maxAbs) * 100)}%`;
-      fill.style.animationDelay = `${idx * 55}ms`;
       track.append(fill);
 
       const val = el("div", `${d.shap_value >= 0 ? "+" : ""}${d.shap_value.toFixed(3)}`, `shap-val ${d.shap_value >= 0 ? "pos" : "neg"}`);
@@ -519,6 +515,16 @@
     $("dash-onboarding").hidden = hasData;
     $("view-dashboard").dataset.empty = String(!hasData);
 
+    const period = data.period;
+    if (period) {
+      const basis = (b) => (b === "actual" ? t("فعلي", "actual") : t("متوقع", "forecast"));
+      const stmt = period.statement_year ? period.statement_year + " " + basis(period.statement_basis) : t("مفيش", "none");
+      $("dash-period").textContent = t("خطة الكاش " + period.year + " " + basis(period.basis) + " · القوائم المالية " + stmt, "Cash plan " + period.year + " " + basis(period.basis) + " · statements " + stmt)
+        + (period.matches ? "" : t(" · مش نفس السنة", " · not the same year"));
+    } else {
+      $("dash-period").textContent = t("الكاش والمخاطر بتاعة شركتك في صفحة واحدة.", "Your company's cash and risk on one page.");
+    }
+
     // 1. Risk KPI
     if (pred?.available) {
       const tone = pred.risk_level === "low" ? "ok" : (pred.risk_level === "moderate" ? "warn" : "danger");
@@ -527,16 +533,12 @@
       $("kpi-risk-badge").dataset.tone = tone;
       $("kpi-risk-sub").textContent = t("عتبة التنبيه " + Math.round(pred.threshold * 100) + "% · تغطية " + pred.computed_features + "/" + pred.total_features, "Alert threshold " + Math.round(pred.threshold * 100) + "% · coverage " + pred.computed_features + "/" + pred.total_features);
       $("shap-coverage-tag").textContent = t(pred.computed_features + "/" + pred.total_features + " نسبة", pred.computed_features + "/" + pred.total_features + " ratios");
-      $("sidebar-risk-val").textContent = `${pred.probability_pct}%`;
-      renderRiskGauge($("risk-gauge"), pred.probability_pct, tone);
     } else {
       $("kpi-risk-pct").textContent = "—";
       $("kpi-risk-badge").textContent = "غير محسوب";
       delete $("kpi-risk-badge").dataset.tone;
       $("kpi-risk-sub").textContent = "ارفع القوائم المالية لحساب المخاطر";
       $("shap-coverage-tag").textContent = "—";
-      $("sidebar-risk-val").textContent = "—";
-      renderRiskGauge($("risk-gauge"), null, "neutral");
     }
 
     // 2. Survival KPI
@@ -546,13 +548,11 @@
       $("kpi-surv-badge").textContent = t(surv.status_ar, ({healthy: "Stable", watch: "Under watch", critical: "Liquidity pressure"}[surv.status] || surv.status_ar));
       $("kpi-surv-badge").dataset.tone = tone;
       $("kpi-surv-note").textContent = modelNote(surv.notes_ar?.[0]) || t("تغطية " + surv.runway_months + "/" + surv.horizon_months + " شهر", "Coverage " + surv.runway_months + "/" + surv.horizon_months + " months");
-      $("sidebar-surv-val").textContent = `${surv.score}/100`;
     } else {
       $("kpi-surv-score").textContent = "—";
       $("kpi-surv-badge").textContent = "—";
       delete $("kpi-surv-badge").dataset.tone;
       $("kpi-surv-note").textContent = "يتطلب جدول كاش أو نسبة التداول";
-      $("sidebar-surv-val").textContent = "—";
     }
 
     // 3. Growth KPI
@@ -561,37 +561,41 @@
       $("kpi-growth-score").textContent = `${growth.score}/100`;
       $("kpi-growth-badge").textContent = t(growth.status_ar, ({strong: "Strong growth", moderate: "Balanced growth", constrained: "Limited growth"}[growth.status] || growth.status_ar));
       $("kpi-growth-badge").dataset.tone = tone;
-            const growthNotes = growth.notes_ar?.slice(0, 2) || [];
+      const growthNotes = growth.notes_ar?.slice(0, 2) || [];
       if (growthNotes.length) {
         const notePairs = growthNotes.map(modelNotePair);
         $("kpi-growth-note").textContent = t(notePairs.map((pair) => pair[0]).join(" "), notePairs.map((pair) => pair[1]).join(" "));
       } else {
         $("kpi-growth-note").textContent = t("مؤشر الأداء التشغيلي", "Operating performance indicator");
       }
-      $("sidebar-growth-val").textContent = `${growth.score}/100`;
     } else {
       $("kpi-growth-score").textContent = "—";
       $("kpi-growth-badge").textContent = "—";
       delete $("kpi-growth-badge").dataset.tone;
       $("kpi-growth-note").textContent = "يتطلب بيانات مبيعات وأرباح";
-      $("sidebar-growth-val").textContent = "—";
     }
 
-    // 4. Ending Cash KPI
+    // 4. Cash KPIs
     if (cash?.available) {
-      const ok = !cash.first_below && cash.ending_cash >= 0;
+      const [statusAr, statusEn, tone] = CASH_STATUS[cash.status] || CASH_STATUS.covered;
       $("kpi-cash-end").textContent = fmtMoney(cash.ending_cash);
-      $("kpi-cash-badge").textContent = ok ? "مغطى" : "عجز متوقع";
-      $("kpi-cash-badge").dataset.tone = ok ? "ok" : "danger";
+      $("kpi-cash-badge").textContent = t(statusAr, statusEn);
+      $("kpi-cash-badge").dataset.tone = tone;
       $("kpi-cash-note").textContent = t("تحصيل " + fmtMoney(cash.total_receipts) + " · مدفوعات " + fmtMoney(cash.total_payments), "Collections " + fmtMoney(cash.total_receipts) + " · payments " + fmtMoney(cash.total_payments));
-      $("cashflow-period-tag").textContent = `${cash.year} · ${cash.basis}`;
+      $("kpi-low-cash").textContent = fmtMoney(cash.lowest_cash);
+      $("kpi-low-note").textContent = cash.lowest_month ? t("في " + monthLabel(cash.lowest_month), "in " + monthLabel(cash.lowest_month)) : "—";
+      $("kpi-funding").textContent = fmtMoney(cash.funding_needed || 0);
+      $("kpi-funding-note").textContent = cash.first_negative
+        ? t("الكاش بيبقى سالب من " + monthLabel(cash.first_negative), "Cash goes negative from " + monthLabel(cash.first_negative))
+        : cash.first_below
+          ? t("أول شهر تحت الحد الأدنى: " + monthLabel(cash.first_below), "First month below the minimum: " + monthLabel(cash.first_below))
+          : t("الكاش فوق الحد الأدنى طول الخطة", "Cash stays above the minimum all plan");
+      $("cashflow-period-tag").textContent = `${cash.year} · ${cash.basis === "actual" ? t("فعلي", "actual") : t("متوقع", "forecast")}`;
       renderCashflowChart($("dash-cashflow-chart"), cash.rows);
     } else {
-      $("kpi-cash-end").textContent = "—";
-      $("kpi-cash-badge").textContent = "—";
+      for (const id of ["kpi-cash-end", "kpi-cash-badge", "kpi-low-cash", "kpi-low-note", "kpi-funding", "kpi-funding-note", "cashflow-period-tag"]) $(id).textContent = "—";
       delete $("kpi-cash-badge").dataset.tone;
       $("kpi-cash-note").textContent = "صافي التدفقات خلال الخطة";
-      $("cashflow-period-tag").textContent = "—";
       renderCashflowChart($("dash-cashflow-chart"), []);
     }
 
@@ -603,6 +607,9 @@
     $("stmt-period-tag").textContent = data.statement_summary
       ? `${data.statement_summary.period_end || t("إدخال يدوي", "Manual input")} · ${data.statement_summary.currency}`
       : "—";
+    if (data.period && !data.period.matches) {
+      $("stmt-period-tag").textContent += t(" · مش نفس سنة الكاش", " · not the cash plan year");
+    }
     const validRatios = (data.ratios || []).filter((r) => r.value !== null);
     if (!validRatios.length) {
       ratiosGrid.append(el("p", "لا توجد قوائم مالية محملة بعد.", "empty-hint"));
@@ -619,16 +626,6 @@
       }
     }
 
-    // Economic context mini cards
-    const econList = $("dash-econ-list");
-    econList.replaceChildren();
-    for (const item of (data.economic_context || []).slice(0, 4)) {
-      const box = el("article", "", "econ-mini-item");
-      const head = el("header");
-      head.append(markLanguage(el("span", item.title)), el("span", item.year || ""));
-      box.append(head, markLanguage(el("p", item.text)));
-      econList.append(box);
-    }
   }
 
   // --- Simulator Logic ---
@@ -690,6 +687,8 @@
       monthSelect.append(new Option(t("حمّل بيانات الكاش الأول", "Load cash-flow data first"), ""));
     }
     updateSimReady();
+    if (uniqueMonths.length) runSimulation();
+    else clearSimulationResults();
 
     for (const inv of state.simulation?.invoices || []) {
       const opt = el("option", `${inv.invoice_id} (${inv.direction} · ${inv.cash_month.slice(0, 7)} · ${inv.amount_original} ${inv.currency})`);
@@ -830,50 +829,114 @@
     }
   }
 
+  function clearSimulationResults() {
+    for (const id of ["sim-base-end", "sim-scen-end", "sim-base-status", "sim-scen-status"]) $(id).textContent = "—";
+    for (const id of ["sim-base-status", "sim-scen-status"]) delete $(id).dataset.tone;
+    for (const id of ["sim-base-low", "sim-scen-low"]) $(id).textContent = t("الكاش آخر الخطة", "Cash at plan end");
+    $("sim-end-delta").textContent = t("حمّل شركة وضيف قرار عشان تشوف الفرق.", "Load a company and add a decision to see the difference.");
+    delete $("sim-end-delta").dataset.tone;
+    renderCashflowChart($("sim-compare-chart"), []);
+    for (const id of ["sim-diff-wrap", "sim-table-wrap"]) $(id).replaceChildren(el("p", "لا توجد بيانات محاكاة بعد.", "empty-hint"));
+  }
+
+  function signed(val, format) {
+    if (!val) return "—";
+    return (val > 0 ? "+" : "−") + format(Math.abs(val));
+  }
+
+  function monthGap(base, scenario) {
+    if (base === scenario) return ["—", ""];
+    if (!base) return [t("ظهر", "New"), "is-worse"];
+    if (!scenario) return [t("اختفى", "Gone"), "is-better"];
+    const [by, bm] = base.split("-").map(Number);
+    const [sy, sm] = scenario.split("-").map(Number);
+    const gap = (sy - by) * 12 + (sm - bm);
+    return [signed(gap, (n) => n + " " + t("شهر", "mo")), gap > 0 ? "is-better" : "is-worse"];
+  }
+
+  function diffCell(delta, betterWhenHigher, format) {
+    const cell = el("td", signed(delta, format), "num");
+    if (delta) cell.classList.add((delta > 0) === betterWhenHigher ? "is-better" : "is-worse");
+    return cell;
+  }
+
+  function makeTable(headers, className = "data-table") {
+    const table = el("table", "", className);
+    const head = el("tr");
+    headers.forEach((h, i) => head.append(el("th", h, i ? "num" : "")));
+    const thead = el("thead");
+    thead.append(head);
+    const tbody = el("tbody");
+    table.append(thead, tbody);
+    return [table, tbody];
+  }
+
   function renderSimulationResults(data) {
     const s = data.summary;
-    $("sim-end-cash").textContent = `${fmtMoney(s.base_ending_cash)} ← ${fmtMoney(s.scenario_ending_cash)}`;
-    const sign = s.ending_delta >= 0 ? "+" : "";
-    $("sim-end-delta").textContent = t("الفرق الصافي في نهاية الخطة: " + sign + fmtMoney(s.ending_delta), "Net change at the end of the plan: " + sign + fmtMoney(s.ending_delta));
-    $("sim-funding-need").textContent = s.scenario_funding_needed !== null ? fmtMoney(s.scenario_funding_needed) : "—";
-    $("sim-first-below").textContent = s.scenario_first_below
-      ? t("أول شهر تحت حد الأمان: " + s.scenario_first_below.slice(0, 7), "First month below safety floor: " + s.scenario_first_below.slice(0, 7))
-      : t("لا يوجد عجز تحت حد الأمان", "No month falls below the safety floor");
+    const sides = [["base", "sim-base"], ["scenario", "sim-scen"]];
+    for (const [side, prefix] of sides) {
+      const [statusAr, statusEn, tone] = CASH_STATUS[s[side + "_status"]] || CASH_STATUS.covered;
+      $(prefix + "-end").textContent = fmtMoney(s[side + "_ending_cash"]);
+      $(prefix + "-status").textContent = t(statusAr, statusEn);
+      $(prefix + "-status").dataset.tone = tone;
+      const low = s[side + "_lowest_cash"], lowMonth = monthLabel(s[side + "_lowest_month"]);
+      $(prefix + "-low").textContent = t("أقل رصيد " + fmtMoney(low) + " في " + lowMonth, "Lowest cash " + fmtMoney(low) + " in " + lowMonth);
+    }
 
-    if (data.risk_comparison) {
-      const rc = data.risk_comparison;
-      const dSign = rc.delta_pct_points > 0 ? "+" : "";
-      $("sim-risk-delta").textContent = `${rc.before.probability_pct}% ← ${rc.after.probability_pct}% (${dSign}${rc.delta_pct_points}%)`;
-      $("sim-risk-note").textContent = t("المستوى بعد القرار: " + rc.after.risk_label_ar, "Risk level after decision: " + (rc.after.risk_label_en || RISK_LABELS_EN[rc.after.risk_label_ar] || rc.after.risk_label_ar));
+    const delta = $("sim-end-delta");
+    if (!state.operations.length) {
+      delta.textContent = t("ده الوضع الحالي. ضيف قرار عشان تشوف الفرق.", "This is the current plan. Add a decision to see the difference.");
+      delete delta.dataset.tone;
+    } else if (!s.ending_delta) {
+      delta.textContent = t("القرارات دي مش بتغيّر الكاش آخر الخطة.", "These decisions don't change cash at the end of the plan.");
+      delete delta.dataset.tone;
     } else {
-      $("sim-risk-delta").textContent = "—";
-      $("sim-risk-note").textContent = "يتطلب قوائم مالية مع جدول الكاش";
+      const amount = signed(s.ending_delta, fmtMoney);
+      delta.textContent = t("السيناريو بيغيّر الكاش آخر الخطة بـ " + amount, "The scenario changes cash at the end of the plan by " + amount);
+      delta.dataset.tone = s.ending_delta > 0 ? "ok" : "danger";
     }
 
     renderCashflowChart($("sim-compare-chart"), data.base, data.scenario);
 
-    const wrap = $("sim-table-wrap");
-    wrap.replaceChildren();
-    const table = el("table", "", "data-table");
-    const thead = el("thead");
-    thead.innerHTML = "<tr><th>" + t("الشهر", "Month") + "</th><th>" + t("تحصيل الأساس", "Baseline collections") + "</th><th>" + t("مدفوعات الأساس", "Baseline payments") + "</th><th>" + t("إغلاق الأساس", "Baseline closing cash") + "</th><th>" + t("إغلاق السيناريو", "Scenario closing cash") + "</th><th>" + t("الفرق", "Difference") + "</th></tr>";
-    const tbody = el("tbody");
+    const [diffTable, diffBody] = makeTable([t("البند", "Item"), t("الحالي", "Current"), t("السيناريو", "Scenario"), t("الفرق", "Difference")], "data-table diff-table");
+    const addRow = (label, base, scenario, diff) => {
+      const tr = el("tr");
+      tr.append(el("td", label), el("td", base, "num"), el("td", scenario, "num"), diff);
+      diffBody.append(tr);
+    };
+    const none = t("لا يوجد", "None");
+    const gapCell = (key) => {
+      const [text, cls] = monthGap(monthLabel(s["base_" + key]), monthLabel(s["scenario_" + key]));
+      return el("td", text, "num" + (cls ? " " + cls : ""));
+    };
+    addRow(t("الكاش آخر الخطة", "Cash at plan end"), fmtMoney(s.base_ending_cash), fmtMoney(s.scenario_ending_cash), diffCell(s.ending_delta, true, fmtMoney));
+    addRow(t("أقل رصيد كاش", "Lowest cash"), fmtMoney(s.base_lowest_cash), fmtMoney(s.scenario_lowest_cash), diffCell(s.scenario_lowest_cash - s.base_lowest_cash, true, fmtMoney));
+    addRow(t("أول شهر تحت الحد الأدنى", "First month below the minimum"), monthLabel(s.base_first_below) || none, monthLabel(s.scenario_first_below) || none, gapCell("first_below"));
+    addRow(t("أول شهر الكاش فيه سالب", "First month with negative cash"), monthLabel(s.base_first_negative) || none, monthLabel(s.scenario_first_negative) || none, gapCell("first_negative"));
+    addRow(t("شهور الكاش موجب", "Months with positive cash"), String(s.base_positive_months), String(s.scenario_positive_months), diffCell(s.scenario_positive_months - s.base_positive_months, true, String));
+    const baseFund = s.base_funding_needed || 0, scenFund = s.scenario_funding_needed || 0;
+    addRow(t("تمويل يرجّعك للحد الأدنى", "Funding to get back to the minimum"), fmtMoney(baseFund), fmtMoney(scenFund), diffCell(scenFund - baseFund, false, fmtMoney));
+    if (data.risk_comparison) {
+      const rc = data.risk_comparison;
+      addRow(t("احتمال التعثر (تقديري)", "Distress risk (estimate)"), rc.before.probability_pct + "%", rc.after.probability_pct + "%", diffCell(rc.delta_pct_points, false, (n) => n + " " + t("نقطة", "pts")));
+    }
+    $("sim-diff-wrap").replaceChildren(diffTable);
+
+    const [table, tbody] = makeTable([t("الشهر", "Month"), t("الحالي", "Current"), t("السيناريو", "Scenario"), t("الفرق", "Difference"), t("تحصيل السيناريو", "Scenario collections"), t("مدفوعات السيناريو", "Scenario payments")]);
     data.base.forEach((b, i) => {
       const sc = data.scenario[i];
-      const delta = sc.closing - b.closing;
       const tr = el("tr", "", sc.floor !== null && sc.closing < sc.floor ? "alert-row" : "");
       tr.append(
         el("td", b.label),
-        el("td", fmtNum(sc.receipts, 0), "num"),
-        el("td", fmtNum(sc.payments, 0), "num"),
         el("td", fmtNum(b.closing, 0), "num"),
         el("td", fmtNum(sc.closing, 0), "num"),
-        el("td", `${delta >= 0 ? "+" : ""}${fmtNum(delta, 0)}`, "num"),
+        diffCell(sc.closing - b.closing, true, (n) => fmtNum(n, 0)),
+        el("td", fmtNum(sc.receipts, 0), "num"),
+        el("td", fmtNum(sc.payments, 0), "num"),
       );
       tbody.append(tr);
     });
-    table.append(thead, tbody);
-    wrap.append(table);
+    $("sim-table-wrap").replaceChildren(table);
   }
 
   // --- Market Intelligence ---
@@ -936,9 +999,8 @@
         return;
       }
       setMarketStatus(t("يعرض " + data.cards.length + " من المصادر", "Showing " + data.cards.length + (data.cards.length === 1 ? " source" : " sources")));
-      data.cards.forEach((c, idx) => {
+      data.cards.forEach((c) => {
         const card = el("article", "", "market-card");
-        card.style.setProperty("--stagger", String(Math.min(idx, 10)));
         const top = el("div", "", "market-card-top");
         const inEgypt = (c.regions || []).includes("EGY");
         const tagText = c.publication_type
@@ -1054,9 +1116,7 @@
   });
 
   $("mf-clear-btn")?.addEventListener("click", () => {
-    state.manualFinancials = {};
-    saveJson(MANUAL_KEY, {});
-    document.querySelectorAll("#manual-fin-form input").forEach((inp) => { inp.value = ""; });
+    clearManualFinancials();
     refreshDashboard();
   });
 
@@ -1093,6 +1153,19 @@
     link.href = "/assets/import-frame.css";
     doc.head.append(link);
   }
+
+  function syncFrameTheme(frame) {
+    const root = frame.contentDocument?.documentElement;
+    if (root) root.dataset.theme = document.documentElement.dataset.theme || "light";
+  }
+
+  const frames = ["standalone-import-frame", "workbook-review-frame"].map($).filter(Boolean);
+  frames.forEach((frame) => {
+    frame.addEventListener("load", () => syncFrameTheme(frame));
+    syncFrameTheme(frame);
+  });
+  new MutationObserver(() => frames.forEach(syncFrameTheme))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   const importFrame = $("standalone-import-frame");
   importFrame?.addEventListener("load", () => styleImportFrame(importFrame));

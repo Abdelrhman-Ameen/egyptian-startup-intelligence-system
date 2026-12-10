@@ -8,54 +8,87 @@
   <link rel="icon" type="image/svg+xml" href="/assets/finchat.svg?v=__ASSET_VERSION__">
   <script src="/assets/theme.js?v=__ASSET_VERSION__"></script>
   <link rel="stylesheet" href="/assets/fonts/plex.css?v=__ASSET_VERSION__">
-  <link rel="stylesheet" href="/assets/chat.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="/assets/tokens.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="/assets/controls.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/assets/auth.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/financial-import/financial-import-assets/language.css?v=__ASSET_VERSION__">
   <script src="/financial-import/financial-import-assets/language.js?v=__ASSET_VERSION__"></script>
   <script src="/assets/login.js?v=__ASSET_VERSION__" defer></script>
 </head>
 <body class="login-body">
-  <header class="login-top">
-    <a class="brand" href="/login">
-      <img class="brand-mark" src="/assets/finchat.svg?v=__ASSET_VERSION__" width="40" height="40" alt="">
-      <span class="brand-name" lang="en" dir="ltr">FinVision · FinChat</span>
-    </a>
-    <div class="top-actions">
-      <button type="button" id="language-toggle" class="language-toggle" aria-label="Switch language">العربية</button>
-      <div class="theme-picker" role="group" aria-label="Appearance">
-        <button type="button" data-theme-value="light" aria-label="Light theme" aria-pressed="false">
-          <span class="theme-symbol sun" aria-hidden="true">☼</span><span class="theme-label">Light</span>
-        </button>
-        <button type="button" data-theme-value="dark" aria-label="Dark theme" aria-pressed="false">
-          <span class="theme-symbol moon" aria-hidden="true">◐</span><span class="theme-label">Dark</span>
-        </button>
+  <div class="login-shell">
+    <aside class="login-aside" aria-hidden="true">
+      <a class="brand" href="/login" tabindex="-1">
+        <img class="brand-mark" src="/assets/finchat.svg?v=__ASSET_VERSION__" width="36" height="36" alt="">
+        <span class="brand-name" lang="en" dir="ltr">FinVision · FinChat</span>
+      </a>
+      <div class="login-pitch">
+        <h2>Your company's cash, risk and market in one place.</h2>
+        <ul class="login-points">
+          <li>A monthly cash plan built from your own statements</li>
+          <li>Distress risk with the ratios that drive it</li>
+          <li>Try a decision and see your cash before you make it</li>
+        </ul>
       </div>
-    </div>
-  </header>
+      <figure class="login-preview">
+        <div class="login-preview-head">
+          <span>Cash at plan end</span>
+          <strong dir="ltr">2,243,768 EGP</strong>
+        </div>
+        <svg viewBox="0 0 320 96" preserveAspectRatio="none">
+          <path class="area" d="M0 78 L40 74 L80 75 L120 80 L160 66 L200 56 L240 44 L280 30 L320 12 L320 96 L0 96 Z"/>
+          <path class="current" d="M0 78 L40 74 L80 75 L120 80 L160 66 L200 56 L240 44 L280 30 L320 12"/>
+          <path class="scenario" d="M0 78 L40 72 L80 70 L120 72 L160 56 L200 44 L240 30 L280 20 L320 4"/>
+          <path class="floor" d="M0 84 H320"/>
+        </svg>
+      </figure>
+      <p class="login-foot">Egyptian Startup Intelligence System</p>
+    </aside>
 
-  <main class="login-main">
-    <form id="login-form" class="login-card" novalidate>
-      <h1 id="login-title">Log in</h1>
-      <p class="login-sub">Log in to keep your company data and chats.</p>
+    <main class="login-main">
+      <div class="login-tools">
+        <a class="brand login-brand-small" href="/login">
+          <img class="brand-mark" src="/assets/finchat.svg?v=__ASSET_VERSION__" width="32" height="32" alt="">
+          <span class="brand-name" lang="en" dir="ltr">FinVision</span>
+        </a>
+        <div class="pref-row">
+          <button type="button" id="language-toggle" class="language-toggle" aria-label="Switch language">العربية</button>
+          <div class="theme-picker" role="group" aria-label="Appearance">
+            <button type="button" data-theme-value="light" aria-label="Light theme" aria-pressed="false">
+              <span class="theme-symbol sun" aria-hidden="true">☼</span>
+            </button>
+            <button type="button" data-theme-value="dark" aria-label="Dark theme" aria-pressed="false">
+              <span class="theme-symbol moon" aria-hidden="true">◐</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
-      <label class="login-field" id="name-field" hidden>
-        <span>Name</span>
-        <input id="login-name" name="name" type="text" maxlength="80" autocomplete="name">
-      </label>
-      <label class="login-field">
-        <span>Email</span>
-        <input id="login-email" name="email" type="email" maxlength="254" autocomplete="email" required dir="ltr">
-      </label>
-      <label class="login-field">
-        <span>Password</span>
-        <input id="login-password" name="password" type="password" maxlength="128" autocomplete="current-password" required dir="ltr">
-        <small id="password-hint" class="login-hint" hidden>At least 8 characters</small>
-      </label>
+      <form id="login-form" class="login-card" novalidate>
+        <div class="login-head">
+          <h1 id="login-title">Log in</h1>
+          <p class="login-sub">Log in to keep your company data and chats.</p>
+        </div>
 
-      <p id="login-error" class="login-error" role="alert" hidden></p>
-      <button type="submit" id="login-submit" class="login-submit">Log in</button>
-      <button type="button" id="login-switch" class="login-switch">No account? Create one</button>
-    </form>
-  </main>
+        <label class="login-field" id="name-field" hidden>
+          <span>Name</span>
+          <input id="login-name" name="name" type="text" maxlength="80" autocomplete="name">
+        </label>
+        <label class="login-field">
+          <span>Email</span>
+          <input id="login-email" name="email" type="email" maxlength="254" autocomplete="email" required dir="ltr">
+        </label>
+        <label class="login-field">
+          <span>Password</span>
+          <input id="login-password" name="password" type="password" maxlength="128" autocomplete="current-password" required dir="ltr">
+          <small id="password-hint" class="login-hint" hidden>At least 8 characters</small>
+        </label>
+
+        <p id="login-error" class="login-error" role="alert" hidden></p>
+        <button type="submit" id="login-submit" class="btn-primary login-submit">Log in</button>
+        <p class="login-switch-row"><button type="button" id="login-switch" class="login-switch">No account? Create one</button></p>
+      </form>
+    </main>
+  </div>
 </body>
 </html>

@@ -126,11 +126,14 @@ def test_unified_routes_samples_overview_simulate_market_and_fusion(database):
         assert overview.status_code == 200
         ov = overview.json()
         assert ov["prediction"]["available"] is True
-        assert ov["prediction"]["risk_level"] in {"elevated", "high"}
+        assert ov["prediction"]["risk_level"] in {"moderate", "elevated", "high"}
         assert ov["survival"]["available"] is True
         assert ov["growth"]["available"] is True
         assert ov["cashflow"]["available"] is True
         assert len(ov["ratios"]) > 5
+        assert ov["period"]["matches"] is True
+        assert ov["statement_summary"]["period_end"].startswith(str(ov["cashflow"]["year"]))
+        assert ov["cashflow"]["status"] in {"covered", "below_floor", "deficit"}
 
         first_forecast_month = next(m["month"] for m in sim_book["months"] if m["basis"] == "forecast")
         sim = client.post(

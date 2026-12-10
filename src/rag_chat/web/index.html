@@ -8,121 +8,116 @@
   <link rel="icon" type="image/svg+xml" href="/assets/finchat.svg?v=__ASSET_VERSION__">
   <script src="/assets/theme.js?v=__ASSET_VERSION__"></script>
   <link rel="stylesheet" href="/assets/fonts/plex.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="/assets/tokens.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="/assets/controls.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/assets/chat.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/assets/dashboard.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/assets/auth.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/financial-import/financial-import-assets/language.css?v=__ASSET_VERSION__">
   <script src="/financial-import/financial-import-assets/language.js?v=__ASSET_VERSION__"></script>
+  <script src="/assets/select.js?v=__ASSET_VERSION__" defer></script>
   <script src="/assets/chat.js?v=__ASSET_VERSION__" defer></script>
   <script src="/assets/dashboard.js?v=__ASSET_VERSION__" defer></script>
   <script src="/assets/auth.js?v=__ASSET_VERSION__" defer></script>
 </head>
 <body class="app-body">
-  <header class="top app-topbar">
-    <div class="top-inner app-topbar-inner">
-      <div class="brand-cluster">
-        <button type="button" id="nav-drawer-toggle" class="icon-btn mobile-only" aria-label="Menu" aria-expanded="false">☰</button>
-        <a class="brand" href="/" data-nav="dashboard">
-          <img class="brand-mark" src="/assets/finchat.svg?v=__ASSET_VERSION__" width="40" height="40" alt="">
-          <div class="brand-titles">
-            <span class="brand-name" lang="en" dir="ltr">FinVision · FinChat</span>
-            <span class="brand-sub">Egyptian Startup Intelligence System</span>
-          </div>
-        </a>
-      </div>
-
-      <div class="company-ribbon" id="company-ribbon">
-        <span class="company-badge" id="active-company-label">No financial file loaded</span>
-        <div class="company-quick-actions">
-          <button type="button" class="pill-btn" id="global-upload-btn">Upload Excel / CSV</button>
-          <input id="global-upload-input" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
-          <select id="sample-picker" class="sample-select" aria-label="Load sample company">
-            <option value="">Load a sample company…</option>
-            <option value="company_a">Company A (stable)</option>
-            <option value="company_b">Company B (cash pressure)</option>
-            <option value="company_c">Company C (elevated risk)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="top-actions">
-        <div class="account-box" id="account-box" hidden>
-          <span class="account-name" id="account-name"></span>
-          <button type="button" id="logout-btn" class="account-logout">Log out</button>
-        </div>
-        <button type="button" id="language-toggle" class="language-toggle" aria-label="Switch language">العربية</button>
-        <p id="availability" class="availability top-status" role="status" data-state="pending">
-          <span id="availability-text">Checking system…</span>
-        </p>
-        <div class="theme-picker" role="group" aria-label="Appearance">
-          <button type="button" data-theme-value="light" aria-label="Light theme" aria-pressed="false">
-            <span class="theme-symbol sun" aria-hidden="true">☼</span><span class="theme-label">Light</span>
-          </button>
-          <button type="button" data-theme-value="dark" aria-label="Dark theme" aria-pressed="false">
-            <span class="theme-symbol moon" aria-hidden="true">◐</span><span class="theme-label">Dark</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
   <div class="app-shell">
     <aside class="app-sidebar" id="app-sidebar" aria-label="Main navigation">
+      <a class="brand" href="/" data-nav="dashboard">
+        <img class="brand-mark" src="/assets/finchat.svg?v=__ASSET_VERSION__" width="36" height="36" alt="">
+        <span class="brand-titles">
+          <span class="brand-name" lang="en" dir="ltr">FinVision · FinChat</span>
+          <span class="brand-sub">Egyptian Startup Intelligence System</span>
+        </span>
+      </a>
+
       <nav class="nav-list">
         <button type="button" class="nav-item active" data-view="dashboard">
-          <span class="nav-icon" aria-hidden="true">◈</span>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg>
           <span class="nav-text">Overview</span>
         </button>
         <button type="button" class="nav-item" data-view="chat">
-          <span class="nav-icon" aria-hidden="true">✦</span>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>
           <span class="nav-text">FinChat assistant</span>
         </button>
         <button type="button" class="nav-item" data-view="simulator">
-          <span class="nav-icon" aria-hidden="true">⇄</span>
-          <span class="nav-text">Scenario simulator</span>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg>
+          <span class="nav-text">Scenario room</span>
         </button>
         <button type="button" class="nav-item" data-view="import">
-          <span class="nav-icon" aria-hidden="true">▤</span>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>
           <span class="nav-text">Financial statements</span>
         </button>
         <button type="button" class="nav-item" data-view="market">
-          <span class="nav-icon" aria-hidden="true">◔</span>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V7M17 16v-7"/></svg>
           <span class="nav-text">Market intelligence</span>
         </button>
         <button type="button" class="nav-item" data-view="profile">
-          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V8l7-4 7 4v12M9 20v-5h6v5M9 10h.01M15 10h.01"/></svg>
           <span class="nav-text">Company profile</span>
         </button>
       </nav>
 
-      <div class="sidebar-card" id="sidebar-summary">
-        <div class="sidebar-card-head">Current assessment</div>
-        <div class="sidebar-metric">
-          <span>Distress risk</span>
-          <strong id="sidebar-risk-val" dir="ltr">—</strong>
+      <div class="sidebar-foot">
+        <div class="account-box" id="account-box" hidden>
+          <span class="account-avatar" id="account-avatar" aria-hidden="true"></span>
+          <span class="account-name" id="account-name"></span>
+          <button type="button" id="logout-btn" class="account-logout">Log out</button>
         </div>
-        <div class="sidebar-metric">
-          <span>Cash runway</span>
-          <strong id="sidebar-surv-val" dir="ltr">—</strong>
+        <div class="pref-row">
+          <button type="button" id="language-toggle" class="language-toggle" aria-label="Switch language">العربية</button>
+          <div class="theme-picker" role="group" aria-label="Appearance">
+            <button type="button" data-theme-value="light" aria-label="Light theme" aria-pressed="false">
+              <span class="theme-symbol sun" aria-hidden="true">☼</span>
+            </button>
+            <button type="button" data-theme-value="dark" aria-label="Dark theme" aria-pressed="false">
+              <span class="theme-symbol moon" aria-hidden="true">◐</span>
+            </button>
+          </div>
         </div>
-        <div class="sidebar-metric">
-          <span>Growth health</span>
-          <strong id="sidebar-growth-val" dir="ltr">—</strong>
-        </div>
+        <p id="availability" class="availability top-status" role="status" data-state="pending">
+          <span id="availability-text">Checking system…</span>
+        </p>
       </div>
     </aside>
+
+    <div class="app-main">
+      <header class="app-topbar">
+        <button type="button" id="nav-drawer-toggle" class="icon-btn mobile-only" aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="company-ribbon" id="company-ribbon">
+          <div class="company-current">
+            <span class="company-mark" aria-hidden="true"></span>
+            <span class="company-badge" id="active-company-label">No financial file loaded</span>
+          </div>
+          <div class="company-quick-actions">
+            <select id="sample-picker" class="sample-select" aria-label="Load sample company">
+              <option value="">Load a sample company…</option>
+              <option value="company_a">Company A (stable)</option>
+              <option value="company_b">Company B (cash pressure)</option>
+              <option value="company_c">Company C (elevated risk)</option>
+            </select>
+            <button type="button" class="btn-primary" id="global-upload-btn">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>
+              <span>Upload Excel / CSV</span>
+            </button>
+            <input id="global-upload-input" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+          </div>
+        </div>
+      </header>
 
     <div class="app-workspace">
       <!-- 1. DASHBOARD VIEW -->
       <section id="view-dashboard" class="app-view active" aria-labelledby="dash-title" data-empty="true">
         <div class="view-head">
           <div>
-            <h1 id="dash-title">لوحة التحكم الذكية</h1>
-            <p class="view-subtitle">مخاطر التعثر والكاش والسيولة في مكان واحد، في سياق الاقتصاد المصري.</p>
+            <h1 id="dash-title">لوحة التحكم</h1>
+            <p class="view-subtitle" id="dash-period">الكاش والمخاطر بتاعة شركتك في صفحة واحدة.</p>
           </div>
           <div class="view-head-actions">
-            <button type="button" class="btn-secondary" data-jump="simulator">جرب سيناريو What-If</button>
-            <button type="button" class="btn-primary" data-jump="chat">اسأل FinChat عن شركتك</button>
+            <button type="button" class="btn-secondary" data-jump="simulator">جرّب سيناريو</button>
+            <button type="button" class="btn-primary" data-jump="chat">اسأل FinChat</button>
           </div>
         </div>
 
@@ -142,106 +137,85 @@
             <button type="button" class="link-btn" data-sample="company_c">Company C (elevated risk)</button>
           </p>
         </div>
-        <div class="kpi-grid">
-          <article class="kpi-card kpi-risk">
-            <div class="kpi-top">
-              <span class="kpi-label">احتمال التعثر المالي</span>
-              <span class="kpi-pill" id="kpi-risk-badge">غير محسوب</span>
-            </div>
-            <div class="kpi-gauge-row">
-              <div class="gauge-wrap" id="risk-gauge"></div>
-              <div class="kpi-meta">
-                <strong class="kpi-big" id="kpi-risk-pct" dir="ltr">—</strong>
-                <small id="kpi-risk-sub">عتبة التنبيه: 46%</small>
-              </div>
-            </div>
-          </article>
 
-          <article class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">استمرارية السيولة</span>
-              <span class="kpi-pill" id="kpi-surv-badge">—</span>
-            </div>
-            <strong class="kpi-big" id="kpi-surv-score" dir="ltr">—</strong>
-            <p class="kpi-foot" id="kpi-surv-note" dir="auto">أفق الكاش المتاح وتغطية حد الأمان</p>
-          </article>
-
-          <article class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">صحة النمو</span>
-              <span class="kpi-pill" id="kpi-growth-badge">—</span>
-            </div>
-            <strong class="kpi-big" id="kpi-growth-score" dir="ltr">—</strong>
-            <p class="kpi-foot" id="kpi-growth-note" dir="auto">الهوامش والعائد وتطور التحصيل</p>
-          </article>
-
-          <article class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">رصيد الكاش النهائي المتوقع</span>
+        <div class="stat-row">
+          <article class="stat">
+            <div class="stat-head">
+              <span class="stat-label">الكاش آخر الخطة</span>
               <span class="kpi-pill" id="kpi-cash-badge">—</span>
             </div>
-            <strong class="kpi-big" id="kpi-cash-end" dir="ltr">—</strong>
-            <p class="kpi-foot" id="kpi-cash-note" dir="auto">صافي التدفقات خلال الخطة</p>
+            <strong class="stat-value" id="kpi-cash-end" dir="ltr">—</strong>
+            <p class="stat-note" id="kpi-cash-note" dir="auto">صافي التدفقات خلال الخطة</p>
+          </article>
+          <article class="stat">
+            <div class="stat-head">
+              <span class="stat-label">أقل رصيد كاش</span>
+            </div>
+            <strong class="stat-value" id="kpi-low-cash" dir="ltr">—</strong>
+            <p class="stat-note" id="kpi-low-note" dir="auto">—</p>
+          </article>
+          <article class="stat">
+            <div class="stat-head">
+              <span class="stat-label">تمويل يرجّعك للحد الأدنى</span>
+            </div>
+            <strong class="stat-value" id="kpi-funding" dir="ltr">—</strong>
+            <p class="stat-note" id="kpi-funding-note" dir="auto">—</p>
+          </article>
+          <article class="stat">
+            <div class="stat-head">
+              <span class="stat-label">احتمال التعثر (تقديري)</span>
+              <span class="kpi-pill" id="kpi-risk-badge">غير محسوب</span>
+            </div>
+            <strong class="stat-value" id="kpi-risk-pct" dir="ltr">—</strong>
+            <p class="stat-note" id="kpi-risk-sub">عتبة التنبيه: 46%</p>
           </article>
         </div>
 
-        <div class="dash-charts-grid">
-          <article class="panel-card">
-            <div class="panel-head">
-              <div>
-                <h2>منحنى التدفق النقدي الشهري</h2>
-                <p>رصيد نهاية كل شهر مقارنة بحد الأمان النقدي</p>
-              </div>
-              <span class="panel-tag" id="cashflow-period-tag">—</span>
-            </div>
-            <div class="chart-box" id="dash-cashflow-chart">
-              <p class="empty-hint">حمّل ملف تدفقات نقدية أو شركة تجريبية لعرض الرسم البياني.</p>
-            </div>
-          </article>
-
-          <article class="panel-card">
-            <div class="panel-head">
-              <div>
-                <h2>إيه اللي بيحرك المخاطر؟</h2>
-                <p>أكتر النسب المالية تأثيرًا في رفع أو خفض احتمال التعثر</p>
-              </div>
-              <span class="panel-tag" id="shap-coverage-tag">—</span>
-            </div>
-            <div class="shap-box" id="dash-shap-chart">
-              <p class="empty-hint">بمجرد توافر القوائم المالية تظهر هنا عوامل SHAP بالتفصيل.</p>
-            </div>
-            <details class="how-it-works">
-              <summary>إزاي بنحسب المخاطر؟</summary>
-              <p>موديل LightGBM متدرب على بيانات شركات حقيقية بيقدّر احتمال التعثر من النسب المالية، وتفسير SHAP بيوضح كل نسبة رفعت النتيجة أو قللتها قد إيه.</p>
-            </details>
-          </article>
+        <div class="score-strip">
+          <div class="score">
+            <span class="score-label">استمرارية السيولة</span>
+            <strong id="kpi-surv-score" dir="ltr">—</strong>
+            <span class="kpi-pill" id="kpi-surv-badge">—</span>
+            <small id="kpi-surv-note" dir="auto">أفق الكاش المتاح وتغطية حد الأمان</small>
+          </div>
+          <div class="score">
+            <span class="score-label">صحة النمو</span>
+            <strong id="kpi-growth-score" dir="ltr">—</strong>
+            <span class="kpi-pill" id="kpi-growth-badge">—</span>
+            <small id="kpi-growth-note" dir="auto">الهوامش والعائد وتطور التحصيل</small>
+          </div>
         </div>
 
-        <div class="dash-bottom-grid">
-          <article class="panel-card" id="ratios-panel">
-            <div class="panel-head">
-              <div>
-                <h2>المؤشرات والنسب المالية الرئيسية</h2>
-                <p>النسب اللي بيستخدمها موديل المخاطر، ومؤشرات السيولة والربحية من قوائمك</p>
-              </div>
-              <span class="panel-tag" id="stmt-period-tag">—</span>
+        <article class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>منحنى التدفق النقدي الشهري</h2>
+              <p>رصيد نهاية كل شهر مقارنة بحد الأمان النقدي</p>
             </div>
-            <div class="ratios-grid" id="dash-ratios-grid">
-              <p class="empty-hint">لا توجد قوائم مالية محملة بعد.</p>
-            </div>
-          </article>
+            <span class="panel-tag" id="cashflow-period-tag">—</span>
+          </div>
+          <div class="chart-box" id="dash-cashflow-chart">
+            <p class="empty-hint">حمّل ملف تدفقات نقدية أو شركة تجريبية لعرض الرسم البياني.</p>
+          </div>
+        </article>
 
-          <article class="panel-card">
-            <div class="panel-head">
-              <div>
-                <h2>ملخص السياق الاقتصادي المصري</h2>
-                <p>أحدث المؤشرات المنشورة من قاعدة المعرفة المحلية</p>
-              </div>
-              <button type="button" class="link-btn" data-jump="market">استعراض الكل ←</button>
+        <article class="panel-card risk-card">
+          <div class="panel-head">
+            <div>
+              <h2>إيه اللي بيحرك المخاطر؟</h2>
+              <p>أكتر النسب المالية تأثيرًا في رفع أو خفض احتمال التعثر</p>
             </div>
-            <div class="econ-mini-list" id="dash-econ-list"></div>
-          </article>
-        </div>
+            <span class="panel-tag" id="shap-coverage-tag">—</span>
+          </div>
+          <p class="caveat">الموديل متدرب على شركات بولندية، مش مصرية. خد الرقم كمؤشر تقريبي، مش حكم نهائي.</p>
+          <div class="shap-box" id="dash-shap-chart">
+            <p class="empty-hint">بمجرد توافر القوائم المالية تظهر هنا عوامل SHAP بالتفصيل.</p>
+          </div>
+          <details class="how-it-works">
+            <summary>إزاي بنحسب المخاطر؟</summary>
+            <p>موديل LightGBM متدرب على القوائم المالية لشركات بولندية بيقدّر احتمال التعثر خلال سنة من النسب المالية. تفسير SHAP بيوضح كل نسبة رفعت النتيجة أو قللتها قد إيه. السوق المصري مختلف، فالرقم تقريبي.</p>
+          </details>
+        </article>
       </section>
 
       <!-- 2. FINCHAT VIEW -->
@@ -339,18 +313,18 @@
       <section id="view-simulator" class="app-view" aria-labelledby="sim-title">
         <div class="view-head">
           <div>
-            <h1 id="sim-title">محاكي السيناريوهات (What-If)</h1>
-            <p class="view-subtitle">ركّب قرارات متعددة (خفض مصاريف، تعيين، تغير دولار، فائدة، جدولة فاتورة) وشوف الأثر الفوري على الكاش والتمويل ومخاطر التعثر.</p>
+            <h1 id="sim-title">غرفة السيناريوهات</h1>
+            <p class="view-subtitle">غيّر قرار أو أكتر وشوف الكاش هيبقى إزاي جنب الوضع الحالي.</p>
           </div>
           <div class="view-head-actions">
-            <button type="button" class="btn-secondary" id="sim-clear-ops">مسح كل القرارات</button>
-            <button type="button" class="btn-primary" id="sim-run-btn" disabled>تشغيل المحاكاة</button>
+            <button type="button" class="btn-secondary" id="sim-clear-ops">امسح القرارات</button>
+            <button type="button" class="btn-primary" id="sim-run-btn" disabled>شغّل السيناريو</button>
           </div>
         </div>
 
         <div class="sim-layout">
-          <article class="panel-card sim-controls">
-            <h2>إضافة قرار للسيناريو</h2>
+          <aside class="panel-card sim-controls" aria-labelledby="sim-controls-title">
+            <h2 id="sim-controls-title">القرارات</h2>
             <div class="form-grid">
               <label>
                 <span>نوع القرار</span>
@@ -396,7 +370,7 @@
                 <input type="number" id="sim-op-value" step="any" value="-20" dir="ltr">
               </label>
 
-              <label id="sim-recurring-wrap" class="checkbox-row">
+              <label id="sim-recurring-wrap" class="checkbox-row switch-row">
                 <input type="checkbox" id="sim-op-recurring" checked>
                 <span>تطبيق شهري متكرر من شهر البداية</span>
               </label>
@@ -428,7 +402,7 @@
 
             <div class="sim-add-row">
               <button type="button" class="btn-secondary" id="sim-add-op-btn">＋ أضف للسيناريو</button>
-              <label class="checkbox-row">
+              <label class="checkbox-row switch-row">
                 <input type="checkbox" id="sim-auto-fund">
                 <span>تطبيق التمويل المقترح تلقائيًا</span>
               </label>
@@ -443,47 +417,52 @@
               <button type="button" class="pill-btn" data-preset="fx-shock">ارتفاع الدولار 15%</button>
               <button type="button" class="pill-btn" data-preset="hire">تعيين موظف (15 ألف)</button>
             </div>
-          </article>
+          </aside>
 
           <div class="sim-results">
-            <div class="sim-kpis">
-              <article class="kpi-card">
-                <span class="kpi-label">الكاش النهائي (الأساس ← السيناريو)</span>
-                <strong class="kpi-mid" id="sim-end-cash" dir="ltr">—</strong>
-                <p class="kpi-foot" id="sim-end-delta">—</p>
+            <div class="compare-row">
+              <article class="compare-card is-base">
+                <span class="compare-label">الوضع الحالي</span>
+                <strong class="compare-value" id="sim-base-end" dir="ltr">—</strong>
+                <span class="kpi-pill" id="sim-base-status">—</span>
+                <small id="sim-base-low" dir="auto">الكاش آخر الخطة</small>
               </article>
-              <article class="kpi-card">
-                <span class="kpi-label">التمويل المطلوب لتفادي العجز</span>
-                <strong class="kpi-mid" id="sim-funding-need" dir="ltr">—</strong>
-                <p class="kpi-foot" id="sim-first-below">—</p>
-              </article>
-              <article class="kpi-card">
-                <span class="kpi-label">أثر السيناريو على احتمال التعثر</span>
-                <strong class="kpi-mid" id="sim-risk-delta" dir="ltr">—</strong>
-                <p class="kpi-foot" id="sim-risk-note">يتطلب قوائم مالية مع جدول الكاش</p>
+              <article class="compare-card is-scenario">
+                <span class="compare-label">السيناريو</span>
+                <strong class="compare-value" id="sim-scen-end" dir="ltr">—</strong>
+                <span class="kpi-pill" id="sim-scen-status">—</span>
+                <small id="sim-scen-low" dir="auto">الكاش آخر الخطة</small>
               </article>
             </div>
+            <p class="sim-delta" id="sim-end-delta" role="status">حمّل شركة وضيف قرار عشان تشوف الفرق.</p>
 
             <article class="panel-card">
               <div class="panel-head">
                 <div>
-                  <h2>مقارنة مسار الكاش: الأساس مقابل السيناريو</h2>
-                  <p>الخط المتقطع = الخطة الأصلية · الخط المتصل = بعد القرارات</p>
+                  <h2>مسار الكاش</h2>
+                  <p>رصيد نهاية كل شهر في الوضع الحالي والسيناريو</p>
                 </div>
               </div>
               <div class="chart-box" id="sim-compare-chart">
-                <p class="empty-hint">حمّل ملف تدفق نقدي واضغط «تشغيل المحاكاة».</p>
+                <p class="empty-hint">حمّل ملف تدفقات نقدية أو شركة تجريبية لعرض الرسم البياني.</p>
               </div>
             </article>
 
             <article class="panel-card">
               <div class="panel-head">
-                <h2>جدول المقارنة الشهرية</h2>
+                <h2>الفرق بين الوضع الحالي والسيناريو</h2>
               </div>
-              <div class="table-wrap" id="sim-table-wrap">
+              <div class="table-wrap" id="sim-diff-wrap">
                 <p class="empty-hint">لا توجد بيانات محاكاة بعد.</p>
               </div>
             </article>
+
+            <details class="panel-card sim-months">
+              <summary><h2>الجدول الشهري</h2></summary>
+              <div class="table-wrap" id="sim-table-wrap">
+                <p class="empty-hint">لا توجد بيانات محاكاة بعد.</p>
+              </div>
+            </details>
           </div>
         </div>
       </section>
@@ -499,6 +478,18 @@
             <a class="btn-secondary" href="/financial-import/api/financial-statements/template.csv" download>تحميل قالب CSV</a>
           </div>
         </div>
+        <article class="panel-card" id="ratios-panel">
+          <div class="panel-head">
+            <div>
+              <h2>المؤشرات والنسب المالية الرئيسية</h2>
+              <p>النسب اللي بيستخدمها موديل المخاطر، ومؤشرات السيولة والربحية من قوائمك</p>
+            </div>
+            <span class="panel-tag" id="stmt-period-tag">—</span>
+          </div>
+          <div class="ratios-grid" id="dash-ratios-grid">
+            <p class="empty-hint">لا توجد قوائم مالية محملة بعد.</p>
+          </div>
+        </article>
         <div class="import-frame-card">
           <iframe id="standalone-import-frame" title="استيراد القوائم المالية" src="/financial-import/"></iframe>
         </div>
@@ -641,6 +632,7 @@
           </details>
         </div>
       </section>
+    </div>
     </div>
   </div>
 
