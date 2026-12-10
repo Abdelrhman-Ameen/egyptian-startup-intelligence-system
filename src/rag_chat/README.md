@@ -21,7 +21,7 @@ Select the generator in `.local/rag.env`. For Gemma, start Ollama with `OLLAMA_N
 
 Open [the local chat](http://127.0.0.1:8000/). Add `--port 8001` to the serve command if the default port is occupied. The first preparation downloads the pinned multilingual E5 tokenizer and ONNX model, about 129 MiB combined, and verifies both SHA-256 hashes. It builds SQLite and the NumPy vector index. Run `prepare` again after changing the knowledge base or its snapshots. Generated files and local configuration live under Git-ignored `.local/`.
 
-The app asks you to log in. Create an account on the login page the first time. Accounts, company profiles and saved chats are stored in `.local/accounts.sqlite`. Set `RAG_REQUIRE_LOGIN=0` to turn login off. See the [database design](../../docs/database-design.md).
+The app asks you to log in. Create an account on the login page the first time. Login uses Firebase Authentication, and company profiles and saved chats are stored in Cloud Firestore. Put the Firebase web API key and the service account file path in `.local/rag.env` (see `rag.env.example`). Set `RAG_REQUIRE_LOGIN=0` to turn login off. See the [database design](../../docs/database-design.md).
 
 ## What happens to a question
 

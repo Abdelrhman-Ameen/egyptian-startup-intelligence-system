@@ -78,32 +78,41 @@
     }
   }
 
-  async function start() {
-    const status = await api("/api/auth/me");
-    if (!status.user) {
-      if (status.login_required) location.replace("/login");
-      return;
-    }
-    showAccount(status.user);
+  // listen before the login check finishes, so an early answer or profile save is not lost
+  function listen() {
     $("logout-btn").addEventListener("click", logout);
     $("saved-chats").addEventListener("change", (event) => {
-      if (event.target.value) openChat(Number(event.target.value)).catch(console.error);
+      if (event.target.value) openChat(event.target.value).catch(console.error);
     });
     $("reset").addEventListener("click", () => {
       conversationId = null;
       $("saved-chats").value = "";
     });
     window.addEventListener("esis:chat-answered", (event) => {
-      saving = saving.then(() => saveAnswer(event.detail)).catch(console.error);
+      saving = saving.then(() => ready).then((user) => user && saveAnswer(event.detail)).catch(console.error);
     });
     window.addEventListener("esis:profile-saved", (event) => {
-      api("/api/account/profile", {method: "PUT", body: JSON.stringify(event.detail)}).catch(console.error);
+      ready.then((user) => user && api("/api/account/profile", {method: "PUT", body: JSON.stringify(event.detail)}))
+        .catch(console.error);
     });
+  }
 
+  async function start() {
+    const status = await api("/api/auth/me");
+    if (!status.user) {
+      if (status.login_required) location.replace("/login");
+      return null;
+    }
+    showAccount(status.user);
     const {profile} = await api("/api/account/profile");
     if (profile) window.dispatchEvent(new CustomEvent("esis:profile-remote", {detail: profile}));
     await refreshChatList();
+    return status.user;
   }
 
-  start().catch(console.error);
+  const ready = start().catch((error) => {
+    console.error(error);
+    return null;
+  });
+  listen();
 })();

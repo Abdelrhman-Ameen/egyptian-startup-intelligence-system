@@ -7,14 +7,15 @@ from dotenv import dotenv_values
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_CACHE = REPO / ".local" / "rag"
-DEFAULT_ACCOUNTS = REPO / ".local" / "accounts.sqlite"
+DEFAULT_FIREBASE_CREDENTIALS = REPO / ".local" / "firebase-service-account.json"
 
 
 @dataclass(frozen=True)
 class Settings:
     cache: Path = DEFAULT_CACHE
     require_login: bool = False
-    accounts: Path = DEFAULT_ACCOUNTS
+    firebase_credentials: Path = DEFAULT_FIREBASE_CREDENTIALS
+    firebase_api_key: str = ""
     api_key: str = field(default="", repr=False)
     model: str = "gemini-3.5-flash-lite"
     provider: str = "gemini"
@@ -34,7 +35,8 @@ class Settings:
         provider = option("RAG_PROVIDER", cls.provider).lower()
         cache = REPO / option("RAG_CACHE_DIR", str(DEFAULT_CACHE))
         require_login = option("RAG_REQUIRE_LOGIN", "1") == "1"
-        accounts = REPO / option("RAG_ACCOUNTS_DB", str(DEFAULT_ACCOUNTS))
+        firebase = {"firebase_credentials": REPO / option("FIREBASE_CREDENTIALS", str(DEFAULT_FIREBASE_CREDENTIALS)),
+                    "firebase_api_key": option("FIREBASE_WEB_API_KEY")}
         if provider == "ollama":
             model = option("OLLAMA_MODEL", "gemma3:4b")
             planner_model = option("OLLAMA_PLANNER_MODEL")
@@ -47,7 +49,7 @@ class Settings:
                 raise ValueError("RAG_WEB_SEARCH must be off, auto, ollama or exa")
             if web_search == "ollama" and not search_key:
                 raise ValueError("Set OLLAMA_API_KEY for Ollama web search")
-            return cls(cache=cache, require_login=require_login, accounts=accounts, provider=provider, model=model,
+            return cls(cache=cache, require_login=require_login, **firebase, provider=provider, model=model,
                        semantic_planner=option("RAG_SEMANTIC_PLANNER", planner_default) == "1",
                        ollama_url=option("OLLAMA_URL", cls.ollama_url),
                        planner_model=planner_model or None, web_search=web_search,
@@ -57,7 +59,7 @@ class Settings:
         return cls(
             cache=cache,
             require_login=require_login,
-            accounts=accounts,
+            **firebase,
             semantic_planner=option("RAG_SEMANTIC_PLANNER", "0") == "1",
             api_key=option("GEMINI_API_KEY"),
             model=option("GEMINI_MODEL", cls.model),

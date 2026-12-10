@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from ..rag_chat.dashboard_api import StartupProfile
-from . import database
+from .firebase import AccountError, Accounts, SESSION_LIFETIME
 
 
 SESSION_COOKIE = "esis_session"
@@ -41,11 +41,14 @@ class SavedExchange(BaseModel):
     answer: dict[str, Any]
 
 
-def accounts_path(request: Request):
-    path = getattr(request.app.state, "accounts_db", None)
-    if path is None:
+ChatId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9]+$")]
+
+
+def accounts_of(request: Request) -> Accounts:
+    accounts = getattr(request.app.state, "accounts", None)
+    if accounts is None:
         raise HTTPException(404, "الحسابات مش مفعلة على السيرفر ده.")
-    return path
+    return accounts
 
 
 def check_origin(request: Request) -> None:
@@ -55,21 +58,22 @@ def check_origin(request: Request) -> None:
 
 
 def current_user(request: Request) -> dict:
-    path = accounts_path(request)
-    token = request.cookies.get(SESSION_COOKIE)
-    user = database.session_user(path, token) if token else None
+    accounts = accounts_of(request)
+    cookie = request.cookies.get(SESSION_COOKIE)
+    user = accounts.identity.verify(cookie, check_revoked=True) if cookie else None
     if user is None:
         raise HTTPException(401, "سجّل الدخول الأول.")
     return user
 
 
-def start_session(request: Request, response: Response, user: dict) -> dict:
-    token = database.create_session(accounts_path(request), user["id"])
+def start_session(request: Request, response: Response, id_token: str) -> dict:
+    identity = accounts_of(request).identity
+    cookie = identity.session_cookie(id_token)
     response.set_cookie(
-        SESSION_COOKIE, token, max_age=int(database.SESSION_LIFETIME.total_seconds()), path="/",
+        SESSION_COOKIE, cookie, max_age=int(SESSION_LIFETIME.total_seconds()), path="/",
         httponly=True, samesite="strict", secure=request.url.scheme == "https",
     )
-    return {"user": user}
+    return {"user": identity.verify(cookie)}
 
 
 def build_accounts_router() -> APIRouter:
@@ -78,74 +82,82 @@ def build_accounts_router() -> APIRouter:
     @router.post("/api/auth/register", status_code=201)
     def register(details: Registration, request: Request, response: Response):
         check_origin(request)
-        user = database.create_user(accounts_path(request), details.name, details.email, details.password)
-        if user is None:
-            raise HTTPException(409, "الإيميل ده عليه حساب بالفعل.")
-        return start_session(request, response, user)
+        accounts = accounts_of(request)
+        try:
+            id_token = accounts.identity.sign_up(details.name, details.email, details.password)
+        except AccountError as error:
+            raise HTTPException(error.status, error.message) from None
+        session = start_session(request, response, id_token)
+        accounts.store.save_user(session["user"])
+        return session
 
     @router.post("/api/auth/login")
     def login(details: Login, request: Request, response: Response):
         check_origin(request)
-        user = database.check_login(accounts_path(request), details.email, details.password)
-        if user is None:
-            raise HTTPException(401, "الإيميل أو كلمة المرور غلط.")
-        return start_session(request, response, user)
+        try:
+            id_token = accounts_of(request).identity.sign_in(details.email, details.password)
+        except AccountError as error:
+            raise HTTPException(error.status, error.message) from None
+        return start_session(request, response, id_token)
 
     @router.post("/api/auth/logout")
     def logout(request: Request, response: Response):
         check_origin(request)
-        if token := request.cookies.get(SESSION_COOKIE):
-            database.delete_session(accounts_path(request), token)
+        identity = accounts_of(request).identity
+        cookie = request.cookies.get(SESSION_COOKIE)
+        user = identity.verify(cookie) if cookie else None
+        if user:
+            identity.revoke(user["id"])
         response.delete_cookie(SESSION_COOKIE, path="/")
         return {"ok": True}
 
     @router.get("/api/auth/me")
     def me(request: Request):
-        path = getattr(request.app.state, "accounts_db", None)
-        token = request.cookies.get(SESSION_COOKIE)
-        user = database.session_user(path, token) if path and token else None
-        return {"user": user, "accounts_enabled": path is not None,
+        accounts = getattr(request.app.state, "accounts", None)
+        cookie = request.cookies.get(SESSION_COOKIE)
+        user = accounts.identity.verify(cookie, check_revoked=True) if accounts and cookie else None
+        return {"user": user, "accounts_enabled": accounts is not None,
                 "login_required": request.app.state.require_login}
 
     @router.get("/api/account/profile")
     def read_profile(request: Request):
         user = current_user(request)
-        return {"profile": database.get_profile(accounts_path(request), user["id"])}
+        return {"profile": accounts_of(request).store.get_profile(user["id"])}
 
     @router.put("/api/account/profile")
     def write_profile(profile: StartupProfile, request: Request):
         check_origin(request)
         user = current_user(request)
-        database.save_profile(accounts_path(request), user["id"], profile.model_dump())
+        accounts_of(request).store.save_profile(user["id"], profile.model_dump())
         return {"profile": profile.model_dump()}
 
     @router.get("/api/account/conversations")
     def conversations(request: Request):
         user = current_user(request)
-        return {"conversations": database.list_conversations(accounts_path(request), user["id"])}
+        return {"conversations": accounts_of(request).store.list_conversations(user["id"])}
 
     @router.post("/api/account/conversations", status_code=201)
     def new_conversation(details: NewConversation, request: Request):
         check_origin(request)
         user = current_user(request)
-        return database.create_conversation(accounts_path(request), user["id"], details.title)
+        return accounts_of(request).store.create_conversation(user["id"], details.title)
 
     @router.get("/api/account/conversations/{conversation_id}")
-    def conversation(conversation_id: int, request: Request):
+    def conversation(conversation_id: ChatId, request: Request):
         user = current_user(request)
-        messages = database.conversation_messages(accounts_path(request), user["id"], conversation_id)
+        messages = accounts_of(request).store.conversation_messages(user["id"], conversation_id)
         if messages is None:
             raise HTTPException(404, "المحادثة دي مش موجودة.")
         return {"messages": messages}
 
     @router.post("/api/account/conversations/{conversation_id}/messages", status_code=201)
-    def save_message(conversation_id: int, exchange: SavedExchange, request: Request):
+    def save_message(conversation_id: ChatId, exchange: SavedExchange, request: Request):
         check_origin(request)
         user = current_user(request)
         if len(json.dumps(exchange.answer, ensure_ascii=False).encode()) > MAX_SAVED_ANSWER:
             raise HTTPException(413, "الرد أكبر من إنه يتحفظ.")
-        if not database.add_message(accounts_path(request), user["id"], conversation_id,
-                                    exchange.question, exchange.answer):
+        if not accounts_of(request).store.add_message(user["id"], conversation_id,
+                                                      exchange.question, exchange.answer):
             raise HTTPException(404, "المحادثة دي مش موجودة.")
         return {"ok": True}
 
