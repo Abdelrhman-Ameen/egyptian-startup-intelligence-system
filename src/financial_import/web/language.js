@@ -304,6 +304,13 @@
     ["مسار الكاش","Cash path"],["رصيد نهاية كل شهر في الوضع الحالي والسيناريو","Month-end cash in the current plan and the scenario"],
     ["الفرق بين الوضع الحالي والسيناريو","Current plan vs scenario"],["الجدول الشهري","Monthly table"]
   );
+  pairs.push(
+    ["الكاش والمخاطر والسوق بتاعة شركتك في مكان واحد.","Your company's cash, risk and market in one place."],
+    ["خطة كاش شهرية مبنية على قوائمك المالية","A monthly cash plan built from your own statements"],
+    ["احتمال التعثر والنسب اللي بتحركه","Distress risk with the ratios that drive it"],
+    ["جرّب قرار وشوف الكاش قبل ما تاخده","Try a decision and see your cash before you make it"],
+    ["اعمل حساب عشان تحفظ بيانات شركتك ومحادثاتك.","Create an account to keep your company data and chats."]
+  );
   pairs.forEach(([first,second])=>{const arabic=/[\u0600-\u06ff]/.test(first),otherArabic=/[\u0600-\u06ff]/.test(second);if(arabic)add(first,second);else if(otherArabic)add(second,first);else add(first,second);});
   function readStoredLanguage() {
     try {

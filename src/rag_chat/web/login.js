@@ -10,6 +10,9 @@
     $("password-hint").hidden = !registering;
     $("login-password").autocomplete = registering ? "new-password" : "current-password";
     $("login-title").textContent = registering ? t("إنشاء حساب", "Create account") : t("تسجيل الدخول", "Log in");
+    document.querySelector(".login-sub").textContent = registering
+      ? t("اعمل حساب عشان تحفظ بيانات شركتك ومحادثاتك.", "Create an account to keep your company data and chats.")
+      : t("سجّل الدخول عشان تحفظ بيانات شركتك ومحادثاتك.", "Log in to keep your company data and chats.");
     $("login-submit").textContent = registering ? t("إنشاء حساب", "Create account") : t("تسجيل الدخول", "Log in");
     $("login-switch").textContent = registering
       ? t("عندك حساب؟ سجّل الدخول", "Have an account? Log in")
