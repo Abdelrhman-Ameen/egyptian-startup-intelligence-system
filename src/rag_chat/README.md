@@ -21,6 +21,8 @@ Select the generator in `.local/rag.env`. For Gemma, start Ollama with `OLLAMA_N
 
 Open [the local chat](http://127.0.0.1:8000/). Add `--port 8001` to the serve command if the default port is occupied. The first preparation downloads the pinned multilingual E5 tokenizer and ONNX model, about 129 MiB combined, and verifies both SHA-256 hashes. It builds SQLite and the NumPy vector index. Run `prepare` again after changing the knowledge base or its snapshots. Generated files and local configuration live under Git-ignored `.local/`.
 
+The app asks you to log in. Create an account on the login page the first time. Login uses Firebase Authentication, and company profiles and saved chats are stored in Cloud Firestore. Put the Firebase web API key and the service account file path in `.local/rag.env` (see `rag.env.example`). Set `RAG_REQUIRE_LOGIN=0` to turn login off. See the [database design](../../docs/database-design.md).
+
 ## What happens to a question
 
 The paperclip accepts Excel (`.xlsx`) and CSV financial files. When FinChat asks for a review, confirm the mapped fields and period details before asking about the file. Python reads the reviewed values locally for line-item questions, ratios and cash scenarios. See [financial file formats and examples](../simulation/README.md).
@@ -62,4 +64,6 @@ Public corpus rebuilds stage the SQLite evidence and vector files together befor
 | `GET /api/status` | Index size, configured provider and model, and generator readiness |
 | `POST /api/chat` | JSON with `question`, optional `previous_questions` and optional ISO-3 `country` |
 
-The server binds to loopback. A public deployment needs its own authentication, quota controls, live-source policies and review of how user data is handled.
+The account routes (`/api/auth/*`, `/api/account/*`) are listed in the [database design](../../docs/database-design.md#api).
+
+The server binds to loopback. A public deployment still needs HTTPS, quota controls, live-source policies and a review of how user data is handled.

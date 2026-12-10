@@ -66,10 +66,28 @@ function clearWorkbook({silent = false} = {}) {
   }
 }
 
+function showConversation(exchanges) {
+  current?.abort();
+  current = null;
+  byId("messages").replaceChildren();
+  sourceCards([], []);
+  showSources(false);
+  byId("welcome").hidden = exchanges.length > 0;
+  for (const exchange of exchanges) {
+    addMessage(exchange.question, "ask");
+    showAnswer(exchange.answer, addMessage("", "pending"));
+  }
+  const context = exchanges.at(-1)?.answer.context_update;
+  previous = context?.previous_questions ?? exchanges.slice(-3).map((exchange) => exchange.question);
+  pendingClarification = context?.pending_clarification ?? "";
+  enableSend();
+}
+
 window.ESIS_CHAT = {
   setWorkbook: (name, book) => readyWorkbook(name, book, {silent: true}),
   clearWorkbook: () => clearWorkbook({silent: true}),
   getWorkbook: () => simulation,
+  showConversation,
 };
 
 async function attachWorkbook() {
@@ -363,6 +381,7 @@ async function send(event) {
       previous = [...context, text].slice(-3);
     }
     showAnswer(result, placeholder);
+    window.dispatchEvent(new CustomEvent("esis:chat-answered", {detail: {question: text, result}}));
   } catch (error) {
     if (request !== current || error.name === "AbortError") return;
     placeholder.className = "message error";

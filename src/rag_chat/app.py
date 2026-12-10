@@ -14,7 +14,7 @@ from uuid import uuid4
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
@@ -22,6 +22,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from scripts.rag_library import COUNTRY_TERMS, connect_readonly
 
+from ..accounts.firebase import connect as connect_accounts
+from ..accounts.routes import SESSION_COOKIE, build_accounts_router
 from ..financial_import.readers import ImportProblem, MAX_UPLOAD
 from ..financial_import.app import app as financial_import_app
 from ..prediction import compute_survival_and_growth, predict_distress
@@ -59,6 +61,8 @@ from .web_search import (
 
 WEB = Path(__file__).with_name("web")
 LOG = logging.getLogger("uvicorn.error")
+PAGES = {"/", "/dashboard", "/chat", "/simulator", "/import", "/market", "/profile"}
+PUBLIC_PREFIXES = ("/api/auth/", "/assets/", "/financial-import/financial-import-assets/")
 MAX_BODY = 16 * 1024
 MAX_SIMULATION_BODY = 256 * 1024
 CHAT_DEADLINE = 45
@@ -99,8 +103,8 @@ class ChatInput(BaseModel):
     country: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] = "EGY"
 
 
-def frontend_page(directory: Path) -> str:
-    entry = directory / "index.html"
+def frontend_page(directory: Path, page: str = "index.html") -> str:
+    entry = directory / page
     version = sha256()
     for asset in sorted(directory.rglob("*")):
         if asset.is_file() and asset != entry:
@@ -236,11 +240,18 @@ def observation_answer(records: list[dict], limitations: list[str], arabic: bool
     )
 
 
-def create_app(*, settings: Settings | None = None, retriever=None, transport=None) -> FastAPI:
+def create_app(*, settings: Settings | None = None, retriever=None, transport=None,
+               accounts=None) -> FastAPI:
     config = settings or Settings.load()
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
+        if accounts is None and config.require_login:
+            application.state.accounts = await run_in_threadpool(
+                connect_accounts, config.firebase_credentials, config.firebase_api_key)
+        else:
+            application.state.accounts = accounts
+        application.state.require_login = config.require_login
         library = retriever if retriever is not None else await run_in_threadpool(HybridRetriever, config.cache)
         application.state.corpus_stats = await run_in_threadpool(corpus_stats, library.database)
         async with httpx.AsyncClient(
@@ -264,6 +275,21 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
     api.mount("/assets", StaticFiles(directory=WEB), name="assets")
     api.mount("/financial-import", financial_import_app, name="financial-import")
     api.include_router(build_dashboard_router())
+    api.include_router(build_accounts_router())
+
+    # keep before response_headers so 401s still get the security headers
+    @api.middleware("http")
+    async def login_gate(request: Request, call_next):
+        path = request.url.path
+        if not config.require_login or path == "/login" or path.startswith(PUBLIC_PREFIXES):
+            return await call_next(request)
+        cookie = request.cookies.get(SESSION_COOKIE)
+        identity = request.app.state.accounts.identity
+        if cookie and await run_in_threadpool(identity.verify, cookie):
+            return await call_next(request)
+        if path.startswith(("/api/", "/financial-import/api/")):
+            return JSONResponse({"detail": "سجّل الدخول الأول."}, status_code=401)
+        return RedirectResponse("/login", status_code=303)
 
     @api.middleware("http")
     async def response_headers(request: Request, call_next):
@@ -275,7 +301,7 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
             "default-src 'self'; script-src 'self'; style-src 'self'; "
             f"img-src 'self' data:; frame-ancestors {frame_ancestors}; base-uri 'none'; form-action 'self'"
         )
-        if request.url.path in {"/", "/dashboard", "/chat", "/simulator", "/market", "/profile"} or request.url.path.startswith(("/api/", "/financial-import/")):
+        if request.url.path in PAGES | {"/login"} or request.url.path.startswith(("/api/", "/financial-import/")):
             response.headers["Cache-Control"] = "no-store"
         elif request.url.path.startswith("/assets/"):
             response.headers["Cache-Control"] = "no-cache"
@@ -285,10 +311,15 @@ def create_app(*, settings: Settings | None = None, retriever=None, transport=No
     @api.get("/dashboard")
     @api.get("/chat")
     @api.get("/simulator")
+    @api.get("/import")
     @api.get("/market")
     @api.get("/profile")
     def homepage():
         return HTMLResponse(frontend_page(WEB))
+
+    @api.get("/login")
+    def login_page():
+        return HTMLResponse(frontend_page(WEB, "login.html"))
 
     @api.get("/api/status")
     async def status(request: Request):
