@@ -125,6 +125,15 @@ def _report(months, working, floor):
     return Forecast(tuple(results), first, need)
 
 
+
+def cash_status(forecast: Forecast):
+    negative = next((row.month for row in forecast.rows if row.closing < 0), None)
+    if negative:
+        return "deficit", negative
+    if forecast.first_below:
+        return "below_floor", forecast.first_below
+    return "covered", None
+
 def compare(book: Workbook, operations: list[Operation], *, year=None, basis=None, floor=None, auto_fund=False):
     if floor is not None and floor < 0:
         raise ValueError("حد الأمان لازم يبقى صفر أو أكبر.")

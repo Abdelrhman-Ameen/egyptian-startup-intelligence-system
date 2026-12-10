@@ -24,10 +24,11 @@ from ..simulation.engine import (
     Interest,
     Reschedule,
     SupplierPrice,
+    cash_status,
     choose_months,
     compare,
 )
-from ..simulation.features import FEATURES, select_statement
+from ..simulation.features import FEATURES, select_statement, statement_for_months
 from ..simulation.models import Statement, Workbook
 from ..simulation.workbook import prepare_upload
 
@@ -182,13 +183,17 @@ def _amounts_from_inputs(
     manual_financials: dict[str, float] | None,
     year: int | None,
     basis: str | None,
+    months=None,
 ) -> tuple[Statement | None, dict[str, Decimal]]:
     statement: Statement | None = None
     if workbook and workbook.statements:
-        try:
-            statement = select_statement(workbook, year=year, basis=basis)
-        except ValueError:
-            statement = select_statement(workbook)
+        if months:
+            statement = statement_for_months(workbook, months)
+        if statement is None:
+            try:
+                statement = select_statement(workbook, year=year, basis=basis)
+            except ValueError:
+                statement = select_statement(workbook)
     amounts: dict[str, Decimal] = dict(statement.amounts) if statement else {}
     if manual_financials:
         for key, value in manual_financials.items():
@@ -401,13 +406,27 @@ def _economic_snapshot(database: Path, *, limit: int = 8, query: str = "", categ
     ]
 
 
-def _scenario_risk_comparison(workbook: Workbook, base_rows, scenario_rows) -> dict[str, Any] | None:
+def _cash_state(forecast) -> dict[str, Any]:
+    status, month = cash_status(forecast)
+    lowest = min(forecast.rows, key=lambda row: row.closing)
+    return {
+        "status": status,
+        "first_negative": month.isoformat() if status == "deficit" else None,
+        "lowest_cash": float(lowest.closing),
+        "lowest_month": lowest.month.isoformat(),
+        "positive_months": sum(1 for row in forecast.rows if row.closing >= 0),
+    }
+
+
+def _scenario_risk_comparison(workbook: Workbook, base_rows, scenario_rows, months=None) -> dict[str, Any] | None:
     if not workbook.statements:
         return None
-    try:
-        statement = select_statement(workbook)
-    except ValueError:
-        return None
+    statement = statement_for_months(workbook, months) if months else None
+    if statement is None:
+        try:
+            statement = select_statement(workbook)
+        except ValueError:
+            return None
 
     base_pred = predict_distress(statement.amounts, top_k=5)
     if not base_pred.get("available"):
@@ -487,8 +506,15 @@ def build_dashboard_router() -> APIRouter:
 
     @router.post("/api/dashboard/overview")
     async def dashboard_overview(request: Request, payload: DashboardOverviewInput):
+        months_meta = None
+        months_error = None
+        if payload.simulation and payload.simulation.months:
+            try:
+                months_meta = choose_months(payload.simulation, payload.year, payload.basis)
+            except ValueError as exc:
+                months_error = str(exc)
         statement, amounts = _amounts_from_inputs(
-            payload.simulation, payload.manual_financials, payload.year, payload.basis
+            payload.simulation, payload.manual_financials, payload.year, payload.basis, months_meta
         )
         profile_dict = payload.profile.model_dump() if payload.profile else None
 
@@ -499,9 +525,8 @@ def build_dashboard_router() -> APIRouter:
         ratios = _compute_ratios_summary(amounts)
 
         cashflow: dict[str, Any] = {"available": False, "rows": [], "first_below": None, "funding_needed": None}
-        if payload.simulation and payload.simulation.months:
+        if months_meta:
             try:
-                months_meta = choose_months(payload.simulation, payload.year, payload.basis)
                 floor = Decimal(str(payload.profile.cash_floor)) if (payload.profile and payload.profile.cash_floor is not None) else None
                 plan = compare(payload.simulation, [], year=payload.year, basis=payload.basis, floor=floor).base
                 cashflow = {
@@ -514,9 +539,23 @@ def build_dashboard_router() -> APIRouter:
                     "ending_cash": float(plan.rows[-1].closing),
                     "total_receipts": round(sum(float(r.receipts) for r in plan.rows), 2),
                     "total_payments": round(sum(float(r.payments) for r in plan.rows), 2),
+                    **_cash_state(plan),
                 }
             except ValueError as exc:
                 cashflow["error"] = str(exc)
+        elif months_error:
+            cashflow["error"] = months_error
+
+        period = None
+        if months_meta:
+            year, basis = months_meta[0].month.year, months_meta[0].basis
+            period = {
+                "year": year,
+                "basis": basis,
+                "statement_year": statement.period_end.year if statement else None,
+                "statement_basis": statement.basis if statement else None,
+                "matches": bool(statement and statement.period_end.year == year),
+            }
 
         invoices = []
         if payload.simulation and payload.simulation.invoices:
@@ -554,6 +593,7 @@ def build_dashboard_router() -> APIRouter:
             "cashflow": cashflow,
             "invoices": invoices,
             "statement_summary": statement_summary,
+            "period": period,
             "economic_context": economic_context,
         }
 
@@ -580,8 +620,10 @@ def build_dashboard_router() -> APIRouter:
         base_end = float(result.base.rows[-1].closing)
         scen_end = float(result.scenario.rows[-1].closing)
         risk_cmp = await run_in_threadpool(
-            _scenario_risk_comparison, payload.simulation, result.base.rows, result.scenario.rows
+            _scenario_risk_comparison, payload.simulation, result.base.rows, result.scenario.rows, months_meta
         )
+        base_state = _cash_state(result.base)
+        scen_state = _cash_state(result.scenario)
 
         return {
             "base": base_rows,
@@ -599,6 +641,8 @@ def build_dashboard_router() -> APIRouter:
                 "funding_deposit": float(result.funding_deposit),
                 "funding_month": result.funding_month.isoformat() if result.funding_month else None,
                 "unplanned_installments": [d.isoformat() for d in result.unplanned_installments],
+                **{f"base_{key}": value for key, value in base_state.items()},
+                **{f"scenario_{key}": value for key, value in scen_state.items()},
             },
             "risk_comparison": risk_cmp,
         }

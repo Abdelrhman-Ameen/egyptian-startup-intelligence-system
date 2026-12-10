@@ -5,6 +5,11 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const PROFILE_KEY = "esis.profile.v1";
   const MANUAL_KEY = "esis.manual_financials.v1";
+  const CASH_STATUS = {
+    deficit: ["عجز", "Deficit", "danger"],
+    below_floor: ["تحت الحد الأدنى", "Below minimum", "warn"],
+    covered: ["مغطى", "Covered", "ok"],
+  };
   const ROUTES = ["dashboard", "chat", "simulator", "import", "market", "profile"];
   const t = (ar, en) => window.ESISLocale?.t(ar, en) ?? en;
   const ARABIC = /[؀-ۿ]/;
@@ -221,11 +226,18 @@
     }
   }
 
+  function clearManualFinancials() {
+    state.manualFinancials = {};
+    saveJson(MANUAL_KEY, {});
+    document.querySelectorAll("#manual-fin-form input").forEach((inp) => { inp.value = ""; });
+  }
+
   function applySimulation(name, book, { fromChat = false } = {}) {
     state.companyName = name;
     state.simulation = book;
     state.operations = [];
     state.simResult = null;
+    if (book) clearManualFinancials();
     updateCompanyBanner();
     if (!fromChat && window.ESIS_CHAT) {
       if (book) window.ESIS_CHAT.setWorkbook(name, book);
@@ -579,10 +591,10 @@
 
     // 4. Ending Cash KPI
     if (cash?.available) {
-      const ok = !cash.first_below && cash.ending_cash >= 0;
+      const [statusAr, statusEn, tone] = CASH_STATUS[cash.status] || CASH_STATUS.covered;
       $("kpi-cash-end").textContent = fmtMoney(cash.ending_cash);
-      $("kpi-cash-badge").textContent = ok ? "مغطى" : "عجز متوقع";
-      $("kpi-cash-badge").dataset.tone = ok ? "ok" : "danger";
+      $("kpi-cash-badge").textContent = t(statusAr, statusEn);
+      $("kpi-cash-badge").dataset.tone = tone;
       $("kpi-cash-note").textContent = t("تحصيل " + fmtMoney(cash.total_receipts) + " · مدفوعات " + fmtMoney(cash.total_payments), "Collections " + fmtMoney(cash.total_receipts) + " · payments " + fmtMoney(cash.total_payments));
       $("cashflow-period-tag").textContent = `${cash.year} · ${cash.basis}`;
       renderCashflowChart($("dash-cashflow-chart"), cash.rows);
@@ -603,6 +615,9 @@
     $("stmt-period-tag").textContent = data.statement_summary
       ? `${data.statement_summary.period_end || t("إدخال يدوي", "Manual input")} · ${data.statement_summary.currency}`
       : "—";
+    if (data.period && !data.period.matches) {
+      $("stmt-period-tag").textContent += t(" · مش نفس سنة الكاش", " · not the cash plan year");
+    }
     const validRatios = (data.ratios || []).filter((r) => r.value !== null);
     if (!validRatios.length) {
       ratiosGrid.append(el("p", "لا توجد قوائم مالية محملة بعد.", "empty-hint"));
@@ -838,7 +853,7 @@
     $("sim-funding-need").textContent = s.scenario_funding_needed !== null ? fmtMoney(s.scenario_funding_needed) : "—";
     $("sim-first-below").textContent = s.scenario_first_below
       ? t("أول شهر تحت حد الأمان: " + s.scenario_first_below.slice(0, 7), "First month below safety floor: " + s.scenario_first_below.slice(0, 7))
-      : t("لا يوجد عجز تحت حد الأمان", "No month falls below the safety floor");
+      : t("لا يوجد شهر تحت حد الأمان", "No month falls below the safety floor");
 
     if (data.risk_comparison) {
       const rc = data.risk_comparison;
@@ -1054,9 +1069,7 @@
   });
 
   $("mf-clear-btn")?.addEventListener("click", () => {
-    state.manualFinancials = {};
-    saveJson(MANUAL_KEY, {});
-    document.querySelectorAll("#manual-fin-form input").forEach((inp) => { inp.value = ""; });
+    clearManualFinancials();
     refreshDashboard();
   });
 
