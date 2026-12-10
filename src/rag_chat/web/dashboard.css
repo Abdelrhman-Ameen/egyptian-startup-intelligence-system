@@ -570,7 +570,7 @@ label.checkbox-row > span { color: var(--ink); }
 }
 
 @media (max-width: 900px) {
-  .mobile-only { display: inline-flex; }
+  .mobile-only { display: inline-grid; }
   .app-shell { grid-template-columns: minmax(0, 1fr); }
   .app-shell::before { display: none; }
   .app-main { grid-area: 1 / 1; }
@@ -589,15 +589,19 @@ label.checkbox-row > span { color: var(--ink); }
   html[dir="rtl"] .app-sidebar { transform: translateX(100%); }
   .app-sidebar[data-open="true"], html[dir="rtl"] .app-sidebar[data-open="true"] { transform: none; visibility: visible; }
   body[data-nav-open="true"]::after { content: ""; position: fixed; z-index: 55; inset: 0; background: var(--overlay); }
-  .app-topbar { min-height: 60px; padding-block: var(--space-2); }
+  .app-topbar { --top-h: 40px; min-height: 60px; padding-block: var(--space-2); }
+  .app-topbar .company-quick-actions { gap: var(--space-2); }
+  .app-topbar :is(#nav-drawer-toggle, .select-button, #global-upload-btn) { height: var(--top-h); min-height: var(--top-h); border-radius: var(--radius); }
+  #nav-drawer-toggle, #global-upload-btn { flex: none; }
+  #nav-drawer-toggle { width: var(--top-h); }
 }
 
 @media (max-width: 620px) {
-  .app-topbar { gap: var(--space-2); padding-inline: var(--space-3); }
+  .app-topbar { --top-h: 44px; gap: var(--space-2); padding-inline: var(--space-3); }
   .company-current { display: none; }
   .company-quick-actions { flex: 1; min-width: 0; }
   .company-quick-actions .select, .company-quick-actions .sample-select { flex: 1; width: auto; min-width: 0; }
-  #global-upload-btn { width: 44px; padding: 0; }
+  #global-upload-btn { display: inline-grid; place-items: center; width: var(--top-h); padding: 0; }
   #global-upload-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .app-workspace { padding: var(--space-5) var(--space-3) 48px; }
   .view-head h1 { font-size: 1.35rem; }

@@ -33,6 +33,7 @@
     const picker = $("saved-chats");
     const placeholder = document.createElement("option");
     placeholder.value = "";
+    placeholder.hidden = true;
     placeholder.textContent = t("محادثات محفوظة…", "Saved chats…");
     picker.replaceChildren(placeholder, ...conversations.map((chat) => {
       const option = document.createElement("option");
