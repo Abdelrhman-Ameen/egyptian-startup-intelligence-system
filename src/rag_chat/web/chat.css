@@ -1,50 +1,3 @@
-:root {
-  color-scheme: light;
-  --carbon-black: #1c1c1cff;
-  --soft-linen: #f5f1e8ff;
-  --gold: #ffd400ff;
-  --dusk-blue: #3a5a80ff;
-  --rosy-granite: #8a8f98ff;
-
-  --canvas: color-mix(in srgb, var(--soft-linen) 89%, var(--rosy-granite));
-  --surface: var(--soft-linen);
-  --inset: color-mix(in srgb, var(--soft-linen) 95%, var(--rosy-granite));
-  --ink: var(--carbon-black);
-  --muted: color-mix(in srgb, var(--carbon-black) 45%, var(--rosy-granite));
-  --line: color-mix(in srgb, var(--soft-linen) 71%, var(--rosy-granite));
-  --input-line: var(--rosy-granite);
-  --accent: var(--dusk-blue);
-  --action: var(--gold);
-  --on-action: var(--carbon-black);
-  --action-border: color-mix(in srgb, var(--gold) 55%, var(--carbon-black));
-  --accent-soft: color-mix(in srgb, var(--soft-linen) 89%, var(--dusk-blue));
-  --warning: color-mix(in srgb, var(--carbon-black) 72%, var(--gold));
-  --warning-soft: color-mix(in srgb, var(--soft-linen) 88%, var(--gold));
-  --shadow: 0 2px 12px color-mix(in srgb, var(--carbon-black) 5%, transparent);
-  --sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-  --mono: "Cascadia Mono", Consolas, monospace;
-  font: 16px/1.55 var(--sans);
-  color: var(--ink);
-  background: var(--canvas);
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --canvas: var(--carbon-black);
-  --surface: color-mix(in srgb, var(--carbon-black) 95%, var(--soft-linen));
-  --inset: color-mix(in srgb, var(--carbon-black) 95%, var(--rosy-granite));
-  --ink: var(--soft-linen);
-  --muted: color-mix(in srgb, var(--rosy-granite) 68%, var(--soft-linen));
-  --line: color-mix(in srgb, var(--carbon-black) 68%, var(--rosy-granite));
-  --input-line: color-mix(in srgb, var(--rosy-granite) 76%, var(--carbon-black));
-  --accent: color-mix(in srgb, var(--dusk-blue) 47%, var(--soft-linen));
-  --action-border: var(--gold);
-  --accent-soft: color-mix(in srgb, var(--carbon-black) 62%, var(--dusk-blue));
-  --warning: color-mix(in srgb, var(--gold) 65%, var(--soft-linen));
-  --warning-soft: color-mix(in srgb, var(--carbon-black) 87%, var(--gold));
-  --shadow: none;
-}
-
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; min-width: 280px; }
@@ -340,7 +293,7 @@ a { color: var(--accent); text-underline-offset: .2em; }
   color: var(--ink);
 }
 .workbook-review-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-.workbook-review-dialog::backdrop { background: color-mix(in srgb, var(--carbon-black) 68%, transparent); }
+.workbook-review-dialog::backdrop { background: var(--overlay); }
 .workbook-review-dialog header { display: flex; align-items: center; justify-content: space-between; padding: .5rem .85rem; }
 .workbook-review-dialog h2 { font-size: 1rem; }
 .workbook-review-dialog button { min-width: 36px; min-height: 36px; border: 1px solid var(--line); border-radius: 6px; background: var(--inset); }

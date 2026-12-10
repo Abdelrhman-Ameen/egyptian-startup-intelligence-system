@@ -14,7 +14,7 @@ input[type="file"]::file-selector-button {
   margin-inline-end: .75rem;
   padding: .45rem .9rem;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius);
   background: var(--inset);
   color: var(--ink);
   cursor: pointer;

@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light;
+  --canvas: #f6f7f9;
+  --surface: #ffffff;
+  --inset: #f0f2f5;
+  --ink: #111821;
+  --muted: #5b6673;
+  --line: #e3e7ec;
+  --line-strong: #cfd6de;
+  --input-line: #c3cbd4;
+  --accent: #2563eb;
+  --accent-soft: #eaf1fe;
+  --scenario: #b45309;
+  --scenario-soft: #fdf3e4;
+  --action: #111821;
+  --on-action: #ffffff;
+  --action-border: #111821;
+  --ok: #15803d;
+  --ok-soft: #e8f5ec;
+  --warn: #a15c07;
+  --warn-soft: #fdf3e4;
+  --danger: #b91c1c;
+  --danger-soft: #fdecec;
+  --warning: var(--warn);
+  --warning-soft: var(--warn-soft);
+  --shadow: 0 1px 2px rgb(17 24 33 / 6%);
+  --overlay: rgb(17 24 33 / 45%);
+  --radius: 8px;
+  --radius-lg: 12px;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font: 15px/1.6 var(--sans);
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0f1419;
+  --surface: #18212b;
+  --inset: #1d2733;
+  --ink: #e8ecef;
+  --muted: #a3aeba;
+  --line: #26313d;
+  --line-strong: #33404e;
+  --input-line: #45525f;
+  --accent: #60a5fa;
+  --accent-soft: #172a42;
+  --scenario: #f59e0b;
+  --scenario-soft: #2b2113;
+  --action: #e8ecef;
+  --on-action: #0f1419;
+  --action-border: #e8ecef;
+  --ok: #4ade80;
+  --ok-soft: #12261b;
+  --warn: #fbbf24;
+  --warn-soft: #2b2113;
+  --danger: #f87171;
+  --danger-soft: #2d1719;
+  --shadow: none;
+  --overlay: rgb(0 0 0 / 60%);
+}
