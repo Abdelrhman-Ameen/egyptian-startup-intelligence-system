@@ -7,6 +7,8 @@
   const MANUAL_KEY = "esis.manual_financials.v1";
   const ROUTES = ["dashboard", "chat", "simulator", "import", "market", "profile"];
   const t = (ar, en) => window.ESISLocale?.t(ar, en) ?? en;
+  const ARABIC = /[؀-ۿ]/;
+  const RISK_LABELS_EN = {"منخفض": "Low risk", "متوسط": "Moderate risk", "مرتفع": "Elevated risk", "مرتفع جدًا": "High risk"};
 
   const state = {
     view: "dashboard",
@@ -45,6 +47,12 @@
     } catch {
       // Storage disabled; keep in-memory state.
     }
+  }
+
+  function markLanguage(node) {
+    if (ARABIC.test(node.textContent)) node.lang = "ar";
+    node.dir = "auto";
+    return node;
   }
 
   function el(tag, text = "", className = "") {
@@ -233,7 +241,7 @@
 
   window.addEventListener("message", (e) => {
     if (e.origin !== location.origin || e.data?.type !== "esis-import-dataframe") return;
-    const rows = e.data.result?.data;
+    const rows = e.data.result?.dataframe?.data;
     if (!Array.isArray(rows) || !rows.length) return;
     const latest = rows[rows.length - 1];
     const canonicalKeys = [
@@ -286,6 +294,9 @@
   });
 
   $("global-upload-btn")?.addEventListener("click", () => $("global-upload-input").click());
+  document.querySelectorAll("[data-upload]").forEach((btn) => {
+    btn.addEventListener("click", () => $("global-upload-input").click());
+  });
   $("global-upload-input")?.addEventListener("change", async () => {
     const file = $("global-upload-input").files[0];
     if (!file) return;
@@ -370,7 +381,7 @@
     const xAt = (i) => padL + (i / Math.max(1, rows.length - 1)) * (W - padL - padR);
     const yAt = (v) => padT + (1 - (v - minV) / span) * (H - padT - padB);
 
-    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "svg-chart", role: "img", "aria-label": "منحنى الكاش الشهري" });
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "svg-chart", role: "img", "aria-label": t("منحنى الكاش الشهري", "Monthly cash chart") });
 
     // Grid & Y labels
     for (let step = 0; step <= 4; step++) {
@@ -448,7 +459,10 @@
   function renderShapDrivers(container, pred) {
     container.replaceChildren();
     if (!pred?.available || !pred.top_drivers?.length) {
-      container.append(el("p", pred?.reason || "بمجرد توافر القوائم المالية تظهر هنا عوامل SHAP.", "empty-hint"));
+      const reason = pred?.reason
+        ? t(pred.reason, "Risk drivers appear once enough financial ratios are available.")
+        : "بمجرد توافر القوائم المالية تظهر هنا عوامل SHAP.";
+      container.append(el("p", reason, "empty-hint"));
       return;
     }
     const maxAbs = Math.max(0.05, ...pred.top_drivers.map((d) => Math.abs(d.shap_value)));
@@ -456,8 +470,9 @@
       const row = el("div", "", "shap-row");
       row.style.animationDelay = `${idx * 45}ms`;
       const label = el("div", "", "shap-label");
-      const title = el("span", d.label_ar);
-      title.title = `${d.label_ar} (${d.feature})`;
+      const name = d.label_en ? t(d.label_ar, d.label_en) : d.label_ar;
+      const title = el("span", name);
+      title.title = `${name} (${d.feature})`;
       label.append(title, el("small", t("القيمة: " + fmtNum(d.value, 3) + (d.computed ? "" : " · وسيط مرجعي"), "Value: " + fmtNum(d.value, 3) + (d.computed ? "" : " · reference median"))));
 
       const track = el("div", "", "shap-track");
@@ -502,6 +517,7 @@
 
     const hasData = Boolean(pred?.available || surv?.available || cash?.available);
     $("dash-onboarding").hidden = hasData;
+    $("view-dashboard").dataset.empty = String(!hasData);
 
     // 1. Risk KPI
     if (pred?.available) {
@@ -596,7 +612,9 @@
         const formatted = r.id === "working_capital" ? fmtMoney(r.value) : fmtNum(r.value, 2);
         const valEl = el("strong", formatted);
         valEl.dir = "ltr";
-        tile.append(el("span", t(r.label_ar, r.label_en || r.label_ar)), valEl);
+        // some ratios come back with an Arabic label_en
+        const englishLabel = r.label_en && !ARABIC.test(r.label_en) ? r.label_en : null;
+        tile.append(el("span", englishLabel ? t(r.label_ar, englishLabel) : r.label_ar), valEl);
         ratiosGrid.append(tile);
       }
     }
@@ -607,8 +625,8 @@
     for (const item of (data.economic_context || []).slice(0, 4)) {
       const box = el("article", "", "econ-mini-item");
       const head = el("header");
-      head.append(el("span", item.title), el("span", item.year || ""));
-      box.append(head, el("p", item.text));
+      head.append(markLanguage(el("span", item.title)), el("span", item.year || ""));
+      box.append(head, markLanguage(el("p", item.text)));
       econList.append(box);
     }
   }
@@ -631,7 +649,7 @@
     if (kind === "adjustment") {
       modeSelect.options[0].textContent = t("نسبة مئوية (%)", "Percentage (%)");
       modeSelect.options[1].textContent = t("مبلغ ثابت (ج.م)", "Fixed amount (EGP)");
-      valLabel.textContent = modeSelect.value === "percent" ? t("النسبة (% سالب للخفض، موجب للزيادة)", "Percent (negative to reduce, positive to increase)") : t("المبلغ (ج.م سالب للخفض، موجب للزيادة)", "Amount (EGP, negative to reduce, positive to increase)");
+      valLabel.textContent = modeSelect.value === "percent" ? t("النسبة % (بالسالب للتخفيض، مثلًا ‎-20)", "Percent (use a minus sign to reduce, e.g. -20)") : t("المبلغ بالجنيه (بالسالب للتخفيض)", "Amount in EGP (use a minus sign to reduce)");
     } else if (kind === "hire") {
       valLabel.textContent = t("الراتب الشهري (ج.م)", "Monthly salary (EGP)");
       if (Number($("sim-op-value").value) <= 0) $("sim-op-value").value = "15000";
@@ -668,12 +686,24 @@
       invMonthSelect.lastChild.value = m;
     }
 
+    if (!uniqueMonths.length) {
+      monthSelect.append(new Option(t("حمّل بيانات الكاش الأول", "Load cash-flow data first"), ""));
+    }
+    updateSimReady();
+
     for (const inv of state.simulation?.invoices || []) {
       const opt = el("option", `${inv.invoice_id} (${inv.direction} · ${inv.cash_month.slice(0, 7)} · ${inv.amount_original} ${inv.currency})`);
       opt.value = inv.invoice_id;
       invSelect.append(opt);
     }
     renderOpsList();
+  }
+
+  function updateSimReady() {
+    const ready = Boolean(state.simulation?.months?.length);
+    $("sim-run-btn").disabled = !ready;
+    $("sim-run-btn").title = ready ? "" : t("حمّل شركة تجريبية أو ملف كاش الأول.", "Load a sample company or cash-flow file first.");
+    document.querySelectorAll("[data-preset]").forEach((btn) => { btn.disabled = !ready; });
   }
 
   function describeOp(op) {
@@ -683,7 +713,7 @@
     }
     if (op.kind === "hire") return t("تعيين براتب " + fmtMoney(op.monthly_salary) + " من " + op.month.slice(0, 7), "Hire at " + fmtMoney(op.monthly_salary) + " per month from " + op.month.slice(0, 7));
     if (op.kind === "exchange") return t("دولار " + (op.percent !== undefined ? op.percent + "%" : op.new_rate + " ج.م") + " (" + op.exposure + ") من " + op.month.slice(0, 7), "USD " + (op.percent !== undefined ? op.percent + "%" : op.new_rate + " EGP") + " (" + op.exposure + ") from " + op.month.slice(0, 7));
-    if (op.kind === "interest") return t("فائدة " + (op.percentage_points > 0 ? "+" : "") + op.percentage_points + "% من " + op.month.slice(0, 7), "Interest " + (op.percentage_points > 0 ? "+" : "") + op.percentage_points + "% from " + op.month.slice(0, 7));
+    if (op.kind === "interest") return t("فائدة " + (op.percentage_points > 0 ? "+" : "") + op.percentage_points + " نقطة مئوية من " + op.month.slice(0, 7), "Interest " + (op.percentage_points > 0 ? "+" : "") + op.percentage_points + " pp from " + op.month.slice(0, 7));
     if (op.kind === "supplier_price") return t("أسعار الموردين " + (op.percent > 0 ? "+" : "") + op.percent + "% من " + op.month.slice(0, 7), "Supplier prices " + (op.percent > 0 ? "+" : "") + op.percent + "% from " + op.month.slice(0, 7));
     return t("تأجيل/نقل فاتورة " + op.invoice_id + " إلى " + op.installments[0]?.month.slice(0, 7), "Reschedule invoice " + op.invoice_id + " to " + op.installments[0]?.month.slice(0, 7));
   }
@@ -808,13 +838,13 @@
     $("sim-funding-need").textContent = s.scenario_funding_needed !== null ? fmtMoney(s.scenario_funding_needed) : "—";
     $("sim-first-below").textContent = s.scenario_first_below
       ? t("أول شهر تحت حد الأمان: " + s.scenario_first_below.slice(0, 7), "First month below safety floor: " + s.scenario_first_below.slice(0, 7))
-      : "لا يوجد عجز تحت حد الأمان";
+      : t("لا يوجد عجز تحت حد الأمان", "No month falls below the safety floor");
 
     if (data.risk_comparison) {
       const rc = data.risk_comparison;
       const dSign = rc.delta_pct_points > 0 ? "+" : "";
       $("sim-risk-delta").textContent = `${rc.before.probability_pct}% ← ${rc.after.probability_pct}% (${dSign}${rc.delta_pct_points}%)`;
-      $("sim-risk-note").textContent = t("المستوى بعد القرار: " + rc.after.risk_label_ar, "Risk level after decision: " + (rc.after.risk_label_en || rc.after.risk_label_ar));
+      $("sim-risk-note").textContent = t("المستوى بعد القرار: " + rc.after.risk_label_ar, "Risk level after decision: " + (rc.after.risk_label_en || RISK_LABELS_EN[rc.after.risk_label_ar] || rc.after.risk_label_ar));
     } else {
       $("sim-risk-delta").textContent = "—";
       $("sim-risk-note").textContent = "يتطلب قوائم مالية مع جدول الكاش";
@@ -910,15 +940,15 @@
         const card = el("article", "", "market-card");
         card.style.setProperty("--stagger", String(Math.min(idx, 10)));
         const top = el("div", "", "market-card-top");
-        const tagText = c.publication_type || (c.origin === "curated" ? "Economic indicator" : "Reference");
+        const inEgypt = (c.regions || []).includes("EGY");
+        const tagText = c.publication_type
+          || (c.origin === "curated" ? (inEgypt ? t("مؤشر مصري", "Egypt indicator") : t("دليل دولي", "Global evidence")) : t("مرجع", "Reference"));
         top.append(el("span", tagText, "market-tag"), el("span", c.year || c.published || ""));
         const snippet = c.text && c.text.length > 260 ? c.text.slice(0, 260).trim() + "…" : c.text;
-        const body = el("p", snippet);
-        body.dir = "auto";
-        const heading = el("h3", c.title || t("مصدر غير معنون", "Untitled source"));
-        heading.dir = "auto";
+        const body = markLanguage(el("p", snippet));
+        const heading = markLanguage(el("h3", c.title || t("مصدر غير معنون", "Untitled source")));
         card.append(top, heading, body);
-        if (c.application) card.append(el("small", t("دراسة تطبيقية: " + c.application, "Application: " + c.application)));
+        if (c.application) card.append(markLanguage(el("small", t("دراسة تطبيقية: " + c.application, "Application: " + c.application))));
         else if (c.publisher || c.locator) card.append(el("small", [c.publisher, c.locator].filter(Boolean).join(" · ")));
         if (c.source) {
           const foot = el("div", "", "market-card-foot");
@@ -1053,9 +1083,25 @@
 
   window.addEventListener("esis:status-loaded", (e) => renderDiagnostics(e.detail));
 
+  // match the embedded import page to the app
+  function styleImportFrame(frame) {
+    const doc = frame.contentDocument;
+    if (!doc?.head || doc.getElementById("app-frame-style")) return;
+    const link = doc.createElement("link");
+    link.id = "app-frame-style";
+    link.rel = "stylesheet";
+    link.href = "/assets/import-frame.css";
+    doc.head.append(link);
+  }
+
+  const importFrame = $("standalone-import-frame");
+  importFrame?.addEventListener("load", () => styleImportFrame(importFrame));
+  if (importFrame?.contentDocument?.readyState === "complete") styleImportFrame(importFrame);
+
   // Init
   hydrateProfileForms();
   toggleSimFields();
+  updateSimReady();
   setView(initialViewFromPath(), { push: false });
   refreshDashboard();
 })();

@@ -256,6 +256,42 @@
     ["معندكش حساب؟ اعمل حساب جديد","No account? Create one"],["عندك حساب؟ سجّل الدخول","Have an account? Log in"],
     ["محادثات محفوظة","Saved chats"],["محادثات محفوظة…","Saved chats…"]
   );
+  pairs.push(
+    ["مخاطر التعثر والكاش والسيولة في مكان واحد، في سياق الاقتصاد المصري.","Distress risk, cash, and liquidity in one place, in the context of Egypt's economy."],
+    ["ارفع ملف Excel/CSV مالي أو جرّب شركة تجريبية عشان تشوف توقع المخاطر وأسبابه وخطة الكاش.","Upload a financial Excel/CSV file or try a sample company to see the risk forecast, what drives it, and your cash plan."],
+    ["جرّب الشركة التجريبية A","Try sample company A"],
+    ["ارفع ملف Excel / CSV","Upload Excel / CSV"],
+    ["أو جرّب:","Or try:"],
+    ["احتمال التعثر المالي","Financial distress risk"],
+    ["احتمال التعثر","Distress risk"],
+    ["استمرارية السيولة","Cash runway"],
+    ["صحة النمو","Growth health"],
+    ["إيه اللي بيحرك المخاطر؟","What drives the risk score?"],
+    ["أكتر النسب المالية تأثيرًا في رفع أو خفض احتمال التعثر","The financial ratios that raise or lower distress risk the most"],
+    ["إزاي بنحسب المخاطر؟","How is risk calculated?"],
+    ["موديل LightGBM متدرب على بيانات شركات حقيقية بيقدّر احتمال التعثر من النسب المالية، وتفسير SHAP بيوضح كل نسبة رفعت النتيجة أو قللتها قد إيه.","A LightGBM model trained on real company data estimates the probability of distress from financial ratios. SHAP shows how much each ratio pushed the result up or down."],
+    ["النسب اللي بيستخدمها موديل المخاطر، ومؤشرات السيولة والربحية من قوائمك","The ratios the risk model uses, plus liquidity and profitability measures from your statements"],
+    ["أثر السيناريو على احتمال التعثر","Scenario impact on distress risk"],
+    ["النسبة % (بالسالب للتخفيض، مثلًا ‎-20)","Percent (use a minus sign to reduce, e.g. -20)"],
+    ["حمّل بيانات الكاش الأول","Load cash-flow data first"],
+    ["حدّد بيانات مشروعك، أو أدخل أرقامك المالية الأساسية عشان تحسب المخاطر فورًا من غير ملف Excel.","Set up your company details, or enter your key financial figures to calculate risk right away without an Excel file."],
+    ["تُستخدم لو مفيش قائمة مالية مرفوعة، عشان نحسب النسب المالية واحتمال التعثر فورًا.","Used when no financial statement is uploaded, to calculate financial ratios and distress risk right away."],
+    ["احسب المخاطر الآن","Calculate risk now"],
+    ["مثلًا 1,200,000","e.g. 1,200,000"],
+    ["مثلًا 140,000","e.g. 140,000"],
+    ["مثلًا 420,000","e.g. 420,000"],
+    ["مثلًا 190,000","e.g. 190,000"],
+    ["مثلًا 950,000","e.g. 950,000"],
+    ["مثلًا 520,000","e.g. 520,000"],
+    ["مثلًا 430,000","e.g. 430,000"],
+    ["مثلًا 260,000","e.g. 260,000"],
+    ["مثلًا 180,000","e.g. 180,000"],
+    ["مثلًا 120,000","e.g. 120,000"],
+    ["مثلًا 150,000","e.g. 150,000"],
+    ["مثلًا 1,020,000","e.g. 1,020,000"],
+    ["مثلًا 25,000","e.g. 25,000"],
+    ["شركة أ — شركة مستقرة بسيولة قوية","Company A — Healthy Liquidity & Growth"],["شركة ب — ضغط سيولة متوسط","Company B — Tight Cash & Watchlist"],["شركة ج — مخاطر مالية مرتفعة","Company C — Elevated Distress Risk"],["مفتاح Gemini محتاج إعداد","Gemini key needs setup"],["Gemini · جاهز","Gemini · ready"],["جاهز للمحاكاة ·","Ready to simulate ·"],["استيراد القوائم المالية","Import financial statements"],["مثلاً 50000","e.g. 50,000"],["استعراض الكل ←","View all →"],["مجمل الربح ÷ المبيعات","Gross profit / sales"],["مثلاً: خطة فتح فرع جديد أو الاعتماد على موردين محليين…","e.g. plans to open a new branch or rely on local suppliers…"]
+  );
   pairs.forEach(([first,second])=>{const arabic=/[\u0600-\u06ff]/.test(first),otherArabic=/[\u0600-\u06ff]/.test(second);if(arabic)add(first,second);else if(otherArabic)add(second,first);else add(first,second);});
   function readStoredLanguage() {
     try {
@@ -298,7 +334,7 @@
     if(root.nodeType!==Node.ELEMENT_NODE&&root!==document)return;
     if(root.nodeType===Node.ELEMENT_NODE)translateAttrs(root);
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))translateText(n);
-    if(root.nodeType===Node.ELEMENT_NODE)root.querySelectorAll("*").forEach(translateAttrs);
+    (root===document?document.documentElement:root).querySelectorAll("*").forEach(translateAttrs);
   }
   function updateButton(){
     const b=document.getElementById("language-toggle");if(!b)return;
