@@ -1154,6 +1154,19 @@
     doc.head.append(link);
   }
 
+  function syncFrameTheme(frame) {
+    const root = frame.contentDocument?.documentElement;
+    if (root) root.dataset.theme = document.documentElement.dataset.theme || "light";
+  }
+
+  const frames = ["standalone-import-frame", "workbook-review-frame"].map($).filter(Boolean);
+  frames.forEach((frame) => {
+    frame.addEventListener("load", () => syncFrameTheme(frame));
+    syncFrameTheme(frame);
+  });
+  new MutationObserver(() => frames.forEach(syncFrameTheme))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
   const importFrame = $("standalone-import-frame");
   importFrame?.addEventListener("load", () => styleImportFrame(importFrame));
   if (importFrame?.contentDocument?.readyState === "complete") styleImportFrame(importFrame);
