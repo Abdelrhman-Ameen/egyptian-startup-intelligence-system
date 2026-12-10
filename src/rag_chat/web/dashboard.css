@@ -1155,6 +1155,7 @@ button:disabled, .btn-primary:disabled { opacity: .55; cursor: not-allowed; box-
   #view-chat .chat-bar-actions { flex: 1 1 100%; }
   #view-chat .chat-bar-actions > * { min-height: 44px; }
   #view-chat .saved-chats { flex: 1 1 6rem; max-width: none; }
+  #view-chat .suggestion { grid-template-columns: auto minmax(0, 1fr) 1rem; gap: .5rem; }
   #send, #workbook-add { min-height: 44px; }
 }
 
