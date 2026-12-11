@@ -103,7 +103,7 @@
     ["المصادر المفهرسة","Indexed sources"],["الكتب المرجعية","Reference books"],["القراءات السنوية (WDI)","Annual observations (WDI)"],
     ["بحث الويب","Web search"],["موديل التوقع المالي","Financial prediction model"],    ["FinVision · FinChat","FinVision · FinChat"],["Egyptian Startup Intelligence System","نظام معلومات الشركات الناشئة المصرية"],
     ["No financial file loaded","لا يوجد ملف مالي محمّل"],["Upload Excel / CSV","رفع Excel / CSV"],["Load a sample company…","تحميل شركة تجريبية"],
-    ["Company A (stable)","Company A (مستقرة)"],["Company B (cash pressure)","Company B (ضغط نقدي)"],["Company C (elevated risk)","Company C (مخاطر مرتفعة)"],
+    ["Company A (stable)","Company A (مستقرة)"],["Company B (cash pressure)","Company B (ضغط نقدي)"],["Company C (moderate risk)","Company C (مخاطر متوسطة)"],
     ["Checking system…","جاري فحص النظام…"],["Light","فاتح"],["Dark","داكن"],["Appearance","المظهر"],["Light theme","السمة الفاتحة"],["Dark theme","السمة الداكنة"],
     ["Overview","نظرة عامة"],["FinChat assistant","مساعد FinChat"],["Scenario simulator","محاكي السيناريوهات"],
     ["Financial statements","القوائم المالية"],["Market intelligence","ذكاء السوق"],["Company profile","ملف الشركة"],
@@ -290,7 +290,7 @@
     ["مثلًا 150,000","e.g. 150,000"],
     ["مثلًا 1,020,000","e.g. 1,020,000"],
     ["مثلًا 25,000","e.g. 25,000"],
-    ["شركة أ — شركة مستقرة بسيولة قوية","Company A — Healthy Liquidity & Growth"],["شركة ب — ضغط سيولة متوسط","Company B — Tight Cash & Watchlist"],["شركة ج — مخاطر مالية مرتفعة","Company C — Elevated Distress Risk"],["مفتاح Gemini محتاج إعداد","Gemini key needs setup"],["Gemini · جاهز","Gemini · ready"],["جاهز للمحاكاة ·","Ready to simulate ·"],["استيراد القوائم المالية","Import financial statements"],["مثلاً 50000","e.g. 50,000"],["استعراض الكل ←","View all →"],["مجمل الربح ÷ المبيعات","Gross profit / sales"],["مثلاً: خطة فتح فرع جديد أو الاعتماد على موردين محليين…","e.g. plans to open a new branch or rely on local suppliers…"]
+    ["شركة أ — شركة مستقرة بسيولة قوية","Company A — Healthy Liquidity & Growth"],["شركة ب — ضغط سيولة متوسط","Company B — Tight Cash & Watchlist"],["شركة ج — مخاطر مالية متوسطة","Company C — Moderate Distress Risk"],["مفتاح Gemini محتاج إعداد","Gemini key needs setup"],["Gemini · جاهز","Gemini · ready"],["جاهز للمحاكاة ·","Ready to simulate ·"],["استيراد القوائم المالية","Import financial statements"],["مثلاً 50000","e.g. 50,000"],["استعراض الكل ←","View all →"],["مجمل الربح ÷ المبيعات","Gross profit / sales"],["مثلاً: خطة فتح فرع جديد أو الاعتماد على موردين محليين…","e.g. plans to open a new branch or rely on local suppliers…"]
   );
   pairs.push(
     ["لوحة التحكم","Dashboard"],["الكاش والمخاطر بتاعة شركتك في صفحة واحدة.","Your company's cash and risk on one page."],
