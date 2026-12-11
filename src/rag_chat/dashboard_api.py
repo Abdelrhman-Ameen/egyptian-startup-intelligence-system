@@ -53,8 +53,8 @@ SAMPLES: dict[str, dict[str, str]] = {
     "company_c": {
         "id": "company_c",
         "file": "Company_C_Python.xlsx",
-        "name_ar": "شركة ج — مخاطر مالية مرتفعة",
-        "name_en": "Company C — Elevated Distress Risk",
+        "name_ar": "شركة ج — مخاطر مالية متوسطة",
+        "name_en": "Company C — Moderate Distress Risk",
         "desc_ar": "نسب مديونية وتكاليف أعلى من العتبة الحرجة لإظهار تحليل SHAP.",
     },
 }
