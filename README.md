@@ -125,6 +125,8 @@ git switch feature/finchat-integration
 
 The integration branch contains the runnable app and its acceptance suite.
 
+##Info Graph 
+docs/Egyptian Startup Intelligence System — DEPI Roadmap - slide 1.png
 ## Next steps
 
 1. Agree on the input fields, prediction targets, and available datasets.
