@@ -354,6 +354,3 @@ html[dir="rtl"] .app-body .switch-row input[type="checkbox"]:checked::before { t
 }
 .select-option[aria-disabled="true"] { color: var(--faint); cursor: default; }
 .select-group { padding: .5rem .65rem .25rem; color: var(--muted); font-size: .74rem; font-weight: 600; }
-@media (pointer: coarse) {
-  .select > select.select-native { z-index: 1; pointer-events: auto; }
-}

@@ -81,7 +81,7 @@
     list.replaceChildren();
     let group = null;
     Array.from(select.options).forEach((option, index) => {
-      if (option.hidden) return;
+      if (skip(option)) return;
       const parent = option.parentElement;
       if (parent.tagName === "OPTGROUP" && parent !== group) {
         group = parent;
@@ -97,33 +97,41 @@
       item.dataset.index = String(index);
       item.textContent = option.textContent;
       item.setAttribute("aria-selected", String(index === select.selectedIndex));
-      if (option.disabled) item.setAttribute("aria-disabled", "true");
       list.append(item);
     });
     setActive(state, state.active);
   }
 
+  function skip(option) {
+    return option.hidden || option.disabled;
+  }
+
   function place(state) {
     const { button, list } = state;
     const rect = button.getBoundingClientRect();
+    const view = document.documentElement.clientWidth;
+    const width = Math.min(Math.max(rect.width, 180), view - 16);
+    const rtl = getComputedStyle(button).direction === "rtl";
+    list.dir = rtl ? "rtl" : "ltr";
+    list.style.width = `${width}px`;
+    list.style.minWidth = "0";
     const below = innerHeight - rect.bottom;
-    list.style.minWidth = `${rect.width}px`;
-    list.style.maxWidth = `${Math.max(rect.width, Math.min(420, innerWidth - 16))}px`;
     const height = Math.min(list.scrollHeight, 320);
     const up = below < height + 12 && rect.top > below;
     list.style.top = up ? "" : `${rect.bottom + 6}px`;
     list.style.bottom = up ? `${innerHeight - rect.top + 6}px` : "";
-    const rtl = getComputedStyle(button).direction === "rtl";
-    const width = list.offsetWidth;
+    list.style.maxHeight = `${Math.max(120, Math.min(320, (up ? rect.top : below) - 18))}px`;
     let left = rtl ? rect.right - width : rect.left;
-    left = Math.max(8, Math.min(left, innerWidth - width - 8));
+    left = Math.max(8, Math.min(left, view - width - 8));
     list.style.left = `${left}px`;
   }
 
   function openList(state) {
     if (current && current !== state) closeList();
     current = state;
-    state.active = state.select.selectedIndex;
+    const selected = state.select.options[state.select.selectedIndex];
+    state.active = selected && !skip(selected) ? state.select.selectedIndex : -1;
+    if (state.list.parentElement !== document.body) document.body.append(state.list);
     state.list.hidden = false;
     build(state);
     place(state);
@@ -180,7 +188,7 @@
     for (let i = 0; i < options.length; i += 1) {
       index += delta;
       if (index < 0 || index >= options.length) return from;
-      if (!options[index].disabled && !options[index].hidden) return index;
+      if (!skip(options[index])) return index;
     }
     return from;
   }
@@ -211,7 +219,7 @@
       const start = state.active + 1;
       for (let i = 0; i < options.length; i += 1) {
         const index = (start + i) % options.length;
-        if (options[index].textContent.trim().toLowerCase().startsWith(key)) {
+        if (!skip(options[index]) && options[index].textContent.trim().toLowerCase().startsWith(key)) {
           setActive(state, index);
           break;
         }
@@ -220,7 +228,7 @@
   }
 
   document.addEventListener("mousedown", (event) => {
-    if (current && !current.wrap.contains(event.target)) closeList();
+    if (current && !current.wrap.contains(event.target) && !current.list.contains(event.target)) closeList();
   });
   addEventListener("resize", closeList);
   document.addEventListener("scroll", (event) => {

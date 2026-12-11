@@ -401,16 +401,21 @@
       svg.append(svgEl("line", { x1: padL, y1: fy, x2: W - padR, y2: fy, stroke: "var(--warn)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
     }
 
+    const same = compareRows && compareRows.length === rows.length
+      && compareRows.every((r, i) => Math.abs(r.closing - rows[i].closing) < 0.5);
+    const current = svgEl("polyline", { points: line(rows), fill: "none", stroke: "var(--accent)", "stroke-width": same ? 3.5 : 2, "stroke-linejoin": "round", ...(compareRows && !same ? { "stroke-dasharray": "6 4" } : {}) });
     if (compareRows) {
-      svg.append(svgEl("polyline", { points: line(compareRows), fill: "none", stroke: "var(--scenario)", "stroke-width": 2.5, "stroke-linejoin": "round" }));
+      const scenario = svgEl("polyline", { points: line(compareRows), fill: "none", stroke: "var(--scenario)", "stroke-width": same ? 2 : 2.5, "stroke-linejoin": "round", ...(same ? { "stroke-dasharray": "5 5" } : {}) });
+      svg.append(...(same ? [current, scenario] : [scenario, current]));
+    } else {
+      svg.append(current);
     }
-    svg.append(svgEl("polyline", { points: line(rows), fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round", ...(compareRows ? { "stroke-dasharray": "6 4" } : {}) }));
 
     const activeRows = compareRows || rows;
     const stepEvery = Math.max(1, Math.ceil(rows.length / (W < 520 ? 4 : 8)));
     activeRows.forEach((r, i) => {
       const cx = xAt(i), cy = yAt(r.closing);
-      const fill = r.closing < 0 ? "var(--danger)" : (r.floor !== null && r.closing < r.floor ? "var(--warn)" : (compareRows ? "var(--scenario)" : "var(--accent)"));
+      const fill = r.closing < 0 ? "var(--danger)" : (r.floor !== null && r.closing < r.floor ? "var(--warn)" : (compareRows && !same ? "var(--scenario)" : "var(--accent)"));
       const dot = svgEl("circle", { cx, cy, r: 3.5, class: "svg-dot", fill, stroke: "var(--surface)", "stroke-width": 1.5 });
       const text = compareRows
         ? t(r.label + ": الحالي " + fmtMoney(rows[i].closing) + " · السيناريو " + fmtMoney(r.closing), r.label + ": current " + fmtMoney(rows[i].closing) + " · scenario " + fmtMoney(r.closing))

@@ -81,9 +81,8 @@ html[dir="rtl"] .login-aside { background: radial-gradient(90% 60% at 100% 100%,
 .login-switch { padding: 0; border: 0; background: none; color: var(--accent); font-size: .9rem; font-weight: 600; }
 .login-switch:hover { text-decoration: underline; text-underline-offset: .2em; }
 
-.chat-bar:has(.saved-chats:not([hidden])) { flex-wrap: wrap; }
-.chat-bar-actions:has(.saved-chats:not([hidden])) { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
-.saved-chats, .chat-bar-actions .select { flex: 0 1 13rem; min-width: 0; }
+.chat-bar-actions:has(.saved-chats:not([hidden])) { flex: 0 1 auto; min-width: 0; justify-content: flex-end; }
+.saved-chats, .chat-bar-actions .select { flex: 0 1 11rem; min-width: 8rem; }
 
 @media (max-width: 900px) {
   .login-shell { grid-template-columns: minmax(0, 1fr); }
