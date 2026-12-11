@@ -124,7 +124,7 @@ git switch feature/finchat-integration
 ```
 
 The integration branch contains the runnable app and its acceptance suite.
-
+##InfoGraph 
 ![Project Screenshot](docs/Egyptian%20Startup%20Intelligence%20System%20%E2%80%94%20DEPI%20Roadmap%20-%20slide%201.png)
 ## Next steps
 
